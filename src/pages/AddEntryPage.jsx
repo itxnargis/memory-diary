@@ -1,204 +1,102 @@
-import { useState, useRef } from 'react'
-import { ArrowLeft, Calendar, Image, Camera, Smile, Type, Palette, Save, ChevronLeft, ChevronRight, Sticker, PenTool, List, Mic, Hash } from 'lucide-react'
-import EmojiPicker from 'emoji-picker-react'
+import { useRef } from 'react'
+import { ArrowLeft, Calendar, Image, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash } from 'lucide-react'
+import { CalendarPanel } from '../components/panels/CalendarPanel'
+import { BackgroundPanel } from '../components/panels/BackgroundPanel'
+import { TextStylingPanel } from '../components/panels/TextStylingPanel'
+import { EmojiPanel } from '../components/panels/EmojiPanel'
+import { StickerPanel } from '../components/panels/StickerPanel'
+import { DrawingToolsPanel } from '../components/panels/DrawingToolPanel'
+import { RecordingToolsPanel } from '../components/panels/RecordingToolPanel'
+import { DrawingCanvas } from '../components/DrawingCanvas'
+import { formatDate, isToday } from '../lib/utils'
+import { useEntryForm } from '../hooks/useEntryForm'
 
-const AddEntryPage = () => {
-  const [selectedDate, setSelectedDate] = useState(new Date())
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [selectedFont, setSelectedFont] = useState('font-sans')
-  const [selectedBackground, setSelectedBackground] = useState('bg-white')
-  const [showCalendar, setShowCalendar] = useState(false)
-  const [showBackgrounds, setShowBackgrounds] = useState(false)
-  const [showEmojis, setShowEmojis] = useState(false)
-  const [showFonts, setShowFonts] = useState(false)
-  const [currentMonth, setCurrentMonth] = useState(new Date())
+export default function AddEntryPage() {
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
+  const textareaRef = useRef(null)
+  const contentAreaRef = useRef(null)
 
-  const [showStickers, setShowStickers] = useState(false)
-  const [showDrawingTools, setShowDrawingTools] = useState(false)
-  const [showRecordingTools, setShowRecordingTools] = useState(false)
-  const [isRecording, setIsRecording] = useState(false) 
+  const {
+    selectedDate,
+    title,
+    setTitle,
+    content,
+    setContent,
+    selectedFont,
+    setSelectedFont,
+    selectedBackground,
+    setSelectedBackground,
+    selectedTextColor,
+    setSelectedTextColor,
+    selectedTextSize,
+    setSelectedTextSize,
+    showCalendar,
+    setShowCalendar,
+    showBackgrounds,
+    setShowBackgrounds,
+    showEmojis,
+    setShowEmojis,
+    showFonts,
+    setShowFonts,
+    showStickers,
+    setShowStickers,
+    showDrawingTools,
+    setShowDrawingTools,
+    showRecordingTools,
+    setShowRecordingTools,
+    isRecording,
+    togglePanel,
+    handleSave,
+    handleImageUpload,
+    handleCameraCapture,
+    handleFileSelect,
+    insertBulletPoint,
+    insertHashtag,
+    handleRecordToggle,
+    onEmojiClick,
+    handleDrawSticker,
+    currentMonth,
+    handleDateSelect,
+    navigateMonth,
+    drawings,
+    addDrawing,
+    updateDrawingPosition,
+    isDrawingMode,
+    setIsDrawingMode,
+    enterDrawingMode,
+  } = useEntryForm(textareaRef)
 
-  const togglePanel = (panelSetter, currentState) => {
-    setShowCalendar(false)
-    setShowBackgrounds(false)
-    setShowEmojis(false)
-    setShowFonts(false)
-    setShowStickers(false)
-    setShowDrawingTools(false)
-    setShowRecordingTools(false)
-    panelSetter(!currentState)
-  }
+  const isImageUrl = selectedBackground.startsWith('/')
+  const backgroundStyle = isImageUrl
+    ? { backgroundImage: `url(${selectedBackground})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+    : {}
 
-  const months = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ]
+  const currentDraggingDrawingId = useRef(null)
+  const dragOffset = useRef(null)
 
-  const getDaysInMonth = (date) => {
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
-  }
-
-  const getFirstDayOfMonth = (date) => {
-    return new Date(date.getFullYear(), date.getMonth(), 1).getDay()
-  }
-
-  const generateCalendarDays = () => {
-    const daysInMonth = getDaysInMonth(currentMonth)
-    const firstDay = getFirstDayOfMonth(currentMonth)
-    const days = []
-
-    for (let i = 0; i < firstDay; i++) {
-      days.push(null)
+  const handleDragStart = (e, id, initialX, initialY) => {
+    currentDraggingDrawingId.current = id
+    const imgRect = (e.target).getBoundingClientRect()
+    dragOffset.current = {
+      x: e.clientX - imgRect.left,
+      y: e.clientY - imgRect.top,
     }
-    for (let day = 1; day <= daysInMonth; day++) {
-      days.push(day)
-    }
-    return days
+    e.currentTarget.setPointerCapture(e.pointerId)
   }
 
-  const handleDateSelect = (day) => {
-    if (day) {
-      const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
-      setSelectedDate(newDate)
-      setShowCalendar(false)
-    }
-  }
-
-  const navigateMonth = (direction) => {
-    const newMonth = new Date(currentMonth)
-    newMonth.setMonth(newMonth.getMonth() + direction)
-    setCurrentMonth(newMonth)
-  }
-
-  const backgrounds = [
-    { name: 'White', class: 'bg-white', color: '#ffffff' },
-    { name: 'Light Blue', class: 'bg-blue-50', color: '#eff6ff' },
-    { name: 'Light Pink', class: 'bg-pink-50', color: '#fdf2f8' },
-    { name: 'Light Green', class: 'bg-green-50', color: '#f0fdf4' },
-    { name: 'Light Purple', class: 'bg-purple-50', color: '#faf5ff' },
-    { name: 'Light Yellow', class: 'bg-yellow-50', color: '#fefce8' },
-    { name: 'Light Gray', class: 'bg-gray-50', color: '#f9fafb' },
-    { name: 'Light Orange', class: 'bg-orange-50', color: '#fff7ed' }
-  ]
-
-  const fonts = [
-    { name: 'Sans Serif', class: 'font-sans' },
-    { name: 'Serif', class: 'font-serif' },
-    { name: 'Mono', class: 'font-mono' },
-    { name: 'Cursive', class: 'font-serif italic' }
-  ]
-
-  const stickers = ['✨', '💖', '🚀', '💡', '🌈', '🎉', '🌟', '🍀', '💯', '🔥', '👍', '❤️']
-
-  const handleImageUpload = () => {
-    fileInputRef.current?.click()
-  }
-
-  const handleCameraCapture = () => {
-    cameraInputRef.current?.click()
-  }
-
-  const handleFileSelect = (event) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      console.log('File selected:', file.name)
+  const handleDragMove = (e) => {
+    if (currentDraggingDrawingId.current !== null && dragOffset.current && contentAreaRef.current) {
+      const contentRect = contentAreaRef.current.getBoundingClientRect()
+      const newX = e.clientX - contentRect.left - dragOffset.current.x
+      const newY = e.clientY - contentRect.top - dragOffset.current.y
+      updateDrawingPosition(currentDraggingDrawingId.current, newX, newY)
     }
   }
 
-  const insertTextAtCursor = (textToInsert) => {
-    const textarea = document.getElementById('content-textarea') 
-    if (!textarea) return
-
-    const start = textarea.selectionStart
-    const end = textarea.selectionEnd
-    const newContent = content.substring(0, start) + textToInsert + content.substring(end)
-    setContent(newContent)
-
-    setTimeout(() => {
-      textarea.focus()
-      textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length)
-    }, 0)
-  }
-
-  const onEmojiClick = (emojiData) => {
-    insertTextAtCursor(emojiData.emoji)
-    setShowEmojis(false)
-  }
-
-  const insertSticker = (sticker) => {
-    insertTextAtCursor(sticker)
-    setShowStickers(false)
-  }
-
-  const handleDrawSticker = () => {
-    alert('Drawing tool activated! (Placeholder for drawing functionality)')
-    setShowDrawingTools(false)
-  }
-
-  const insertBulletPoint = () => {
-    const textarea = document.getElementById('content-textarea') 
-    if (!textarea) return
-
-    const start = textarea.selectionStart
-    const newContent = content.substring(0, start) + '\n• ' + content.substring(start)
-    setContent(newContent)
-    setTimeout(() => {
-      textarea.focus()
-      textarea.setSelectionRange(start + 3, start + 3) 
-    }, 0)
-  }
-
-  const handleRecordToggle = () => {
-    if (isRecording) {
-      alert('Recording stopped! (Placeholder for audio recording)')
-      setIsRecording(false)
-    } else {
-      alert('Recording started! (Placeholder for audio recording)')
-      setIsRecording(true)
-    }
-    setShowRecordingTools(false)
-  }
-
-  const insertHashtag = () => {
-    insertTextAtCursor('#')
-  }
-
-  const handleSave = () => {
-    if (!title.trim() && !content.trim()) {
-      alert('Please add a title or content to save your entry.')
-      return
-    }
-
-    const entry = {
-      id:now(), 
-      date: selectedDate.toISOString().split('T')[0],
-      title: title.trim(),
-      content: content.trim(),
-      font: selectedFont,
-      background: selectedBackground,
-      createdAt: new Date().toISOString()
-    }
-    console.log('Saving entry:', entry)
-    alert('Entry saved successfully!')
-
-    setTitle('')
-    setContent('')
-  }
-
-  const formatDate = (date) => {
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
-
-  const isToday = (date) => {
-    const today = new Date()
-    return date.toDateString() === today.toDateString()
+  const handleDragEnd = () => {
+    currentDraggingDrawingId.current = null
+    dragOffset.current = null
   }
 
   return (
@@ -222,7 +120,6 @@ const AddEntryPage = () => {
           </button>
         </div>
       </header>
-
       <div className="p-4 bg-white border-b border-gray-100">
         <button
           onClick={() => togglePanel(setShowCalendar, showCalendar)}
@@ -237,79 +134,62 @@ const AddEntryPage = () => {
             </p>
           </div>
         </button>
-
         {showCalendar && (
-          <div className="mt-4 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-            <div className="flex items-center justify-between mb-4">
-              <button
-                onClick={() => navigateMonth(-1)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-all"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <h3 className="font-medium text-gray-800">
-                {months[currentMonth.getMonth()]} {currentMonth.getFullYear()}
-              </h3>
-              <button
-                onClick={() => navigateMonth(1)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-all"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                <div key={day} className="text-center text-xs font-medium text-gray-500 p-2">
-                  {day}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {generateCalendarDays().map((day, index) => {
-                if (!day) return <div key={index} className="p-2" />
-                const dayDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
-                const isSelected = dayDate.toDateString() === selectedDate.toDateString()
-                const isTodayDate = dayDate.toDateString() === new Date().toDateString()
-                return (
-                  <button
-                    key={index}
-                    onClick={() => handleDateSelect(day)}
-                    className={`p-2 text-sm rounded-lg transition-all hover:bg-purple-100 ${
-                      isSelected
-                        ? 'bg-purple-600 text-white'
-                        : isTodayDate
-                          ? 'bg-purple-100 text-purple-600 font-medium'
-                          : 'text-gray-700 hover:text-purple-600'
-                    }`}
-                  >
-                    {day}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <CalendarPanel
+            selectedDate={selectedDate}
+            currentMonth={currentMonth}
+            onDateSelect={handleDateSelect}
+            onMonthNavigate={navigateMonth}
+          />
         )}
       </div>
-
-      <div className={`flex-1 p-4 ${selectedBackground}`}>
-        <div className="max-w-2xl mx-auto">
+      <div
+        ref={contentAreaRef}
+        className={`flex-1 p-4 relative ${isImageUrl ? '' : selectedBackground}`}
+        style={backgroundStyle}
+        onPointerMove={handleDragMove}
+        onPointerUp={handleDragEnd}
+      >
+        <div className="max-w-2xl mx-auto relative z-10">
+          {' '}
           <input
             type="text"
             placeholder="Add a title..."
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-gray-400 mb-6 ${selectedFont} text-gray-800`}
+            className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-gray-400 mb-6 ${selectedFont} ${selectedTextColor} ${selectedTextSize}`}
           />
           <textarea
             id="content-textarea"
+            ref={textareaRef}
             placeholder="Start typing here..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className={`w-full h-96 bg-transparent border-none outline-none placeholder-gray-400 resize-none ${selectedFont} text-gray-700 leading-relaxed`}
+            className={`w-full h-96 bg-transparent border-none outline-none placeholder-gray-400 resize-none ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
           />
         </div>
+        {drawings.map((drawing) => (
+          <img
+            key={drawing.id}
+            src={drawing.url || "/placeholder.svg"}
+            alt="User drawing"
+            className="absolute cursor-grab touch-none z-20"
+            style={{ left: drawing.x, top: drawing.y }}
+            onPointerDown={(e) => handleDragStart(e, drawing.id, drawing.x, drawing.y)}
+          />
+        ))}
+        {isDrawingMode && (
+          <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-30">
+            <DrawingCanvas
+              onSave={(dataUrl) => {
+                addDrawing(dataUrl)
+                setIsDrawingMode(false)
+              }}
+              onCancel={() => setIsDrawingMode(false)}
+            />
+          </div>
+        )}
       </div>
-
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg">
         <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-x-auto">
           <button
@@ -318,63 +198,54 @@ const AddEntryPage = () => {
           >
             <Palette className="w-6 h-6" />
           </button>
-
           <button
-            onClick={handleImageUpload}
+            onClick={() => handleImageUpload(fileInputRef)}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
           >
             <Image className="w-6 h-6" />
           </button>
-
           <button
-            onClick={handleCameraCapture}
+            onClick={() => handleCameraCapture(cameraInputRef)}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
           >
             <Camera className="w-6 h-6" />
           </button>
-
           <button
             onClick={() => togglePanel(setShowEmojis, showEmojis)}
             className={`p-3 rounded-xl transition-all ${showEmojis ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <Smile className="w-6 h-6" />
           </button>
-
           <button
             onClick={() => togglePanel(setShowFonts, showFonts)}
             className={`p-3 rounded-xl transition-all ${showFonts ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <Type className="w-6 h-6" />
           </button>
-
           <button
             onClick={() => togglePanel(setShowStickers, showStickers)}
             className={`p-3 rounded-xl transition-all ${showStickers ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <Sticker className="w-6 h-6" />
           </button>
-
           <button
-            onClick={() => togglePanel(setShowDrawingTools, showDrawingTools)}
-            className={`p-3 rounded-xl transition-all ${showDrawingTools ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
+            onClick={enterDrawingMode}
+            className={`p-3 rounded-xl transition-all ${isDrawingMode ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <PenTool className="w-6 h-6" />
           </button>
-
           <button
             onClick={insertBulletPoint}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
           >
             <List className="w-6 h-6" />
           </button>
-
           <button
             onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
             className={`p-3 rounded-xl transition-all ${showRecordingTools || isRecording ? 'bg-purple-100 text-purple-600' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <Mic className="w-6 h-6" />
           </button>
-
           <button
             onClick={insertHashtag}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
@@ -382,113 +253,63 @@ const AddEntryPage = () => {
             <Hash className="w-6 h-6" />
           </button>
         </div>
-
         {showBackgrounds && (
-          <div className="border-t border-gray-200 p-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">Background Colors</p>
-            <div className="grid grid-cols-4 gap-3">
-              {backgrounds.map((bg) => (
-                <button
-                  key={bg.class}
-                  onClick={() => {
-                    setSelectedBackground(bg.class)
-                    setShowBackgrounds(false)
-                  }}
-                  className={`p-3 rounded-xl border-2 transition-all ${selectedBackground === bg.class ? 'border-purple-600' : 'border-gray-200'}`}
-                  style={{ backgroundColor: bg.color }}
-                >
-                  <span className="text-xs font-medium text-gray-700">{bg.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <BackgroundPanel
+            selectedBackground={selectedBackground}
+            onSelectBackground={(bgValue) => {
+              setSelectedBackground(bgValue)
+              setShowBackgrounds(false)
+            }}
+          />
         )}
-
         {showEmojis && (
-          <div className="border-t border-gray-200 p-4 flex justify-center">
-            <EmojiPicker onEmojiClick={onEmojiClick} width="100%" />
-          </div>
+          <EmojiPanel
+            onEmojiClick={(emojiData) => {
+              onEmojiClick(emojiData)
+              setShowEmojis(false)
+            }}
+          />
         )}
-
         {showFonts && (
-          <div className="border-t border-gray-200 p-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">Font Styles</p>
-            <div className="space-y-2">
-              {fonts.map((font) => (
-                <button
-                  key={font.class}
-                  onClick={() => {
-                    setSelectedFont(font.class)
-                    setShowFonts(false)
-                  }}
-                  className={`w-full text-left p-3 rounded-lg border transition-all ${
-                    selectedFont === font.class
-                      ? 'border-purple-600 bg-purple-50 text-purple-600'
-                      : 'border-gray-200 hover:bg-gray-50'
-                  } ${font.class}`}
-                >
-                  {font.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <TextStylingPanel
+            selectedFont={selectedFont}
+            onSelectFont={(fontClass) => {
+              setSelectedFont(fontClass)
+            }}
+            selectedTextColor={selectedTextColor}
+            onSelectTextColor={(colorClass) => {
+              setSelectedTextColor(colorClass)
+            }}
+            selectedTextSize={selectedTextSize}
+            onSelectTextSize={(sizeClass) => {
+              setSelectedTextSize(sizeClass)
+            }}
+          />
         )}
-
         {showStickers && (
-          <div className="border-t border-gray-200 p-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">Stickers</p>
-            <div className="grid grid-cols-8 gap-2 max-h-32 overflow-y-auto">
-              {stickers.map((sticker, index) => (
-                <button
-                  key={index}
-                  onClick={() => insertSticker(sticker)}
-                  className="text-2xl p-2 hover:bg-gray-100 rounded-lg transition-all"
-                >
-                  {sticker}
-                </button>
-              ))}
-            </div>
-          </div>
+          <StickerPanel
+            onInsertSticker={(stickerPath) => {
+              addDrawing(stickerPath, 50, 50)
+              setShowStickers(false)
+            }}
+          />
         )}
-
-        {showDrawingTools && (
-          <div className="border-t border-gray-200 p-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">Drawing Tools</p>
-            <div className="flex gap-3">
-              <button
-                onClick={handleDrawSticker}
-                className="flex-1 p-3 rounded-lg border transition-all border-gray-200 hover:bg-gray-50 text-gray-700"
-              >
-                Start Drawing
-              </button>
-            </div>
-          </div>
+        {showDrawingTools && !isDrawingMode && (
+          <DrawingToolsPanel
+            onDrawSticker={handleDrawSticker}
+          />
         )}
-
         {showRecordingTools && (
-          <div className="border-t border-gray-200 p-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">Audio Recording</p>
-            <div className="flex gap-3">
-              <button
-                onClick={handleRecordToggle}
-                className={`flex-1 p-3 rounded-lg border transition-all ${
-                  isRecording ? 'bg-red-500 text-white border-red-600' : 'border-gray-200 hover:bg-gray-50 text-gray-700'
-                }`}
-              >
-                {isRecording ? 'Stop Recording' : 'Start Recording'}
-              </button>
-            </div>
-          </div>
+          <RecordingToolsPanel
+            isRecording={isRecording}
+            onRecordToggle={() => {
+              handleRecordToggle()
+              setShowRecordingTools(false)
+            }}
+          />
         )}
       </div>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
+      <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
       <input
         ref={cameraInputRef}
         type="file"
@@ -500,5 +321,3 @@ const AddEntryPage = () => {
     </div>
   )
 }
-
-export default AddEntryPage
