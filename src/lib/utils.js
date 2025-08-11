@@ -1,9 +1,12 @@
+import clsx from "clsx"
+import { twMerge } from "tailwind-merge"
+
 export const formatDate = (date) => {
-  return date.toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
+  return date.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   })
 }
 
@@ -18,4 +21,8 @@ export const getDaysInMonth = (date) => {
 
 export const getFirstDayOfMonth = (date) => {
   return new Date(date.getFullYear(), date.getMonth(), 1).getDay()
+}
+
+export function cn(...inputs) {
+  return twMerge(clsx(inputs))
 }

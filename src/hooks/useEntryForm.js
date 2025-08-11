@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useState, useRef } from "react"
+import { bulletDesigns } from "../lib/constants"
 
 export const useEntryForm = (textareaRef) => {
   const [selectedDate, setSelectedDate] = useState(new Date())
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [selectedFont, setSelectedFont] = useState('font-sans')
-  const [selectedBackground, setSelectedBackground] = useState('bg-white')
-  const [selectedTextColor, setSelectedTextColor] = useState('text-gray-800')
-  const [selectedTextSize, setSelectedTextSize] = useState('text-base')
+  const [title, setTitle] = useState("")
+  const [content, setContent] = useState("")
+  const [selectedFont, setSelectedFont] = useState("font-sans")
+  const [selectedBackground, setSelectedBackground] = useState("bg-white")
+  const [selectedTextColor, setSelectedTextColor] = useState("text-gray-800")
+  const [selectedTextSize, setSelectedTextSize] = useState("text-base")
   const [showCalendar, setShowCalendar] = useState(false)
   const [showBackgrounds, setShowBackgrounds] = useState(false)
   const [showEmojis, setShowEmojis] = useState(false)
@@ -19,6 +20,20 @@ export const useEntryForm = (textareaRef) => {
   const [isRecording, setIsRecording] = useState(false)
   const [drawings, setDrawings] = useState([])
   const [isDrawingMode, setIsDrawingMode] = useState(false)
+  const [uploadedImages, setUploadedImages] = useState([])
+  const [audioRecordings, setAudioRecordings] = useState([])
+
+  const [showCamera, setShowCamera] = useState(false)
+  const [cameraStream, setCameraStream] = useState(null)
+
+  const [showBulletPanel, setShowBulletPanel] = useState(false)
+  const [showHashtagPanel, setShowHashtagPanel] = useState(false)
+  const [bulletCounter, setBulletCounter] = useState(0)
+
+  const [mediaRecorder, setMediaRecorder] = useState(null)
+  const [recordingTime, setRecordingTime] = useState(0)
+  const recordingInterval = useRef(null)
+  const recordingStartTime = useRef(null)
 
   const togglePanel = (panelSetter, currentState) => {
     setShowCalendar(false)
@@ -28,6 +43,10 @@ export const useEntryForm = (textareaRef) => {
     setShowStickers(false)
     setShowDrawingTools(false)
     setShowRecordingTools(false)
+    setShowBulletPanel(false)
+    setShowHashtagPanel(false)
+    setIsDrawingMode(false)
+    setShowCamera(false)
     panelSetter(!currentState)
   }
 
@@ -49,24 +68,101 @@ export const useEntryForm = (textareaRef) => {
     fileInputRef.current?.click()
   }
 
-  const handleCameraCapture = (cameraInputRef) => {
-    cameraInputRef.current?.click()
+  const handleCameraCapture = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      })
+      setCameraStream(stream)
+      setShowCamera(true)
+      setShowCalendar(false)
+      setShowBackgrounds(false)
+      setShowEmojis(false)
+      setShowFonts(false)
+      setShowStickers(false)
+      setShowDrawingTools(false)
+      setShowRecordingTools(false)
+      setShowBulletPanel(false)
+      setShowHashtagPanel(false)
+      setIsDrawingMode(false)
+    } catch (error) {
+      console.error("Error accessing camera:", error)
+      alert("Unable to access camera. Please check your permissions or try uploading an image instead.")
+    }
+  }
+
+  const capturePhoto = (videoElement) => {
+    const canvas = document.createElement("canvas")
+    const context = canvas.getContext("2d")
+
+    canvas.width = videoElement.videoWidth
+    canvas.height = videoElement.videoHeight
+
+    context.drawImage(videoElement, 0, 0, canvas.width, canvas.height)
+
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.8)
+
+    addDrawing(dataUrl, 100, 100, 200, 150)
+
+    setUploadedImages((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        url: dataUrl,
+        name: `camera-capture-${Date.now()}.jpg`,
+        type: "image/jpeg",
+        size: dataUrl.length,
+      },
+    ])
+
+    closeCameraStream()
+  }
+
+  const closeCameraStream = () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((track) => track.stop())
+      setCameraStream(null)
+    }
+    setShowCamera(false)
   }
 
   const handleFileSelect = (event) => {
     const file = event.target.files?.[0]
     if (file) {
-      console.log('File selected:', file.name)
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const imageUrl = e.target.result
+          addDrawing(imageUrl, 100, 100, 200, 150)
+          setUploadedImages((prev) => [
+            ...prev,
+            {
+              id: Date.now(),
+              url: imageUrl,
+              name: file.name,
+              type: file.type,
+              size: file.size,
+            },
+          ])
+        }
+        reader.readAsDataURL(file)
+      } else {
+        alert("Please select an image file.")
+      }
     }
+    event.target.value = ""
   }
 
   const insertTextAtCursor = (textToInsert) => {
     const textarea = textareaRef.current
     if (!textarea) return
+
     const start = textarea.selectionStart
     const end = textarea.selectionEnd
     const newContent = content.substring(0, start) + textToInsert + content.substring(end)
     setContent(newContent)
+
     setTimeout(() => {
       textarea.focus()
       textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length)
@@ -78,7 +174,7 @@ export const useEntryForm = (textareaRef) => {
   }
 
   const insertSticker = (stickerPath) => {
-    addDrawing(stickerPath, 50, 50);
+    addDrawing(stickerPath, 50, 50)
   }
 
   const enterDrawingMode = () => {
@@ -89,76 +185,251 @@ export const useEntryForm = (textareaRef) => {
     setShowStickers(false)
     setShowDrawingTools(false)
     setShowRecordingTools(false)
+    setShowBulletPanel(false)
+    setShowHashtagPanel(false)
+    setShowCamera(false)
     setIsDrawingMode(true)
   }
 
   const handleDrawSticker = () => {
-    enterDrawingMode();
-    setShowDrawingTools(false);
+    enterDrawingMode()
   }
 
-  const insertBulletPoint = () => {
+  const insertBulletPoint = (bulletDesign = bulletDesigns[0]) => {
     const textarea = textareaRef.current
     if (!textarea) return
+
     const start = textarea.selectionStart
-    const newContent = content.substring(0, start) + '\n• ' + content.substring(start)
+    const bulletText = `\n${bulletDesign.symbol} `
+    const newContent = content.substring(0, start) + bulletText + content.substring(start)
     setContent(newContent)
+
     setTimeout(() => {
       textarea.focus()
-      textarea.setSelectionRange(start + 3, start + 3)
+      textarea.setSelectionRange(start + bulletText.length, start + bulletText.length)
     }, 0)
   }
 
-  const handleRecordToggle = () => {
-    if (isRecording) {
-      alert('Recording stopped! (Placeholder for audio recording)')
-      setIsRecording(false)
-    } else {
-      alert('Recording started! (Placeholder for audio recording)')
-      setIsRecording(true)
-    }
+  const insertNumberedBullet = (numberedBullet) => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    const start = textarea.selectionStart
+    const bulletText = `\n${numberedBullet.format(bulletCounter)}`
+    const newContent = content.substring(0, start) + bulletText + content.substring(start)
+    setContent(newContent)
+    setBulletCounter(bulletCounter + 1)
+
+    setTimeout(() => {
+      textarea.focus()
+      textarea.setSelectionRange(start + bulletText.length, start + bulletText.length)
+    }, 0)
   }
 
-  const insertHashtag = () => {
-    insertTextAtCursor('#')
-  }
+  const addAudioRecording = (audioUrl, duration) => {
+    const audioId = Date.now()
 
-  const addDrawing = (dataUrl, x = 0, y = 0) => {
-    setDrawings((prevDrawings) => [...prevDrawings,
-    { id: Date.now(), url: dataUrl, x, y },
+    console.log("Adding audio recording:", { audioUrl, duration, audioId })
+
+    addDrawing(audioUrl, 100, 200, 300, 80, "audio", { duration, id: audioId })
+
+    setAudioRecordings((prev) => [
+      ...prev,
+      {
+        id: audioId,
+        url: audioUrl,
+        duration: duration,
+        createdAt: new Date().toISOString(),
+      },
     ])
   }
 
-  const updateDrawingPosition = (id, newX, newY) => {
+  const handleRecordToggle = async () => {
+    if (isRecording) {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop()
+      }
+      setIsRecording(false)
+      if (recordingInterval.current) {
+        clearInterval(recordingInterval.current)
+        recordingInterval.current = null
+      }
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            sampleRate: 44100,
+          },
+        })
+
+        const options = { mimeType: "audio/webm" }
+        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+          options.mimeType = "audio/mp4"
+          if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+            options.mimeType = ""
+          }
+        }
+
+        const recorder = new MediaRecorder(stream, options)
+        const audioChunks = []
+
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data)
+            console.log("Audio chunk received:", event.data.size)
+          }
+        }
+
+        recorder.onstop = () => {
+          console.log("Recording stopped, processing audio...")
+          const audioBlob = new Blob(audioChunks, { type: recorder.mimeType || "audio/webm" })
+          const audioUrl = URL.createObjectURL(audioBlob)
+          const finalDuration = recordingTime
+
+          console.log("Audio blob created:", {
+            size: audioBlob.size,
+            type: audioBlob.type,
+            url: audioUrl,
+            duration: finalDuration,
+          })
+
+          const testAudio = new Audio(audioUrl)
+          testAudio.oncanplay = () => {
+            console.log("Audio URL is valid and can be played")
+            addAudioRecording(audioUrl, finalDuration)
+          }
+          testAudio.onerror = (e) => {
+            console.error("Audio URL test failed:", e)
+            alert("Recording failed. Please try again.")
+          }
+
+          stream.getTracks().forEach((track) => track.stop())
+          setRecordingTime(0)
+        }
+
+        recorder.onerror = (event) => {
+          console.error("Recording error:", event)
+          alert("Recording error occurred. Please try again.")
+        }
+
+        recorder.start(100)
+        setMediaRecorder(recorder)
+        setIsRecording(true)
+        recordingStartTime.current = Date.now()
+        setRecordingTime(0)
+
+        console.log("Recording started...")
+
+        recordingInterval.current = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - recordingStartTime.current) / 1000)
+          setRecordingTime(elapsed)
+        }, 1000)
+      } catch (error) {
+        console.error("Error accessing microphone:", error)
+        alert("Unable to access microphone. Please check your permissions and try again.")
+      }
+    }
+  }
+
+  const deleteRecording = (recordingId) => {
+    setAudioRecordings((prev) => {
+      const recording = prev.find((r) => r.id === recordingId)
+      if (recording && recording.url) {
+        URL.revokeObjectURL(recording.url)
+      }
+      return prev.filter((r) => r.id !== recordingId)
+    })
+
+    setDrawings((prev) => prev.filter((drawing) => !(drawing.type === "audio" && drawing.metadata?.id === recordingId)))
+  }
+
+  const insertHashtag = (hashtag = "#") => {
+    insertTextAtCursor(hashtag + " ")
+  }
+
+  const addDrawing = (dataUrl, x = 0, y = 0, width = 150, height = 100, type = "image", metadata = null) => {
+    setDrawings((prevDrawings) => [
+      ...prevDrawings,
+      {
+        id: Date.now(),
+        url: dataUrl,
+        x,
+        y,
+        width,
+        height,
+        type,
+        metadata,
+      },
+    ])
+  }
+
+  const updateDrawingTransform = (id, newX, newY, newWidth, newHeight) => {
     setDrawings((prevDrawings) =>
       prevDrawings.map((drawing) =>
-        drawing.id === id ? { ...drawing, x: newX, y: newY } : drawing
-      )
+        drawing.id === id
+          ? {
+            ...drawing,
+            x: newX !== undefined ? newX : drawing.x,
+            y: newY !== undefined ? newY : drawing.y,
+            width: newWidth !== undefined ? newWidth : drawing.width,
+            height: newHeight !== undefined ? newHeight : drawing.height,
+          }
+          : drawing,
+      ),
     )
   }
 
   const handleSave = () => {
-    if (!title.trim() && !content.trim() && drawings.length === 0) {
-      alert('Please add a title, content, or a drawing to save your entry.')
+    if (
+      !title.trim() &&
+      !content.trim() &&
+      drawings.length === 0 &&
+      uploadedImages.length === 0 &&
+      audioRecordings.length === 0
+    ) {
+      alert("Please add some content to save your entry.")
       return
     }
+
     const entry = {
       id: Date.now(),
-      date: selectedDate.toISOString().split('T')[0],
+      date: selectedDate.toISOString().split("T")[0],
       title: title.trim(),
       content: content.trim(),
       font: selectedFont,
       background: selectedBackground,
       textColor: selectedTextColor,
       textSize: selectedTextSize,
-      drawings: drawings.map(d => ({ url: d.url, x: d.x, y: d.y })),
+      drawings: drawings.map((d) => ({
+        url: d.url,
+        x: d.x,
+        y: d.y,
+        width: d.width,
+        height: d.height,
+        type: d.type || "image",
+        metadata: d.metadata,
+      })),
+      uploadedImages: uploadedImages,
+      audioRecordings: audioRecordings.map((r) => ({
+        id: r.id,
+        duration: r.duration,
+        createdAt: r.createdAt,
+      })),
       createdAt: new Date().toISOString(),
     }
-    console.log('Saving entry:', entry)
-    alert('Entry saved successfully!')
-    setTitle('')
-    setContent('')
+
+    console.log("Saving entry:", entry)
+    alert("Entry saved successfully!")
+
+    setTitle("")
+    setContent("")
     setDrawings([])
+    setUploadedImages([])
+    setAudioRecordings([])
+    setBulletCounter(0)
+    setRecordingTime(0)
   }
 
   return {
@@ -201,6 +472,7 @@ export const useEntryForm = (textareaRef) => {
     insertSticker,
     handleDrawSticker,
     insertBulletPoint,
+    insertNumberedBullet,
     handleRecordToggle,
     insertHashtag,
     currentMonth,
@@ -209,9 +481,24 @@ export const useEntryForm = (textareaRef) => {
     navigateMonth,
     drawings,
     addDrawing,
-    updateDrawingPosition,
+    updateDrawingTransform,
     isDrawingMode,
     setIsDrawingMode,
     enterDrawingMode,
+    showBulletPanel,
+    setShowBulletPanel,
+    showHashtagPanel,
+    setShowHashtagPanel,
+    bulletCounter,
+    setBulletCounter,
+    uploadedImages,
+    audioRecordings,
+    recordingTime,
+    showCamera,
+    setShowCamera,
+    cameraStream,
+    capturePhoto,
+    closeCameraStream,
+    deleteRecording,
   }
 }
