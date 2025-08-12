@@ -1,20 +1,5 @@
 import { useRef, useState } from "react"
-import {
-  ArrowLeft,
-  CalendarIcon,
-  ChevronDown,
-  ImageIcon,
-  Camera,
-  Smile,
-  Type,
-  Palette,
-  Save,
-  Sticker,
-  PenTool,
-  List,
-  Mic,
-  Hash,
-} from "lucide-react"
+import { ArrowLeft, CalendarIcon, ChevronDown, ImageIcon, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash, Heart } from "lucide-react"
 import { CalendarPanel } from "../components/panels/CalendarPanel"
 import { BackgroundPanel } from "../components/panels/BackgroundPanel"
 import { TextStylingPanel } from "../components/panels/TextStylingPanel"
@@ -23,6 +8,7 @@ import { StickerPanel } from "../components/panels/StickerPanel"
 import { RecordingToolsPanel } from "../components/panels/RecordingToolPanel"
 import { BulletPanel } from "../components/panels/BulletPanel"
 import { HashtagPanel } from "../components/panels/HashtagPanel"
+import { MoodPanel } from "../components/panels/MoodPanel"
 import { DrawingCanvas } from "../components/DrawingCanvas"
 import { CameraCapture } from "../components/CameraCapture"
 import { AudioPlayer } from "../components/AudioPlayer"
@@ -60,8 +46,6 @@ export default function AddEntryPage() {
     setShowFonts,
     showStickers,
     setShowStickers,
-    showDrawingTools,
-    setShowDrawingTools,
     showRecordingTools,
     setShowRecordingTools,
     isRecording,
@@ -75,7 +59,6 @@ export default function AddEntryPage() {
     insertHashtag,
     handleRecordToggle,
     onEmojiClick,
-    handleDrawSticker,
     currentMonth,
     handleDateSelect,
     navigateMonth,
@@ -89,7 +72,6 @@ export default function AddEntryPage() {
     setShowBulletPanel,
     showHashtagPanel,
     setShowHashtagPanel,
-    uploadedImages,
     audioRecordings,
     recordingTime,
     showCamera,
@@ -97,6 +79,11 @@ export default function AddEntryPage() {
     capturePhoto,
     closeCameraStream,
     deleteRecording,
+    showMoodPanel,
+    setShowMoodPanel,
+    selectedMood,
+    dailyMoods,
+    handleMoodSelect,
   } = useEntryForm(textareaRef)
 
   const isImageUrl = selectedBackground.startsWith("/")
@@ -155,6 +142,78 @@ export default function AddEntryPage() {
 
   const dynamicAccentColor = getHexColorFromClass(selectedTextColor)
 
+  const getMoodDisplay = () => {
+    if (!selectedMood) return null
+
+    const moodComponents = {
+      happy: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#FFE066" stroke="#FFA500" strokeWidth="3" />
+          <circle cx="35" cy="40" r="6" fill="#333" />
+          <circle cx="65" cy="40" r="6" fill="#333" />
+          <path d="M 30 60 Q 50 80 70 60" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      ),
+      sad: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#87CEEB" stroke="#4682B4" strokeWidth="3" />
+          <circle cx="35" cy="42" r="4" fill="#333" />
+          <circle cx="65" cy="42" r="4" fill="#333" />
+          <ellipse cx="28" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
+          <ellipse cx="72" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
+          <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      ),
+      heart_eyes: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#FFB3E6" stroke="#FF69B4" strokeWidth="3" />
+          <path
+            d="M 35 35 C 30 30, 20 30, 20 40 C 20 45, 35 55, 35 55 C 35 55, 50 45, 50 40 C 50 30, 40 30, 35 35 Z"
+            fill="#FF1493"
+          />
+          <path
+            d="M 65 35 C 60 30, 50 30, 50 40 C 50 45, 65 55, 65 55 C 65 55, 80 45, 80 40 C 80 30, 70 30, 65 35 Z"
+            fill="#FF1493"
+          />
+          <path d="M 30 65 Q 50 80 70 65" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      ),
+      shocked: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#FFA07A" stroke="#FF6347" strokeWidth="3" />
+          <circle cx="35" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="2" />
+          <circle cx="65" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="2" />
+          <circle cx="35" cy="40" r="5" fill="#333" />
+          <circle cx="65" cy="40" r="5" fill="#333" />
+          <ellipse cx="50" cy="70" rx="6" ry="10" fill="#333" />
+        </svg>
+      ),
+      cry: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#B0E0E6" stroke="#4682B4" strokeWidth="3" />
+          <path d="M 25 40 Q 35 35 45 40" stroke="#333" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M 55 40 Q 65 35 75 40" stroke="#333" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <ellipse cx="25" cy="50" rx="2" ry="12" fill="#87CEEB" />
+          <ellipse cx="75" cy="50" rx="2" ry="12" fill="#87CEEB" />
+          <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      ),
+      angry: () => (
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#FF6B6B" stroke="#DC143C" strokeWidth="3" />
+          <path d="M 20 30 L 45 35" stroke="#333" strokeWidth="4" strokeLinecap="round" />
+          <path d="M 80 30 L 55 35" stroke="#333" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="35" cy="42" r="4" fill="#333" />
+          <circle cx="65" cy="42" r="4" fill="#333" />
+          <path d="M 35 70 Q 50 60 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      ),
+    }
+
+    const MoodComponent = moodComponents[selectedMood.id]
+    return MoodComponent ? <MoodComponent /> : null
+  }
+
   return (
     <div className={`min-h-screen flex flex-col ${isImageUrl ? "" : selectedBackground}`} style={backgroundStyle}>
       <header className="shadow-md">
@@ -163,13 +222,13 @@ export default function AddEntryPage() {
             onClick={() => window.history.back()}
             className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all"
           >
-            <ArrowLeft className="w-5 h-5" />
-            <span>Back</span>
+            <ArrowLeft className={`w-5 h-5 ${selectedTextColor}`} />
+            <span className={`${selectedTextColor}`}>Back</span>
           </button>
           <h1 className={`text-xl font-semibold ${selectedTextColor}`}>New Entry</h1>
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all"
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-50 transition-all ${selectedTextColor}`}
           >
             <Save className="w-4 h-4" />
             <span>Save</span>
@@ -178,31 +237,31 @@ export default function AddEntryPage() {
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
       </header>
 
-      <div className="p-4 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-        <button
-          onClick={() => togglePanel(setShowCalendar, showCalendar)}
-          className="flex items-center justify-between w-full p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all group"
-        >
-          <div className="flex items-center gap-4">
+      <div className="p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between gap-4">
+          <button
+            onClick={() => togglePanel(setShowCalendar, showCalendar)}
+            className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+          >
             <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg"
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
               style={{ backgroundColor: dynamicAccentColor }}
             >
-              {selectedDate.getDate()}
+              <CalendarIcon className="w-5 h-5" />
             </div>
-            <div className="text-left">
-              <div className={`text-lg font-semibold ${selectedTextColor} ${selectedFont}`}>
+            <div className="text-left flex-1">
+              <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
                 {selectedDate.toLocaleDateString("en-US", {
-                  weekday: "long",
-                  month: "long",
+                  weekday: "short",
+                  month: "short",
                   day: "numeric",
                 })}
               </div>
-              <div className={`text-sm text-gray-500 ${selectedFont}`}>
+              <div className={`text-xs text-gray-500 ${selectedFont}`}>
                 {selectedDate.getFullYear()}
                 {isToday(selectedDate) && (
                   <span
-                    className="ml-2 px-2 py-1 rounded-full text-xs font-medium"
+                    className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium"
                     style={{
                       backgroundColor: `${dynamicAccentColor}20`,
                       color: dynamicAccentColor,
@@ -213,28 +272,53 @@ export default function AddEntryPage() {
                 )}
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <CalendarIcon
-              className="w-5 h-5 group-hover:scale-110 transition-all"
-              style={{ color: dynamicAccentColor }}
-            />
             <ChevronDown
               className={`w-4 h-4 transition-transform ${showCalendar ? "rotate-180" : ""}`}
               style={{ color: dynamicAccentColor }}
             />
-          </div>
-        </button>
+          </button>
+
+          <button
+            onClick={() => togglePanel(setShowMoodPanel, showMoodPanel)}
+            className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+          >
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
+              style={{ backgroundColor: selectedMood ? selectedMood.color : dynamicAccentColor }}
+            >
+              {selectedMood ? getMoodDisplay() : <Heart className="w-5 h-5" />}
+            </div>
+            <div className="text-left flex-1">
+              <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
+                {selectedMood ? selectedMood.name : "Select Mood"}
+              </div>
+              <div className={`text-xs text-gray-500 ${selectedFont}`}>
+                {selectedMood ? "Feeling great!" : "How are you feeling?"}
+              </div>
+            </div>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${showMoodPanel ? "rotate-180" : ""}`}
+              style={{ color: dynamicAccentColor }}
+            />
+          </button>
+        </div>
 
         {showCalendar && (
-          <div className="mt-4 p-4 bg-white rounded-xl border border-gray-200">
+          <div className="mt-4 p-4 rounded-xl border border-gray-200">
             <CalendarPanel
               selectedDate={selectedDate}
               currentMonth={currentMonth}
               onDateSelect={handleDateSelect}
               onMonthNavigate={navigateMonth}
               selectedTextColor={selectedTextColor}
+              dailyMoods={dailyMoods}
             />
+          </div>
+        )}
+
+        {showMoodPanel && (
+          <div className="mt-4">
+            <MoodPanel selectedMood={selectedMood} onSelectMood={handleMoodSelect} />
           </div>
         )}
       </div>

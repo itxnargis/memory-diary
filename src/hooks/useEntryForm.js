@@ -30,6 +30,10 @@ export const useEntryForm = (textareaRef) => {
   const [showHashtagPanel, setShowHashtagPanel] = useState(false)
   const [bulletCounter, setBulletCounter] = useState(0)
 
+  const [showMoodPanel, setShowMoodPanel] = useState(false)
+  const [selectedMood, setSelectedMood] = useState(null)
+  const [dailyMoods, setDailyMoods] = useState({})
+
   const [mediaRecorder, setMediaRecorder] = useState(null)
   const [recordingTime, setRecordingTime] = useState(0)
   const recordingInterval = useRef(null)
@@ -45,6 +49,7 @@ export const useEntryForm = (textareaRef) => {
     setShowRecordingTools(false)
     setShowBulletPanel(false)
     setShowHashtagPanel(false)
+    setShowMoodPanel(false)
     setIsDrawingMode(false)
     setShowCamera(false)
     panelSetter(!currentState)
@@ -54,6 +59,10 @@ export const useEntryForm = (textareaRef) => {
     if (day) {
       const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
       setSelectedDate(newDate)
+
+      const dateKey = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, "0")}-${String(newDate.getDate()).padStart(2, "0")}`
+      setSelectedMood(dailyMoods[dateKey] || null)
+
       setShowCalendar(false)
     }
   }
@@ -62,6 +71,18 @@ export const useEntryForm = (textareaRef) => {
     const newMonth = new Date(currentMonth)
     newMonth.setMonth(newMonth.getMonth() + direction)
     setCurrentMonth(newMonth)
+  }
+
+  const handleMoodSelect = (mood) => {
+    setSelectedMood(mood)
+
+    const dateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
+    setDailyMoods((prev) => ({
+      ...prev,
+      [dateKey]: mood,
+    }))
+
+    setShowMoodPanel(false)
   }
 
   const handleImageUpload = (fileInputRef) => {
@@ -85,6 +106,7 @@ export const useEntryForm = (textareaRef) => {
       setShowRecordingTools(false)
       setShowBulletPanel(false)
       setShowHashtagPanel(false)
+      setShowMoodPanel(false)
       setIsDrawingMode(false)
     } catch (error) {
       console.error("Error accessing camera:", error)
@@ -187,6 +209,7 @@ export const useEntryForm = (textareaRef) => {
     setShowRecordingTools(false)
     setShowBulletPanel(false)
     setShowHashtagPanel(false)
+    setShowMoodPanel(false)
     setShowCamera(false)
     setIsDrawingMode(true)
   }
@@ -387,7 +410,8 @@ export const useEntryForm = (textareaRef) => {
       !content.trim() &&
       drawings.length === 0 &&
       uploadedImages.length === 0 &&
-      audioRecordings.length === 0
+      audioRecordings.length === 0 &&
+      !selectedMood
     ) {
       alert("Please add some content to save your entry.")
       return
@@ -402,6 +426,7 @@ export const useEntryForm = (textareaRef) => {
       background: selectedBackground,
       textColor: selectedTextColor,
       textSize: selectedTextSize,
+      mood: selectedMood,
       drawings: drawings.map((d) => ({
         url: d.url,
         x: d.x,
@@ -500,5 +525,11 @@ export const useEntryForm = (textareaRef) => {
     capturePhoto,
     closeCameraStream,
     deleteRecording,
+    showMoodPanel,
+    setShowMoodPanel,
+    selectedMood,
+    setSelectedMood,
+    dailyMoods,
+    handleMoodSelect,
   }
 }

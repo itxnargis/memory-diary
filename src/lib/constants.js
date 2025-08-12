@@ -392,3 +392,64 @@ export const hashtagCategories = [
     ],
   },
 ]
+
+export const moodStickers = [
+  {
+    id: "happy",
+    name: "Happy",
+    emoji: "😊", 
+    color: "#FFE066",
+    bgColor: "#FFF9C4",
+    size: "large",
+    style: "bouncy",
+  },
+  {
+    id: "sad",
+    name: "Sad",
+    emoji: "😢",
+    color: "#87CEEB",
+    bgColor: "#E0F6FF",
+    size: "medium",
+    style: "droopy",
+  },
+  {
+    id: "heart_eyes",
+    name: "Heart Eyes",
+    emoji: "😍",
+    color: "#FFB3E6",
+    bgColor: "#FFE4E6",
+    size: "large",
+    style: "sparkly",
+  },
+  {
+    id: "shocked",
+    name: "Shocked",
+    emoji: "😱",
+    color: "#FFA07A",
+    bgColor: "#FFF4E6",
+    size: "extra-large",
+    style: "shaky",
+  },
+  {
+    id: "cry",
+    name: "Crying",
+    emoji: "😭",
+    color: "#B0E0E6",
+    bgColor: "#E6F3FF",
+    size: "medium",
+    style: "teary",
+  },
+  {
+    id: "angry",
+    name: "Angry",
+    emoji: "😡",
+    color: "#FF6B6B",
+    bgColor: "#FFE4E4",
+    size: "large",
+    style: "fiery",
+  },
+]
+
+export const getMoodByEmoji = (emoji) => {
+  return moodStickers.find((mood) => mood.emoji === emoji) || null
+}
