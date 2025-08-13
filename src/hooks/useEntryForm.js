@@ -1,5 +1,6 @@
 import { useState, useRef } from "react"
 import { bulletDesigns } from "../lib/constants"
+import apiService from "../services/api"
 
 export const useEntryForm = (textareaRef) => {
   const [selectedDate, setSelectedDate] = useState(new Date())
@@ -13,7 +14,6 @@ export const useEntryForm = (textareaRef) => {
   const [showBackgrounds, setShowBackgrounds] = useState(false)
   const [showEmojis, setShowEmojis] = useState(false)
   const [showFonts, setShowFonts] = useState(false)
-  const [currentMonth, setCurrentMonth] = useState(new Date())
   const [showStickers, setShowStickers] = useState(false)
   const [showDrawingTools, setShowDrawingTools] = useState(false)
   const [showRecordingTools, setShowRecordingTools] = useState(false)
@@ -39,6 +39,31 @@ export const useEntryForm = (textareaRef) => {
   const recordingInterval = useRef(null)
   const recordingStartTime = useRef(null)
 
+  const [currentMonth, setCurrentMonth] = useState(new Date())
+
+  const loadUserTheme = async () => {
+    try {
+      const userTheme = await apiService.getUserTheme()
+      if (userTheme?.url) {
+        setSelectedBackground(userTheme.url)
+      }
+    } catch (error) {
+      console.error("Failed to load user theme:", error)
+      // Fallback to localStorage
+      try {
+        const savedTheme = localStorage.getItem("selectedTheme")
+        if (savedTheme) {
+          const theme = JSON.parse(savedTheme)
+          if (theme?.url) {
+            setSelectedBackground(theme.url)
+          }
+        }
+      } catch (e) {
+        console.error("Error loading theme from localStorage:", e)
+      }
+    }
+  }
+
   const togglePanel = (panelSetter, currentState) => {
     setShowCalendar(false)
     setShowBackgrounds(false)
@@ -54,6 +79,11 @@ export const useEntryForm = (textareaRef) => {
     setShowCamera(false)
     panelSetter(!currentState)
   }
+
+
+  useState(() => {
+    loadUserTheme()
+  }, [])
 
   const handleDateSelect = (day) => {
     if (day) {
@@ -149,13 +179,14 @@ export const useEntryForm = (textareaRef) => {
     setShowCamera(false)
   }
 
-  const handleFileSelect = (event) => {
+  const handleFileSelect = async (event) => {
     const file = event.target.files?.[0]
     if (file) {
       if (file.type.startsWith("image/")) {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          const imageUrl = e.target.result
+        try {
+          const uploadResponse = await apiService.uploadImage(file)
+          const imageUrl = `http://localhost:5000${uploadResponse.url}`
+
           addDrawing(imageUrl, 100, 100, 200, 150)
           setUploadedImages((prev) => [
             ...prev,
@@ -167,8 +198,26 @@ export const useEntryForm = (textareaRef) => {
               size: file.size,
             },
           ])
+        } catch (error) {
+          console.error("Failed to upload image:", error)
+          // Fallback to local file reading
+          const reader = new FileReader()
+          reader.onload = (e) => {
+            const imageUrl = e.target.result
+            addDrawing(imageUrl, 100, 100, 200, 150)
+            setUploadedImages((prev) => [
+              ...prev,
+              {
+                id: Date.now(),
+                url: imageUrl,
+                name: file.name,
+                type: file.type,
+                size: file.size,
+              },
+            ])
+          }
+          reader.readAsDataURL(file)
         }
-        reader.readAsDataURL(file)
       } else {
         alert("Please select an image file.")
       }
@@ -365,7 +414,9 @@ export const useEntryForm = (textareaRef) => {
       return prev.filter((r) => r.id !== recordingId)
     })
 
-    setDrawings((prev) => prev.filter((drawing) => !(drawing.type === "audio" && drawing.metadata?.id === recordingId)))
+    setDrawings((prevDrawings) =>
+      prevDrawings.filter((drawing) => !(drawing.type === "audio" && drawing.metadata?.id === recordingId)),
+    )
   }
 
   const insertHashtag = (hashtag = "#") => {
@@ -393,18 +444,18 @@ export const useEntryForm = (textareaRef) => {
       prevDrawings.map((drawing) =>
         drawing.id === id
           ? {
-            ...drawing,
-            x: newX !== undefined ? newX : drawing.x,
-            y: newY !== undefined ? newY : drawing.y,
-            width: newWidth !== undefined ? newWidth : drawing.width,
-            height: newHeight !== undefined ? newHeight : drawing.height,
-          }
+              ...drawing,
+              x: newX !== undefined ? newX : drawing.x,
+              y: newY !== undefined ? newY : drawing.y,
+              width: newWidth !== undefined ? newWidth : drawing.width,
+              height: newHeight !== undefined ? newHeight : drawing.height,
+            }
           : drawing,
       ),
     )
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (
       !title.trim() &&
       !content.trim() &&
@@ -417,44 +468,46 @@ export const useEntryForm = (textareaRef) => {
       return
     }
 
-    const entry = {
-      id: Date.now(),
-      date: selectedDate.toISOString().split("T")[0],
-      title: title.trim(),
-      content: content.trim(),
-      font: selectedFont,
-      background: selectedBackground,
-      textColor: selectedTextColor,
-      textSize: selectedTextSize,
-      mood: selectedMood,
-      drawings: drawings.map((d) => ({
-        url: d.url,
-        x: d.x,
-        y: d.y,
-        width: d.width,
-        height: d.height,
-        type: d.type || "image",
-        metadata: d.metadata,
-      })),
-      uploadedImages: uploadedImages,
-      audioRecordings: audioRecordings.map((r) => ({
-        id: r.id,
-        duration: r.duration,
-        createdAt: r.createdAt,
-      })),
-      createdAt: new Date().toISOString(),
+    try {
+      const entryData = {
+        date: selectedDate.toISOString().split("T")[0],
+        title: title.trim(),
+        content: content.trim(),
+        mood: selectedMood,
+        styling: {
+          font: selectedFont,
+          textColor: selectedTextColor,
+          textSize: selectedTextSize,
+          background: selectedBackground,
+        },
+        media: drawings.map((d) => ({
+          type: d.type || "image",
+          url: d.url,
+          position: {
+            x: d.x,
+            y: d.y,
+            width: d.width,
+            height: d.height,
+          },
+          metadata: d.metadata,
+        })),
+        tags: [], 
+      }
+
+      await apiService.createEntry(entryData)
+      alert("Entry saved successfully!")
+
+      setTitle("")
+      setContent("")
+      setDrawings([])
+      setUploadedImages([])
+      setAudioRecordings([])
+      setBulletCounter(0)
+      setRecordingTime(0)
+    } catch (error) {
+      console.error("Failed to save entry:", error)
+      alert("Failed to save entry. Please try again.")
     }
-
-    console.log("Saving entry:", entry)
-    alert("Entry saved successfully!")
-
-    setTitle("")
-    setContent("")
-    setDrawings([])
-    setUploadedImages([])
-    setAudioRecordings([])
-    setBulletCounter(0)
-    setRecordingTime(0)
   }
 
   return {

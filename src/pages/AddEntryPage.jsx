@@ -1,5 +1,21 @@
 import { useRef, useState } from "react"
-import { ArrowLeft, CalendarIcon, ChevronDown, ImageIcon, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash, Heart } from "lucide-react"
+import {
+  ArrowLeft,
+  CalendarIcon,
+  ChevronDown,
+  ImageIcon,
+  Camera,
+  Smile,
+  Type,
+  Palette,
+  Save,
+  Sticker,
+  PenTool,
+  List,
+  Mic,
+  Hash,
+  Heart,
+} from "lucide-react"
 import { CalendarPanel } from "../components/panels/CalendarPanel"
 import { BackgroundPanel } from "../components/panels/BackgroundPanel"
 import { TextStylingPanel } from "../components/panels/TextStylingPanel"
@@ -15,8 +31,10 @@ import { AudioPlayer } from "../components/AudioPlayer"
 import { isToday } from "../lib/utils"
 import { useEntryForm } from "../hooks/useEntryForm"
 import { textColors } from "../lib/constants"
+import { useNavigate } from "react-router-dom"
 
 export default function AddEntryPage() {
+  const navigate = useNavigate()
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
   const textareaRef = useRef(null)
@@ -85,6 +103,10 @@ export default function AddEntryPage() {
     dailyMoods,
     handleMoodSelect,
   } = useEntryForm(textareaRef)
+
+  const handleBack = () => {
+    navigate("/diary")
+  }
 
   const isImageUrl = selectedBackground.startsWith("/")
   const backgroundStyle = isImageUrl
@@ -219,7 +241,7 @@ export default function AddEntryPage() {
       <header className="shadow-md">
         <div className="flex items-center justify-between p-4">
           <button
-            onClick={() => window.history.back()}
+            onClick={handleBack}
             className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all"
           >
             <ArrowLeft className={`w-5 h-5 ${selectedTextColor}`} />
@@ -406,8 +428,9 @@ export default function AddEntryPage() {
         <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-x-auto">
           <button
             onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-            className={`p-3 rounded-xl transition-all ${showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Palette className="w-6 h-6" />
           </button>
@@ -425,50 +448,57 @@ export default function AddEntryPage() {
           </button>
           <button
             onClick={() => togglePanel(setShowEmojis, showEmojis)}
-            className={`p-3 rounded-xl transition-all ${showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Smile className="w-6 h-6" />
           </button>
           <button
             onClick={() => togglePanel(setShowFonts, showFonts)}
-            className={`p-3 rounded-xl transition-all ${showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Type className="w-6 h-6" />
           </button>
           <button
             onClick={() => togglePanel(setShowStickers, showStickers)}
-            className={`p-3 rounded-xl transition-all ${showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Sticker className="w-6 h-6" />
           </button>
           <button
             onClick={enterDrawingMode}
-            className={`p-3 rounded-xl transition-all ${isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <PenTool className="w-6 h-6" />
           </button>
           <button
             onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-            className={`p-3 rounded-xl transition-all ${showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <List className="w-6 h-6" />
           </button>
           <button
             onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
-            className={`p-3 rounded-xl transition-all ${showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Mic className="w-6 h-6" />
           </button>
           <button
             onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-            className={`p-3 rounded-xl transition-all ${showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+            className={`p-3 rounded-xl transition-all ${
+              showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <Hash className="w-6 h-6" />
           </button>
