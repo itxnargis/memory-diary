@@ -1,3 +1,5 @@
+import axios from "axios";
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 
 class ApiService {
@@ -37,37 +39,27 @@ class ApiService {
 
 async getUserTheme() {
   try {
-    const response = await fetch(`${this.baseURL}/user/theme`, {
-      credentials: 'include',
-      headers: this.getAuthHeaders()
-    });
-    if (!response.ok) throw new Error('Failed to fetch user theme');
-    const data = await response.json();
-    return data.theme;
+    const response = await this.request("/auth/theme");
+    return response.theme;
   } catch (error) {
-    console.error('Error loading user theme:', error);
+    console.error("Error loading user theme:", error);
     return null;
   }
 }
 
 async saveUserTheme(theme) {
   try {
-    const response = await fetch(`${this.baseURL}/user/theme`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: this.getAuthHeaders(),
+    const response = await this.request("/auth/theme", {
+      method: "POST",
       body: JSON.stringify({ theme }),
     });
-    if (!response.ok) throw new Error('Failed to save theme');
-    const data = await response.json();
-    return data;
+    return response;
   } catch (error) {
-    console.error('Error saving user theme:', error);
-    throw new Error('Failed to save theme');
+    console.error("Error saving user theme:", error);
+    throw error;
   }
 }
 
-  // Auth endpoints
   async login(email, password) {
     return this.request("/auth/login", {
       method: "POST",
@@ -86,7 +78,6 @@ async saveUserTheme(theme) {
     return this.request("/auth/me")
   }
 
-  // Entry endpoints
   async getEntries(params = {}) {
     const queryString = new URLSearchParams(params).toString()
     return this.request(`/entries${queryString ? `?${queryString}` : ""}`)
@@ -142,6 +133,38 @@ async saveUserTheme(theme) {
       body: formData,
     })
   }
+  // Calendar endpoints
+  async getCalendarEntries() {
+    const token = localStorage.getItem("token");
+    const res = await axios.get(`${this.baseURL}/calendar`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return res.data;
+  }
+
+async saveCalendarEntry(entryData) {
+  try {
+    const response = await axios.post(`${this.baseURL}/calendar`, entryData, {
+      headers: this.getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Failed to save calendar entry:", error);
+    throw error;
+  }
+}
+
+async deleteCalendarEntry(entryId) {
+  try {
+    const response = await axios.delete(`${this.baseURL}/calendar/${entryId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Failed to delete calendar entry:", error);
+    throw error;
+  }
+}
 }
 
 export default new ApiService()

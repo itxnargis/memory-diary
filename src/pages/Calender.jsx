@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, ArrowLeft, Heart, Plus, CircleDot, BookOpen, Sparkles, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, ArrowLeft, Heart, Plus, CircleDot, BookOpen, Sparkles, X, Cake } from "lucide-react"
 import apiService from "../services/api"
 
 const Calendar = ({ onClose, selectedTheme }) => {
@@ -12,6 +12,7 @@ const Calendar = ({ onClose, selectedTheme }) => {
   const [appliedTheme, setAppliedTheme] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [isRecurring, setIsRecurring] = useState(false)
 
   useEffect(() => {
     loadTheme()
@@ -57,7 +58,8 @@ const Calendar = ({ onClose, selectedTheme }) => {
     setLoading(true)
     try {
       const response = await apiService.getCalendarEntries()
-      setEntries(response.entries || {})
+      const processedEntries = processRecurringEntries(response.entries || {})
+      setEntries(processedEntries)
     } catch (error) {
       console.error("Failed to load calendar entries:", error)
     } finally {
@@ -65,19 +67,47 @@ const Calendar = ({ onClose, selectedTheme }) => {
     }
   }
 
+  const processRecurringEntries = (entries) => {
+    const processed = { ...entries }
+    const currentYear = new Date().getFullYear()
+
+    Object.keys(entries).forEach(dateStr => {
+      const date = new Date(dateStr)
+      entries[dateStr].forEach(entry => {
+        if (entry.isRecurring) {
+          for (let year = date.getFullYear(); year <= currentYear + 10; year++) {
+            if (year !== date.getFullYear()) {
+              const newDate = new Date(date)
+              newDate.setFullYear(year)
+              const newDateStr = newDate.toDateString()
+
+              if (!processed[newDateStr]) {
+                processed[newDateStr] = []
+              }
+
+              const exists = processed[newDateStr].some(
+                e => e.id === entry.id && e.isRecurring
+              )
+
+              if (!exists) {
+                processed[newDateStr].push({
+                  ...entry,
+                  originalDate: dateStr,
+                  isRecurringInstance: true
+                })
+              }
+            }
+          }
+        }
+      })
+    })
+
+    return processed
+  }
+
   const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
   ]
 
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -125,48 +155,60 @@ const Calendar = ({ onClose, selectedTheme }) => {
     }
   }
 
-  const addEntry = async () => {
-    if (newEntry.trim()) {
-      setSaving(true)
-      try {
-        const entry = {
-          text: newEntry,
-          type: entryType,
-          date: selectedDate.toISOString(),
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        }
+const addEntry = async () => {
+  if (newEntry.trim()) {
+    setSaving(true);
+    try {
+      const entry = {
+        text: newEntry,
+        type: entryType,
+        date: selectedDate.toISOString(),
+        isRecurring: isRecurring && (entryType === "birthday" || entryType === "anniversary"),
+        isBirthday: entryType === "birthday",
+        isAnniversary: entryType === "anniversary"
+      };
 
-        const savedEntry = await apiService.saveCalendarEntry(entry)
+      const savedEntry = await apiService.saveCalendarEntry(entry);
 
-        const dateKey = selectedDate.toDateString()
-        setEntries((prev) => ({
-          ...prev,
-          [dateKey]: [...(prev[dateKey] || []), { ...entry, id: savedEntry.id || Date.now() }],
-        }))
+      const dateKey = selectedDate.toDateString();
+      const newEntries = {
+        ...entries,
+        [dateKey]: [...(entries[dateKey] || []), savedEntry],
+      };
 
-        setNewEntry("")
-        setShowEntryModal(false)
-      } catch (error) {
-        console.error("Failed to save entry:", error)
-        alert("Failed to save entry. Please try again.")
-      } finally {
-        setSaving(false)
-      }
+      setEntries(newEntries);
+      setNewEntry("");
+      setShowEntryModal(false);
+      setIsRecurring(false);
+    } catch (error) {
+      console.error("Failed to save entry:", error);
+      alert("Failed to save entry. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
+};
 
-  const deleteEntry = async (entryId) => {
+  const deleteEntry = async (entryId, isRecurringInstance) => {
     try {
-      await apiService.deleteCalendarEntry(entryId)
+      if (isRecurringInstance) {
+        const dateKey = selectedDate.toDateString()
+        setEntries(prev => ({
+          ...prev,
+          [dateKey]: prev[dateKey]?.filter(entry => entry.id !== entryId) || [],
+        }))
+      } else {
+        await apiService.deleteCalendarEntry(entryId)
 
-      const dateKey = selectedDate.toDateString()
-      setEntries((prev) => ({
-        ...prev,
-        [dateKey]: prev[dateKey]?.filter((entry) => entry.id !== entryId) || [],
-      }))
+        const updatedEntries = { ...entries }
+        Object.keys(updatedEntries).forEach(dateStr => {
+          updatedEntries[dateStr] = updatedEntries[dateStr].filter(
+            entry => entry.id !== entryId
+          )
+        })
+
+        setEntries(updatedEntries)
+      }
     } catch (error) {
       console.error("Failed to delete entry:", error)
       alert("Failed to delete entry. Please try again.")
@@ -181,6 +223,10 @@ const Calendar = ({ onClose, selectedTheme }) => {
         return "bg-white/90 text-pink-800 border-pink-300 shadow-pink-100"
       case "event":
         return "bg-white/90 text-blue-800 border-blue-300 shadow-blue-100"
+      case "birthday":
+        return "bg-white/90 text-red-800 border-red-300 shadow-red-100"
+      case "anniversary":
+        return "bg-white/90 text-green-800 border-green-300 shadow-green-100"
       default:
         return "bg-white/90 text-gray-800 border-gray-300 shadow-gray-100"
     }
@@ -194,6 +240,10 @@ const Calendar = ({ onClose, selectedTheme }) => {
         return <Heart className="w-4 h-4" />
       case "event":
         return <Sparkles className="w-4 h-4" />
+      case "birthday":
+        return <Cake className="w-4 h-4" />
+      case "anniversary":
+        return <Heart className="w-4 h-4 text-green-600" />
       default:
         return <CircleDot className="w-4 h-4" />
     }
@@ -203,9 +253,7 @@ const Calendar = ({ onClose, selectedTheme }) => {
 
   if (loading) {
     return (
-      <div
-        className="fixed inset-0 z-50 min-h-screen flex items-center justify-center"
-      >
+      <div className="fixed inset-0 z-50 min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto"></div>
           <p className="text-white text-lg font-medium">Loading calendar...</p>
@@ -281,7 +329,12 @@ const Calendar = ({ onClose, selectedTheme }) => {
 
               <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {calendarDays.map((day, index) => {
-                  const hasEntries = entries[day.date.toDateString()]?.length > 0
+                  const dateStr = day.date.toDateString()
+                  const dayEntries = entries[dateStr] || []
+                  const hasEntries = dayEntries.length > 0
+                  const hasBirthday = dayEntries.some(e => e.isBirthday)
+                  const hasAnniversary = dayEntries.some(e => e.isAnniversary)
+
                   return (
                     <button
                       key={index}
@@ -308,8 +361,11 @@ const Calendar = ({ onClose, selectedTheme }) => {
                       <span className="text-sm sm:text-base font-semibold">{day.date.getDate()}</span>
                       {hasEntries && (
                         <div className="absolute bottom-1 flex gap-0.5">
-                          <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-pink-500 rounded-full"></div>
-                          <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-purple-500 rounded-full"></div>
+                          {hasBirthday && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-red-500 rounded-full"></div>}
+                          {hasAnniversary && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-green-500 rounded-full"></div>}
+                          {dayEntries.some(e => !e.isBirthday && !e.isAnniversary) && (
+                            <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-purple-500 rounded-full"></div>
+                          )}
                         </div>
                       )}
                     </button>
@@ -338,18 +394,23 @@ const Calendar = ({ onClose, selectedTheme }) => {
                 {entries[selectedDate.toDateString()]?.length > 0 ? (
                   entries[selectedDate.toDateString()].map((entry) => (
                     <div
-                      key={entry.id}
+                      key={`${entry.id}-${entry.originalDate || selectedDate.toDateString()}`}
                       className={`p-3 sm:p-4 rounded-xl border-2 ${getEntryColor(entry.type)} shadow-lg hover:shadow-xl transition-all duration-200`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           {getEntryIcon(entry.type)}
-                          <span className="text-xs sm:text-sm font-semibold capitalize">{entry.type}</span>
+                          <span className="text-xs sm:text-sm font-semibold capitalize">
+                            {entry.type}
+                            {entry.isRecurringInstance && " (Recurring)"}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-gray-600">{entry.timestamp}</span>
+                          {entry.timestamp && (
+                            <span className="text-xs text-gray-600">{entry.timestamp}</span>
+                          )}
                           <button
-                            onClick={() => deleteEntry(entry.id)}
+                            onClick={() => deleteEntry(entry.id, entry.isRecurringInstance)}
                             className="text-red-400 hover:text-red-600 transition-colors"
                           >
                             <X className="w-3 h-3" />
@@ -357,6 +418,9 @@ const Calendar = ({ onClose, selectedTheme }) => {
                         </div>
                       </div>
                       <p className="text-xs sm:text-sm leading-relaxed">{entry.text}</p>
+                      {entry.isRecurring && !entry.isRecurringInstance && (
+                        <p className="text-xs text-gray-500 mt-2">Recurring annually</p>
+                      )}
                     </div>
                   ))
                 ) : (
@@ -408,6 +472,8 @@ const Calendar = ({ onClose, selectedTheme }) => {
                   { type: "memory", label: "Memory", color: "purple", icon: BookOpen },
                   { type: "mood", label: "Mood", color: "pink", icon: Heart },
                   { type: "event", label: "Event", color: "blue", icon: Sparkles },
+                  { type: "birthday", label: "Birthday", color: "red", icon: Cake },
+                  { type: "anniversary", label: "Anniversary", color: "green", icon: Heart },
                 ].map(({ type, label, color, icon: Icon }) => (
                   <button
                     key={type}
@@ -423,6 +489,21 @@ const Calendar = ({ onClose, selectedTheme }) => {
                   </button>
                 ))}
               </div>
+
+              {(entryType === "birthday" || entryType === "anniversary") && (
+                <div className="flex items-center gap-2 mb-4">
+                  <input
+                    type="checkbox"
+                    id="recurring"
+                    checked={isRecurring}
+                    onChange={(e) => setIsRecurring(e.target.checked)}
+                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                  />
+                  <label htmlFor="recurring" className="text-sm text-gray-700">
+                    Recurring annually
+                  </label>
+                </div>
+              )}
 
               <textarea
                 value={newEntry}
