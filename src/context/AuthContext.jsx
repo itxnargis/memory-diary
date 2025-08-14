@@ -1,3 +1,5 @@
+"use client"
+
 import { createContext, useContext, useState, useEffect } from "react"
 
 const AuthContext = createContext()
@@ -16,6 +18,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Check for existing auth data on app start
     const savedToken = localStorage.getItem("token")
     const savedUser = localStorage.getItem("user")
 

@@ -1,8 +1,12 @@
+"use client"
+
 import { useState, useRef } from "react"
 import { bulletDesigns } from "../lib/constants"
+import { useAuth } from "../context/AuthContext"
 import apiService from "../services/api"
 
 export const useEntryForm = (textareaRef) => {
+  const { token } = useAuth() // Get auth token
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [title, setTitle] = useState("")
   const [content, setContent] = useState("")
@@ -40,6 +44,10 @@ export const useEntryForm = (textareaRef) => {
   const recordingStartTime = useRef(null)
 
   const [currentMonth, setCurrentMonth] = useState(new Date())
+
+  useState(() => {
+    loadUserTheme()
+  }, [])
 
   const loadUserTheme = async () => {
     try {
@@ -79,11 +87,6 @@ export const useEntryForm = (textareaRef) => {
     setShowCamera(false)
     panelSetter(!currentState)
   }
-
-
-  useState(() => {
-    loadUserTheme()
-  }, [])
 
   const handleDateSelect = (day) => {
     if (day) {
@@ -491,12 +494,13 @@ export const useEntryForm = (textareaRef) => {
           },
           metadata: d.metadata,
         })),
-        tags: [], 
+        tags: [], // Add hashtag extraction logic if needed
       }
 
       await apiService.createEntry(entryData)
       alert("Entry saved successfully!")
 
+      // Reset form
       setTitle("")
       setContent("")
       setDrawings([])

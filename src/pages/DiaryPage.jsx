@@ -1,3 +1,5 @@
+"use client"
+
 import { useState, useEffect } from "react"
 import {
   ArrowLeft,
@@ -71,15 +73,17 @@ const DiaryPage = () => {
   }
 
   const handleEntryClick = (entry) => {
-    if (editingEntry === entry._id) return
+    if (editingEntry === entry._id) return // Don't expand if editing
     setExpandedEntry(expandedEntry === entry._id ? null : entry._id)
   }
 
   const handleEditEntry = (entry, e) => {
-  e.stopPropagation()
-  navigate(`/add-entry`, { state: { entry } })
-}
-
+    e.stopPropagation() // Prevent entry expansion
+    setEditingEntry(entry._id)
+    setEditTitle(entry.title || "")
+    setEditContent(entry.content || "")
+    setExpandedEntry(null) // Close expansion when editing
+  }
 
   const handleSaveEdit = async (entryId, e) => {
     e.stopPropagation()
@@ -89,6 +93,7 @@ const DiaryPage = () => {
         content: editContent.trim(),
       })
 
+      // Update local state
       setEntries(
         entries.map((entry) =>
           entry._id === entryId ? { ...entry, title: editTitle.trim(), content: editContent.trim() } : entry,
@@ -116,17 +121,19 @@ const DiaryPage = () => {
 
     const background = entry.styling.background
 
+    // Check if it's an image URL
     if (background.startsWith("/") || background.startsWith("http")) {
       return {
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0.1)), url(${background})`,
+        backgroundImage: `linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0.2)), url(${background})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }
     }
 
+    // Check if it's a Tailwind class
     if (background.startsWith("bg-")) {
-      return {}
+      return {} // Let Tailwind handle it
     }
 
     return {}
@@ -137,10 +144,12 @@ const DiaryPage = () => {
 
     const background = entry.styling.background
 
+    // If it's a Tailwind class, return it
     if (background.startsWith("bg-")) {
-      return background + "/90"
+      return background + "/90" // Add transparency
     }
 
+    // If it's an image, return transparent background
     if (background.startsWith("/") || background.startsWith("http")) {
       return "bg-transparent"
     }

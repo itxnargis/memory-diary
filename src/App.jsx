@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider, useAuth } from "./context/AuthContext"
@@ -9,6 +11,7 @@ import MemoryDiary from "./pages/MemoryDiary"
 import ThemeSelector from "./pages/ThemeSelector"
 import Calendar from "./pages/Calender"
 
+// Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth()
 
@@ -28,6 +31,7 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated() ? children : <Navigate to="/login" replace />
 }
 
+// Auth Wrapper Component
 const AuthWrapper = () => {
   const [showRegister, setShowRegister] = useState(false)
   const { login, isAuthenticated } = useAuth()

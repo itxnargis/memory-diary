@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import { Eye, EyeOff, Mail, Lock, User, UserPlus, ArrowRight } from "lucide-react"
 import apiService from "../services/api"

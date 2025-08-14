@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight, Check, ArrowLeft } from "lucide-react"
@@ -131,13 +133,17 @@ const ThemeSelector = () => {
   const handleApplyTheme = async () => {
     setIsApplying(true)
     try {
+      // Save to backend
       await apiService.saveUserTheme(selectedTheme)
 
+      // Save to localStorage as fallback
       localStorage.setItem("selectedTheme", JSON.stringify(selectedTheme))
 
+      // Navigate back to diary
       navigate("/diary")
     } catch (error) {
       console.error("Failed to save theme:", error)
+      // Still save locally if backend fails
       localStorage.setItem("selectedTheme", JSON.stringify(selectedTheme))
       navigate("/diary")
     } finally {
