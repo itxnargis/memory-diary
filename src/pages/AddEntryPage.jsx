@@ -239,7 +239,7 @@ export default function AddEntryPage() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col ${isImageUrl ? "" : selectedBackground}`} style={backgroundStyle}>
+    <div className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`} style={backgroundStyle}>
       <header className="shadow-md">
         <div className="flex items-center justify-between p-4">
           <button
@@ -425,7 +425,7 @@ export default function AddEntryPage() {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 shadow-lg z-50 pointer-events-auto">
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
         <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-x-auto">
           <button

@@ -45,10 +45,6 @@ export const useEntryForm = (textareaRef) => {
 
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
-  useState(() => {
-    loadUserTheme()
-  }, [])
-
   const loadUserTheme = async () => {
     try {
       const userTheme = await apiService.getUserTheme()
@@ -71,6 +67,10 @@ export const useEntryForm = (textareaRef) => {
       }
     }
   }
+
+  useState(() => {
+    loadUserTheme()
+  }, [])
 
   const togglePanel = (panelSetter, currentState) => {
     setShowCalendar(false)

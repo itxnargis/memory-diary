@@ -311,7 +311,7 @@ const DiaryPage = () => {
                           <h2 className="text-2xl font-bold text-amber-900">
                             {weekday}, {month} {day}, {year}
                           </h2>
-                          <p className="text-amber-700 text-sm">Entry #{entries.length - index}</p>
+                          {/* <p className="text-amber-700 text-sm">Entry #{entries.length - index}</p> */}
                         </div>
                         <div className="flex items-center gap-3">
                           {entry.mood && (
