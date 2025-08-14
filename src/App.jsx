@@ -3,15 +3,14 @@
 import { useState } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider, useAuth } from "./context/AuthContext"
-import Login from "./components/Login"
-import Register from "./components/Register"
 import DiaryPage from "./pages/DiaryPage"
 import AddEntryPage from "./pages/AddEntryPage"
 import MemoryDiary from "./pages/MemoryDiary"
 import ThemeSelector from "./pages/ThemeSelector"
 import Calendar from "./pages/Calender"
+import SecureLogin from "./components/auth/SecureLogin"
+import SecureRegister from "./components/auth/SecureRegistration"
 
-// Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth()
 
@@ -31,7 +30,6 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated() ? children : <Navigate to="/login" replace />
 }
 
-// Auth Wrapper Component
 const AuthWrapper = () => {
   const [showRegister, setShowRegister] = useState(false)
   const { login, isAuthenticated } = useAuth()
@@ -49,9 +47,9 @@ const AuthWrapper = () => {
   }
 
   return showRegister ? (
-    <Register onRegister={handleRegister} onSwitchToLogin={() => setShowRegister(false)} />
+    <SecureRegister onRegister={handleRegister} onSwitchToLogin={() => setShowRegister(false)} />
   ) : (
-    <Login onLogin={handleLogin} onSwitchToRegister={() => setShowRegister(true)} />
+    <SecureLogin onLogin={handleLogin} onSwitchToRegister={() => setShowRegister(true)} />
   )
 }
 
