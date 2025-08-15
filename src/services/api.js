@@ -1,48 +1,68 @@
 import axios from "axios"
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 
 class SecureApiService {
   constructor() {
     this.baseURL = API_BASE_URL
+
+    this.api = axios.create({
+      baseURL: this.baseURL,
+      withCredentials: true,
+      timeout: 10000,
+    })
+
     this.setupInterceptors()
   }
 
+  getAccessToken() {
+    return localStorage.getItem("accessToken")
+  }
+
+  setAccessToken(token) {
+    if (token) {
+      localStorage.setItem("accessToken", token)
+    } else {
+      localStorage.removeItem("accessToken")
+    }
+  }
+
   setupInterceptors() {
-    axios.interceptors.request.use(
+    this.api.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem("accessToken")
+        const token = this.getAccessToken()
         if (token) {
+          config.headers = config.headers || {}
           config.headers.Authorization = `Bearer ${token}`
         }
         return config
       },
-      (error) => {
-        return Promise.reject(error)
-      },
+      (error) => Promise.reject(error),
     )
 
-    axios.interceptors.response.use(
+    this.api.interceptors.response.use(
       (response) => response,
       async (error) => {
         const originalRequest = error.config
 
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (!error.response || originalRequest?._retry) {
+          return Promise.reject(error)
+        }
+
+        if (error.response.status === 401 && error.response.data?.code === "TOKEN_EXPIRED") {
           originalRequest._retry = true
 
           try {
-            const refreshToken = localStorage.getItem("refreshToken")
-            if (refreshToken) {
-              const response = await this.refreshToken(refreshToken)
-              localStorage.setItem("accessToken", response.accessToken)
-              localStorage.setItem("refreshToken", response.refreshToken)
+            const { data } = await this.api.post("/auth/refresh")
+            this.setAccessToken(data.accessToken)
 
-              originalRequest.headers.Authorization = `Bearer ${response.accessToken}`
-              return axios(originalRequest)
-            }
+            originalRequest.headers = originalRequest.headers || {}
+            originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
+            return this.api(originalRequest)
           } catch (refreshError) {
-            this.logout()
+            await this.logout().catch(() => {})
             window.location.href = "/login"
+            return Promise.reject(refreshError)
           }
         }
 
@@ -51,87 +71,112 @@ class SecureApiService {
     )
   }
 
-  getAuthHeaders() {
-    const token = localStorage.getItem("accessToken")
-    return {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    }
-  }
-
-  async request(endpoint, options = {}) {
-    const url = `${this.baseURL}${endpoint}`
-
-    const defaultHeaders = this.getAuthHeaders()
-
-    if (options.body instanceof FormData) {
-      delete defaultHeaders["Content-Type"]
-    }
-
-    const config = {
-      method: options.method || "GET",
-      headers: {
-        ...defaultHeaders,
-        ...(options.headers || {}),
-      },
-      body: options.body,
-    }
-
+  async request(method, url, { headers, params, data } = {}) {
     try {
-      const response = await fetch(url, config)
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || "Something went wrong")
-      }
-
-      return data
+      const response = await this.api.request({
+        method,
+        url,
+        headers,
+        params,
+        data,
+      })
+      return response.data
     } catch (error) {
-      console.error("API request failed:", error)
-      throw error
+      const message =
+        error?.response?.data?.error || error?.response?.data?.message || error?.message || "Something went wrong"
+
+      const normalizedError = new Error(message)
+      normalizedError.response = error?.response
+      normalizedError.code = error?.response?.data?.code
+      throw normalizedError
     }
   }
 
   async login(email, password) {
-    return this.request("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
+    const data = await this.request("POST", "/auth/login", {
+      data: { email, password },
     })
+    this.setAccessToken(data.accessToken)
+    localStorage.setItem("user", JSON.stringify(data.user))
+    return data
   }
 
   async register(userData) {
-    return this.request("/auth/register", {
-      method: "POST",
-      body: JSON.stringify(userData),
+    const data = await this.request("POST", "/auth/register", {
+      data: userData,
+    })
+    this.setAccessToken(data.accessToken)
+    localStorage.setItem("user", JSON.stringify(data.user))
+    return data
+  }
+
+  async refreshToken() {
+    const data = await this.request("POST", "/auth/refresh")
+    this.setAccessToken(data.accessToken)
+    return data
+  }
+
+  async forgotPassword(email) {
+    return this.request("POST", "/auth/forgot-password", {
+      data: { email },
     })
   }
 
-  async refreshToken(refreshToken) {
-    return this.request("/auth/refresh", {
-      method: "POST",
-      body: JSON.stringify({ refreshToken }),
+  async resetPassword(token, password) {
+    return this.request("POST", "/auth/reset-password", {
+      data: { token, password },
+    })
+  }
+
+  async verifyEmail(token) {
+    return this.request("POST", "/auth/verify-email", {
+      data: { token },
     })
   }
 
   async getProfile() {
-    return this.request("/auth/me")
+    return this.request("GET", "/auth/me")
   }
 
   async logout() {
     try {
-      await this.request("/auth/logout", { method: "POST" })
+      await this.request("POST", "/auth/logout")
     } catch (error) {
       console.error("Logout error:", error)
     } finally {
-      localStorage.removeItem("accessToken")
-      localStorage.removeItem("refreshToken")
+      this.setAccessToken(null)
       localStorage.removeItem("user")
     }
   }
 
+  async getEntries(params = {}) {
+    return this.request("GET", "/entries", { params })
+  }
+
+  async createEntry(entryData) {
+    return this.request("POST", "/entries", { data: entryData })
+  }
+
+  async updateEntry(id, entryData) {
+    return this.request("PUT", `/entries/${id}`, { data: entryData })
+  }
+
+  async deleteEntry(id) {
+    return this.request("DELETE", `/entries/${id}`)
+  }
+
+  async uploadImage(file) {
+    const formData = new FormData()
+    formData.append("image", file)
+    return this.request("POST", "/upload/image", {
+      data: formData,
+      headers: { "Content-Type": "multipart/form-data" },
+    })
+  }
+
   async getUserTheme() {
     try {
-      const response = await this.request("/auth/theme")
+      const response = await this.request("GET", "/auth/theme")
       return response.theme
     } catch (error) {
       console.error("Error loading user theme:", error)
@@ -141,115 +186,9 @@ class SecureApiService {
 
   async saveUserTheme(theme) {
     try {
-      const response = await this.request("/auth/theme", {
-        method: "POST",
-        body: JSON.stringify({ theme }),
-      })
-      return response
+      return await this.request("POST", "/auth/theme", { data: { theme } })
     } catch (error) {
       console.error("Error saving user theme:", error)
-      throw error
-    }
-  }
-
-  async getEntries(params = {}) {
-    const queryString = new URLSearchParams(params).toString()
-    return this.request(`/entries${queryString ? `?${queryString}` : ""}`)
-  }
-
-  async getDeletedEntries(params = {}) {
-    const queryString = new URLSearchParams(params).toString()
-    return this.request(`/entries/deleted${queryString ? `?${queryString}` : ""}`)
-  }
-
-  async getEntryByDate(date) {
-    return this.request(`/entries/date/${date}`)
-  }
-
-  async createEntry(entryData) {
-    return this.request("/entries", {
-      method: "POST",
-      body: JSON.stringify(entryData),
-    })
-  }
-
-  async updateEntry(id, entryData) {
-    return this.request(`/entries/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(entryData),
-    })
-  }
-
-  async deleteEntry(id) {
-    return this.request(`/entries/${id}`, {
-      method: "DELETE",
-    })
-  }
-
-  async restoreEntry(id) {
-    return this.request(`/entries/${id}/restore`, {
-      method: "POST",
-    })
-  }
-
-  async getBackupStatus() {
-    return this.request("/entries/backup/status")
-  }
-
-  async uploadImage(file) {
-    const formData = new FormData()
-    formData.append("image", file)
-
-    return this.request("/upload/image", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-      },
-      body: formData,
-    })
-  }
-
-  async uploadAudio(file) {
-    const formData = new FormData()
-    formData.append("audio", file)
-
-    return this.request("/upload/audio", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-      },
-      body: formData,
-    })
-  }
-
-  async getCalendarEntries() {
-    const token = localStorage.getItem("accessToken")
-    const res = await axios.get(`${this.baseURL}/calendar`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    return res.data
-  }
-
-  async saveCalendarEntry(entryData) {
-    try {
-      const response = await axios.post(`${this.baseURL}/calendar`, entryData, {
-        headers: this.getAuthHeaders(),
-      })
-      return response.data
-    } catch (error) {
-      console.error("Failed to save calendar entry:", error)
-      throw error
-    }
-  }
-
-  async deleteCalendarEntry(entryId) {
-    try {
-      const response = await axios.delete(`${this.baseURL}/calendar/${entryId}`, {
-        headers: this.getAuthHeaders(),
-      })
-      return response.data
-    } catch (error) {
-      console.error("Failed to delete calendar entry:", error)
       throw error
     }
   }

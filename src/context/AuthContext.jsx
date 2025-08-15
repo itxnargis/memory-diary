@@ -1,5 +1,3 @@
-"use client"
-
 import { createContext, useContext, useState, useEffect } from "react"
 
 const AuthContext = createContext()
@@ -18,8 +16,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Check for existing auth data on app start
-    const savedToken = localStorage.getItem("token")
+    const savedToken = localStorage.getItem("accessToken") || localStorage.getItem("token")
     const savedUser = localStorage.getItem("user")
 
     if (savedToken && savedUser) {
@@ -27,9 +24,15 @@ export const AuthProvider = ({ children }) => {
         const parsedUser = JSON.parse(savedUser)
         setToken(savedToken)
         setUser(parsedUser)
+
+        if (localStorage.getItem("token") && !localStorage.getItem("accessToken")) {
+          localStorage.setItem("accessToken", savedToken)
+          localStorage.removeItem("token")
+        }
       } catch (error) {
         console.error("Error parsing saved user data:", error)
         localStorage.removeItem("token")
+        localStorage.removeItem("accessToken")
         localStorage.removeItem("user")
       }
     }
@@ -39,14 +42,18 @@ export const AuthProvider = ({ children }) => {
   const login = (userData, authToken) => {
     setUser(userData)
     setToken(authToken)
-    localStorage.setItem("token", authToken)
+    localStorage.setItem("accessToken", authToken)
     localStorage.setItem("user", JSON.stringify(userData))
+
+    localStorage.removeItem("token")
   }
 
   const logout = () => {
     setUser(null)
     setToken(null)
     localStorage.removeItem("token")
+    localStorage.removeItem("accessToken")
+    localStorage.removeItem("refreshToken")
     localStorage.removeItem("user")
   }
 

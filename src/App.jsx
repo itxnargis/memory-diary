@@ -1,5 +1,3 @@
-"use client"
-
 import { useState } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider, useAuth } from "./context/AuthContext"
@@ -60,6 +58,9 @@ function App() {
         <Routes>
           <Route path="/login" element={<AuthWrapper />} />
           <Route path="/register" element={<AuthWrapper />} />
+          <Route path="/reset-password" element={<AuthWrapper />} />
+            <Route path="/verify-password" element={<AuthWrapper />} />
+          <Route path="/forgot-password" element={<AuthWrapper />} />
           <Route path="/" element={<MemoryDiary />} />
             <Route path="/theme-selector" element={<ThemeSelector />} />
             <Route path="/calendar" element={<Calendar />} />

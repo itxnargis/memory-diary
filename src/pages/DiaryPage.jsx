@@ -1,20 +1,5 @@
-"use client"
-
 import { useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  BookOpen,
-  Calendar,
-  Plus,
-  ImageIcon,
-  Smile,
-  Heart,
-  User,
-  LogOut,
-  Edit3,
-  X,
-  Save,
-} from "lucide-react"
+import { ArrowLeft, BookOpen, Calendar, Plus, ImageIcon, Smile, Heart, User, LogOut, Edit3, Trash2 } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
 import { useNavigate } from "react-router-dom"
 import apiService from "../services/api"
@@ -27,9 +12,7 @@ const DiaryPage = () => {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("diary")
   const [expandedEntry, setExpandedEntry] = useState(null)
-  const [editingEntry, setEditingEntry] = useState(null)
-  const [editTitle, setEditTitle] = useState("")
-  const [editContent, setEditContent] = useState("")
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
 
   const defaultBackground = "/themes/theme7.jpg"
 
@@ -73,55 +56,44 @@ const DiaryPage = () => {
   }
 
   const handleEntryClick = (entry) => {
-    if (editingEntry === entry._id) return // Don't expand if editing
     setExpandedEntry(expandedEntry === entry._id ? null : entry._id)
   }
 
   const handleEditEntry = (entry, e) => {
-    e.stopPropagation() // Prevent entry expansion
-    setEditingEntry(entry._id)
-    setEditTitle(entry.title || "")
-    setEditContent(entry.content || "")
-    setExpandedEntry(null) // Close expansion when editing
+    e.stopPropagation()
+    navigate(`/add-entry?edit=${entry._id}`)
   }
 
-  const handleSaveEdit = async (entryId, e) => {
+  const handleDeleteEntry = (entry, e) => {
     e.stopPropagation()
+    setDeleteConfirm(entry)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteConfirm) return
+
     try {
-      await apiService.updateEntry(entryId, {
-        title: editTitle.trim(),
-        content: editContent.trim(),
-      })
+      await apiService.deleteEntry(deleteConfirm._id)
 
-      // Update local state
-      setEntries(
-        entries.map((entry) =>
-          entry._id === entryId ? { ...entry, title: editTitle.trim(), content: editContent.trim() } : entry,
-        ),
-      )
+      setEntries(entries.filter((entry) => entry._id !== deleteConfirm._id))
 
-      setEditingEntry(null)
-      setEditTitle("")
-      setEditContent("")
+      setDeleteConfirm(null)
+
+      alert("Entry deleted successfully!")
     } catch (error) {
-      console.error("Failed to update entry:", error)
-      alert("Failed to save changes. Please try again.")
+      console.error("Failed to delete entry:", error)
+      alert("Failed to delete entry. Please try again.")
     }
   }
 
-  const handleCancelEdit = (e) => {
-    e.stopPropagation()
-    setEditingEntry(null)
-    setEditTitle("")
-    setEditContent("")
+  const cancelDelete = () => {
+    setDeleteConfirm(null)
   }
 
   const getEntryBackgroundStyle = (entry) => {
     if (!entry.styling?.background) return {}
-
     const background = entry.styling.background
 
-    // Check if it's an image URL
     if (background.startsWith("/") || background.startsWith("http")) {
       return {
         backgroundImage: `linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0.2)), url(${background})`,
@@ -131,9 +103,8 @@ const DiaryPage = () => {
       }
     }
 
-    // Check if it's a Tailwind class
     if (background.startsWith("bg-")) {
-      return {} // Let Tailwind handle it
+      return {}
     }
 
     return {}
@@ -141,15 +112,12 @@ const DiaryPage = () => {
 
   const getEntryBackgroundClass = (entry) => {
     if (!entry.styling?.background) return "bg-white/90"
-
     const background = entry.styling.background
 
-    // If it's a Tailwind class, return it
     if (background.startsWith("bg-")) {
-      return background + "/90" // Add transparency
+      return background + "/90"
     }
 
-    // If it's an image, return transparent background
     if (background.startsWith("/") || background.startsWith("http")) {
       return "bg-transparent"
     }
@@ -194,6 +162,7 @@ const DiaryPage = () => {
     const month = date.toLocaleDateString("en-US", { month: "long" })
     const year = date.getFullYear()
     const weekday = date.toLocaleDateString("en-US", { weekday: "long" })
+
     return {
       day,
       month,
@@ -294,7 +263,6 @@ const DiaryPage = () => {
               {entries.map((entry, index) => {
                 const { day, month, weekday, year, fullDate } = formatDate(entry.date)
                 const isExpanded = expandedEntry === entry._id
-                const isEditing = editingEntry === entry._id
                 const entryBackgroundStyle = getEntryBackgroundStyle(entry)
                 const entryBackgroundClass = getEntryBackgroundClass(entry)
 
@@ -311,7 +279,6 @@ const DiaryPage = () => {
                           <h2 className="text-2xl font-bold text-amber-900">
                             {weekday}, {month} {day}, {year}
                           </h2>
-                          {/* <p className="text-amber-700 text-sm">Entry #{entries.length - index}</p> */}
                         </div>
                         <div className="flex items-center gap-3">
                           {entry.mood && (
@@ -335,111 +302,81 @@ const DiaryPage = () => {
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
+                          <button
+                            onClick={(e) => handleDeleteEntry(entry, e)}
+                            className="p-2 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-lg transition-colors"
+                            title="Delete entry"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
                     </div>
 
                     <div className="p-6">
-                      {isEditing ? (
-                        <div className="space-y-4">
-                          <input
-                            type="text"
-                            value={editTitle}
-                            onChange={(e) => setEditTitle(e.target.value)}
-                            placeholder="Entry title..."
-                            className="w-full text-xl font-semibold bg-white/50 border border-amber-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                          <textarea
-                            value={editContent}
-                            onChange={(e) => setEditContent(e.target.value)}
-                            placeholder="Write your thoughts..."
-                            rows={8}
-                            className="w-full bg-white/50 border border-amber-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                          <div className="flex gap-2 justify-end">
-                            <button
-                              onClick={handleCancelEdit}
-                              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-                            >
-                              <X className="w-4 h-4" />
-                              Cancel
-                            </button>
-                            <button
-                              onClick={(e) => handleSaveEdit(entry._id, e)}
-                              className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors"
-                            >
-                              <Save className="w-4 h-4" />
-                              Save
-                            </button>
+                      {entry.title && entry.title !== "Untitled Entry" && (
+                        <h3
+                          className={`text-xl font-semibold mb-4 pb-2 border-b border-gray-200 ${
+                            entry.styling?.font || "font-serif"
+                          } ${entry.styling?.textColor || "text-gray-900"}`}
+                        >
+                          {entry.title}
+                        </h3>
+                      )}
+
+                      <div className="prose prose-lg max-w-none">
+                        <p
+                          className={`leading-relaxed whitespace-pre-wrap ${
+                            entry.styling?.font || "font-serif"
+                          } ${entry.styling?.textColor || "text-gray-800"} ${entry.styling?.textSize || "text-lg"}`}
+                        >
+                          {isExpanded ? (
+                            entry.content
+                          ) : entry.content.length > 400 ? (
+                            <>
+                              {entry.content.substring(0, 400)}
+                              <span className="text-amber-600 italic font-medium">... click to read more</span>
+                            </>
+                          ) : (
+                            entry.content
+                          )}
+                        </p>
+                      </div>
+
+                      {isExpanded && entry.media && entry.media.length > 0 && (
+                        <div className="mt-6 space-y-4">
+                          <h4 className="text-lg font-semibold text-gray-700">Attachments</h4>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {entry.media.map((media, mediaIndex) => (
+                              <div key={mediaIndex} className="relative">
+                                {media.type === "audio" ? (
+                                  <div className="bg-gray-100 rounded-lg p-4 text-center">
+                                    <audio controls className="w-full">
+                                      <source src={media.url} type="audio/webm" />
+                                      <source src={media.url} type="audio/mp4" />
+                                      Your browser does not support the audio element.
+                                    </audio>
+                                  </div>
+                                ) : (
+                                  <img
+                                    src={media.url || "/placeholder.svg"}
+                                    alt={`Media ${mediaIndex + 1}`}
+                                    className="w-full h-32 object-cover rounded-lg shadow-sm"
+                                  />
+                                )}
+                              </div>
+                            ))}
                           </div>
                         </div>
-                      ) : (
-                        <>
-                          {entry.title && entry.title !== "Untitled Entry" && (
-                            <h3
-                              className={`text-xl font-semibold mb-4 pb-2 border-b border-gray-200 ${entry.styling?.font || "font-serif"} ${entry.styling?.textColor || "text-gray-900"}`}
-                            >
-                              {entry.title}
-                            </h3>
-                          )}
-
-                          <div className="prose prose-lg max-w-none">
-                            <p
-                              className={`leading-relaxed whitespace-pre-wrap ${entry.styling?.font || "font-serif"} ${entry.styling?.textColor || "text-gray-800"} ${entry.styling?.textSize || "text-lg"}`}
-                            >
-                              {isExpanded ? (
-                                entry.content
-                              ) : entry.content.length > 400 ? (
-                                <>
-                                  {entry.content.substring(0, 400)}
-                                  <span className="text-amber-600 italic font-medium">... click to read more</span>
-                                </>
-                              ) : (
-                                entry.content
-                              )}
-                            </p>
-                          </div>
-
-                          {isExpanded && entry.media && entry.media.length > 0 && (
-                            <div className="mt-6 space-y-4">
-                              <h4 className="text-lg font-semibold text-gray-700">Attachments</h4>
-                              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                {entry.media.map((media, mediaIndex) => (
-                                  <div key={mediaIndex} className="relative">
-                                    {media.type === "audio" ? (
-                                      <div className="bg-gray-100 rounded-lg p-4 text-center">
-                                        <audio controls className="w-full">
-                                          <source src={media.url} type="audio/webm" />
-                                          <source src={media.url} type="audio/mp4" />
-                                          Your browser does not support the audio element.
-                                        </audio>
-                                      </div>
-                                    ) : (
-                                      <img
-                                        src={media.url || "/placeholder.svg"}
-                                        alt={`Media ${mediaIndex + 1}`}
-                                        className="w-full h-32 object-cover rounded-lg shadow-sm"
-                                      />
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
-                            <span>Written on {fullDate}</span>
-                            <div className="flex items-center gap-4">
-                              <span>{entry.content.length} characters</span>
-                              <span className="text-amber-600">
-                                {isExpanded ? "Click to collapse" : "Click to expand"}
-                              </span>
-                            </div>
-                          </div>
-                        </>
                       )}
+
+                      <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
+                        <span>Written on {fullDate}</span>
+                        <div className="flex items-center gap-4">
+                          <span>{entry.content.length} characters</span>
+                          <span className="text-amber-600">{isExpanded ? "Click to collapse" : "Click to expand"}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )
@@ -448,6 +385,42 @@ const DiaryPage = () => {
           )}
         </div>
       </main>
+
+      {deleteConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+            <div className="text-center">
+              <div className="text-6xl mb-4">🗑️</div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Delete Entry?</h3>
+              <p className="text-gray-600 mb-6">
+                Are you sure you want to delete this diary entry? This action cannot be undone.
+              </p>
+
+              {deleteConfirm.title && (
+                <div className="bg-gray-50 rounded-lg p-3 mb-6">
+                  <p className="font-medium text-gray-800">"{deleteConfirm.title}"</p>
+                  <p className="text-sm text-gray-500 mt-1">{formatDate(deleteConfirm.date).fullDate}</p>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                <button
+                  onClick={cancelDelete}
+                  className="flex-1 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-amber-200/50 shadow-lg z-50">
         <div className="max-w-lg mx-auto px-4 py-3">
@@ -479,7 +452,6 @@ const DiaryPage = () => {
                   ) : (
                     <Icon className={`w-5 h-5 ${isAddButton ? "text-white" : ""} transition-transform duration-300`} />
                   )}
-
                   <span
                     className={`text-xs mt-1 font-medium ${
                       isAddButton ? "text-white" : ""
@@ -487,7 +459,6 @@ const DiaryPage = () => {
                   >
                     {item.label}
                   </span>
-
                   {isActive && !isAddButton && (
                     <div className="absolute -top-1 w-1 h-1 bg-amber-500 rounded-full animate-pulse" />
                   )}
@@ -509,7 +480,6 @@ const DiaryPage = () => {
           background-attachment: fixed !important;
           min-height: 100vh !important;
         }
-
         html {
           background: ${
             selectedTheme?.url ? `url(${selectedTheme.url})` : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
@@ -519,24 +489,16 @@ const DiaryPage = () => {
           background-repeat: no-repeat !important;
           background-attachment: fixed !important;
         }
-
         @keyframes float {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
         }
-
         .animate-float {
           animation: float 4s ease-in-out infinite;
         }
-
         .prose p {
           margin-bottom: 1em;
         }
-
         .prose p:last-child {
           margin-bottom: 0;
         }

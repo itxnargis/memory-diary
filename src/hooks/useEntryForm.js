@@ -1,12 +1,10 @@
-"use client"
-
 import { useState, useRef } from "react"
 import { bulletDesigns } from "../lib/constants"
 import { useAuth } from "../context/AuthContext"
 import apiService from "../services/api"
 
 export const useEntryForm = (textareaRef) => {
-  const { token } = useAuth() // Get auth token
+  const { token } = useAuth()
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [title, setTitle] = useState("")
   const [content, setContent] = useState("")
@@ -53,7 +51,6 @@ export const useEntryForm = (textareaRef) => {
       }
     } catch (error) {
       console.error("Failed to load user theme:", error)
-      // Fallback to localStorage
       try {
         const savedTheme = localStorage.getItem("selectedTheme")
         if (savedTheme) {
@@ -203,7 +200,6 @@ export const useEntryForm = (textareaRef) => {
           ])
         } catch (error) {
           console.error("Failed to upload image:", error)
-          // Fallback to local file reading
           const reader = new FileReader()
           reader.onload = (e) => {
             const imageUrl = e.target.result
@@ -494,13 +490,12 @@ export const useEntryForm = (textareaRef) => {
           },
           metadata: d.metadata,
         })),
-        tags: [], // Add hashtag extraction logic if needed
+        tags: [],
       }
 
       await apiService.createEntry(entryData)
       alert("Entry saved successfully!")
 
-      // Reset form
       setTitle("")
       setContent("")
       setDrawings([])
@@ -562,6 +557,7 @@ export const useEntryForm = (textareaRef) => {
     handleDateSelect,
     navigateMonth,
     drawings,
+    setDrawings,
     addDrawing,
     updateDrawingTransform,
     isDrawingMode,
@@ -575,6 +571,7 @@ export const useEntryForm = (textareaRef) => {
     setBulletCounter,
     uploadedImages,
     audioRecordings,
+    setAudioRecordings,
     recordingTime,
     showCamera,
     setShowCamera,

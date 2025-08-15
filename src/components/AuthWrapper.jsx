@@ -1,14 +1,15 @@
-"use client"
-
 import { useState } from "react"
 import { useAuth } from "../context/AuthContext"
-import SecureLogin from "./auth/SecureLogin"
-import SecureRegister from "./auth/SecureRegister"
-import DiaryApp from "./DiaryApp"
+import EnhancedSecureLogin from "./EnhancedSecureLogin"
+import SecureRegister from "./SecureRegister"
+import ForgotPassword from "./ForgotPassword"
+import ResetPassword from "./ResetPassword"
+import EmailVerification from "./EmailVerification"
+import DiaryApp from "../DiaryApp"
 
 const AuthWrapper = () => {
   const { user, loading } = useAuth()
-  const [isLogin, setIsLogin] = useState(true)
+  const [currentView, setCurrentView] = useState("login")
 
   if (loading) {
     return (
@@ -27,15 +28,27 @@ const AuthWrapper = () => {
     )
   }
 
-  if (!user) {
-    return isLogin ? (
-      <SecureLogin onSwitchToRegister={() => setIsLogin(false)} />
-    ) : (
-      <SecureRegister onSwitchToLogin={() => setIsLogin(true)} />
-    )
+  if (user) {
+    return <DiaryApp />
   }
 
-  return <DiaryApp />
+  switch (currentView) {
+    case "register":
+      return <SecureRegister onSwitchToLogin={() => setCurrentView("login")} />
+    case "forgot":
+      return <ForgotPassword onBackToLogin={() => setCurrentView("login")} />
+    case "reset":
+      return <ResetPassword onSuccess={() => setCurrentView("login")} />
+    case "verify":
+      return <EmailVerification onSuccess={() => setCurrentView("login")} />
+    default:
+      return (
+        <EnhancedSecureLogin
+          onSwitchToRegister={() => setCurrentView("register")}
+          onForgotPassword={() => setCurrentView("forgot")}
+        />
+      )
+  }
 }
 
 export default AuthWrapper

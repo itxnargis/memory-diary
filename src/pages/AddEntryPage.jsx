@@ -1,6 +1,4 @@
-"use client"
-
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import {
   ArrowLeft,
   CalendarIcon,
@@ -33,10 +31,15 @@ import { AudioPlayer } from "../components/AudioPlayer"
 import { isToday } from "../lib/utils"
 import { useEntryForm } from "../hooks/useEntryForm"
 import { textColors } from "../lib/constants"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import apiService from "../services/api"
 
 export default function AddEntryPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const editEntryId = searchParams.get("edit")
+  const isEditMode = !!editEntryId
+
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
   const textareaRef = useRef(null)
@@ -44,6 +47,7 @@ export default function AddEntryPage() {
 
   const {
     selectedDate,
+    setSelectedDate,
     title,
     setTitle,
     content,
@@ -70,7 +74,7 @@ export default function AddEntryPage() {
     setShowRecordingTools,
     isRecording,
     togglePanel,
-    handleSave,
+    handleSave: originalHandleSave,
     handleImageUpload,
     handleCameraCapture,
     handleFileSelect,
@@ -83,6 +87,7 @@ export default function AddEntryPage() {
     handleDateSelect,
     navigateMonth,
     drawings,
+    setDrawings,
     addDrawing,
     updateDrawingTransform,
     isDrawingMode,
@@ -93,6 +98,7 @@ export default function AddEntryPage() {
     showHashtagPanel,
     setShowHashtagPanel,
     audioRecordings,
+    setAudioRecordings,
     recordingTime,
     showCamera,
     cameraStream,
@@ -102,9 +108,116 @@ export default function AddEntryPage() {
     showMoodPanel,
     setShowMoodPanel,
     selectedMood,
+    setSelectedMood,
     dailyMoods,
     handleMoodSelect,
   } = useEntryForm(textareaRef)
+
+  useEffect(() => {
+    if (isEditMode && editEntryId) {
+      loadEntryForEdit(editEntryId)
+    }
+  }, [isEditMode, editEntryId])
+
+  const loadEntryForEdit = async (entryId) => {
+    try {
+      const response = await apiService.getEntries()
+      const entry = response.entries.find((e) => e._id === entryId)
+
+      if (entry) {
+        setSelectedDate(new Date(entry.date))
+        setTitle(entry.title || "")
+        setContent(entry.content || "")
+
+        if (entry.styling) {
+          setSelectedFont(entry.styling.font || "font-sans")
+          setSelectedBackground(entry.styling.background || "bg-white")
+          setSelectedTextColor(entry.styling.textColor || "text-gray-800")
+          setSelectedTextSize(entry.styling.textSize || "text-base")
+        }
+
+        if (entry.mood) {
+          setSelectedMood(entry.mood)
+        }
+
+        if (entry.media && entry.media.length > 0) {
+          const loadedDrawings = entry.media.map((media, index) => ({
+            id: Date.now() + index,
+            url: media.url,
+            x: media.position?.x || 100,
+            y: media.position?.y || 100,
+            width: media.position?.width || 200,
+            height: media.position?.height || 150,
+            type: media.type || "image",
+            metadata: media.metadata || null,
+          }))
+          setDrawings(loadedDrawings)
+
+          const audioMedia = entry.media.filter((m) => m.type === "audio")
+          if (audioMedia.length > 0) {
+            const loadedAudio = audioMedia.map((audio, index) => ({
+              id: audio.metadata?.id || Date.now() + index,
+              url: audio.url,
+              duration: audio.metadata?.duration || 0,
+              createdAt: new Date().toISOString(),
+            }))
+            setAudioRecordings(loadedAudio)
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load entry for editing:", error)
+      alert("Failed to load entry for editing. Please try again.")
+      navigate("/diary")
+    }
+  }
+
+  const handleSave = async () => {
+    if (!title.trim() && !content.trim() && drawings.length === 0 && audioRecordings.length === 0 && !selectedMood) {
+      alert("Please add some content to save your entry.")
+      return
+    }
+
+    try {
+      const entryData = {
+        date: selectedDate.toISOString().split("T")[0],
+        title: title.trim(),
+        content: content.trim(),
+        mood: selectedMood,
+        styling: {
+          font: selectedFont,
+          textColor: selectedTextColor,
+          textSize: selectedTextSize,
+          background: selectedBackground,
+        },
+        media: drawings.map((d) => ({
+          type: d.type || "image",
+          url: d.url,
+          position: {
+            x: d.x,
+            y: d.y,
+            width: d.width,
+            height: d.height,
+          },
+          metadata: d.metadata,
+        })),
+        tags: [],
+      }
+
+      if (isEditMode && editEntryId) {
+        await apiService.updateEntry(editEntryId, entryData)
+        alert("Entry updated successfully!")
+      } else {
+        await apiService.createEntry(entryData)
+        alert("Entry saved successfully!")
+      }
+
+      navigate("/diary")
+    } catch (error) {
+      console.error("Failed to save entry:", error)
+      alert("Failed to save entry. Please try again.")
+    }
+  }
 
   const handleBack = () => {
     navigate("/diary")
@@ -112,7 +225,11 @@ export default function AddEntryPage() {
 
   const isImageUrl = selectedBackground.startsWith("/")
   const backgroundStyle = isImageUrl
-    ? { backgroundImage: `url(${selectedBackground})`, backgroundSize: "cover", backgroundPosition: "center" }
+    ? {
+        backgroundImage: `url(${selectedBackground})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }
     : {}
 
   const [activeInteraction, setActiveInteraction] = useState("none")
@@ -124,13 +241,19 @@ export default function AddEntryPage() {
     e.stopPropagation()
     activeDrawingId.current = drawing.id
     initialPointerPos.current = { x: e.clientX, y: e.clientY }
-    initialDrawingState.current = { x: drawing.x, y: drawing.y, width: drawing.width, height: drawing.height }
+    initialDrawingState.current = {
+      x: drawing.x,
+      y: drawing.y,
+      width: drawing.width,
+      height: drawing.height,
+    }
 
     if (e.target.dataset.handle === "br") {
       setActiveInteraction("resizing")
     } else {
       setActiveInteraction("dragging")
     }
+
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
@@ -239,7 +362,10 @@ export default function AddEntryPage() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`} style={backgroundStyle}>
+    <div
+      className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`}
+      style={backgroundStyle}
+    >
       <header className="shadow-md">
         <div className="flex items-center justify-between p-4">
           <button
@@ -247,15 +373,17 @@ export default function AddEntryPage() {
             className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all"
           >
             <ArrowLeft className={`w-5 h-5 ${selectedTextColor}`} />
-            <span className={`${selectedTextColor}`}>Back</span>
+            <span className={selectedTextColor}>Back</span>
           </button>
-          <h1 className={`text-xl font-semibold ${selectedTextColor}`}>New Entry</h1>
+
+          <h1 className={`text-xl font-semibold ${selectedTextColor}`}>{isEditMode ? "Edit Entry" : "New Entry"}</h1>
+
           <button
             onClick={handleSave}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-50 transition-all ${selectedTextColor}`}
           >
             <Save className="w-4 h-4" />
-            <span>Save</span>
+            <span>{isEditMode ? "Update" : "Save"}</span>
           </button>
         </div>
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
@@ -361,6 +489,7 @@ export default function AddEntryPage() {
             onChange={(e) => setTitle(e.target.value)}
             className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-current mb-6 ${selectedFont} ${selectedTextColor} ${selectedTextSize}`}
           />
+
           <textarea
             id="content-textarea"
             ref={textareaRef}
@@ -399,7 +528,6 @@ export default function AddEntryPage() {
                 style={{ pointerEvents: activeInteraction === "resizing" ? "none" : "auto" }}
               />
             )}
-
             <div
               data-handle="br"
               className="absolute -bottom-2 -right-2 w-4 h-4 bg-purple-600 rounded-full cursor-nwse-resize opacity-0 group-hover:opacity-100 transition-opacity"
@@ -425,7 +553,7 @@ export default function AddEntryPage() {
         )}
       </div>
 
-    <div className="fixed bottom-0 left-0 right-0 shadow-lg z-50 pointer-events-auto">
+      <div className="fixed bottom-0 left-0 right-0 shadow-lg z-50 pointer-events-auto">
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
         <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-x-auto">
           <button
@@ -436,18 +564,21 @@ export default function AddEntryPage() {
           >
             <Palette className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => handleImageUpload(fileInputRef)}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
           >
             <ImageIcon className="w-6 h-6" />
           </button>
+
           <button
             onClick={handleCameraCapture}
             className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
           >
             <Camera className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowEmojis, showEmojis)}
             className={`p-3 rounded-xl transition-all ${
@@ -456,6 +587,7 @@ export default function AddEntryPage() {
           >
             <Smile className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowFonts, showFonts)}
             className={`p-3 rounded-xl transition-all ${
@@ -464,6 +596,7 @@ export default function AddEntryPage() {
           >
             <Type className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowStickers, showStickers)}
             className={`p-3 rounded-xl transition-all ${
@@ -472,6 +605,7 @@ export default function AddEntryPage() {
           >
             <Sticker className="w-6 h-6" />
           </button>
+
           <button
             onClick={enterDrawingMode}
             className={`p-3 rounded-xl transition-all ${
@@ -480,6 +614,7 @@ export default function AddEntryPage() {
           >
             <PenTool className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
             className={`p-3 rounded-xl transition-all ${
@@ -488,6 +623,7 @@ export default function AddEntryPage() {
           >
             <List className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
             className={`p-3 rounded-xl transition-all ${
@@ -496,6 +632,7 @@ export default function AddEntryPage() {
           >
             <Mic className="w-6 h-6" />
           </button>
+
           <button
             onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
             className={`p-3 rounded-xl transition-all ${
@@ -515,6 +652,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showEmojis && (
           <EmojiPanel
             onEmojiClick={(emojiData) => {
@@ -523,6 +661,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showFonts && (
           <TextStylingPanel
             selectedFont={selectedFont}
@@ -539,6 +678,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showStickers && (
           <StickerPanel
             onInsertSticker={(stickerPath) => {
@@ -547,6 +687,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showBulletPanel && (
           <BulletPanel
             onInsertBullet={(bullet) => {
@@ -559,6 +700,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showHashtagPanel && (
           <HashtagPanel
             onInsertHashtag={(hashtag) => {
@@ -567,6 +709,7 @@ export default function AddEntryPage() {
             }}
           />
         )}
+
         {showRecordingTools && (
           <RecordingToolsPanel
             isRecording={isRecording}

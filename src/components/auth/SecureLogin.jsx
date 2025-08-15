@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Eye, EyeOff, Mail, Lock, Shield, AlertTriangle, CheckCircle, Clock, ArrowRight } from "lucide-react"
 import apiService from "../../services/api"
 import { useAuth } from "../../context/AuthContext"
+import ForgotPassword from "./ForgotPassword"
 
-const SecureLogin = ({ onSwitchToRegister }) => {
+
+const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
   const { login } = useAuth()
   const [formData, setFormData] = useState({
     email: "",
@@ -13,22 +15,7 @@ const SecureLogin = ({ onSwitchToRegister }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [lockoutInfo, setLockoutInfo] = useState(null)
-  const [securityStatus, setSecurityStatus] = useState({
-    connection: "secure",
-    encryption: "active",
-    protection: "maximum",
-  })
-
-  useEffect(() => {
-    const checkSecurity = () => {
-      setSecurityStatus({
-        connection: "secure",
-        encryption: "active",
-        protection: "maximum",
-      })
-    }
-    checkSecurity()
-  }, [])
+   const [showForgot, setShowForgot] = useState(false)
 
   const handleChange = (e) => {
     setFormData({
@@ -39,6 +26,10 @@ const SecureLogin = ({ onSwitchToRegister }) => {
     setLockoutInfo(null)
   }
 
+   if (showForgot) {
+    return <ForgotPassword onBack={() => setShowForgot(false)} />
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
@@ -47,20 +38,17 @@ const SecureLogin = ({ onSwitchToRegister }) => {
 
     try {
       const response = await apiService.login(formData.email, formData.password)
-
-      localStorage.setItem("accessToken", response.accessToken)
-      localStorage.setItem("refreshToken", response.refreshToken)
-      localStorage.setItem("user", JSON.stringify(response.user))
-
       login(response.user, response.accessToken)
     } catch (error) {
       console.error("Login error:", error)
 
-      if (error.message.includes("locked") || error.message.includes("ACCOUNT_LOCKED")) {
+      if (error.code === "ACCOUNT_LOCKED") {
         setLockoutInfo({
           message: error.message,
           isLocked: true,
         })
+      } else if (error.code === "EMAIL_NOT_VERIFIED") {
+        setError("Please verify your email address before logging in. Check your inbox for the verification link.")
       } else {
         setError(error.message || "Login failed. Please check your credentials.")
       }
@@ -163,6 +151,16 @@ const SecureLogin = ({ onSwitchToRegister }) => {
               </div>
             </div>
 
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => setShowForgot(true)}
+                className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors"
+              >
+                Forgot your password?
+              </button>
+            </div>
+
             <button
               type="submit"
               disabled={loading || lockoutInfo?.isLocked}
@@ -218,4 +216,4 @@ const SecureLogin = ({ onSwitchToRegister }) => {
   )
 }
 
-export default SecureLogin
+export default EnhancedSecureLogin
