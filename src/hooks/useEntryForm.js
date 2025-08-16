@@ -155,7 +155,7 @@ export const useEntryForm = (textareaRef) => {
 
     const dataUrl = canvas.toDataURL("image/jpeg", 0.8)
 
-    addDrawing(dataUrl, 100, 100, 200, 150)
+    addDrawing(dataUrl, 100, 100, 200, 150, "image")
 
     setUploadedImages((prev) => [
       ...prev,
@@ -184,10 +184,24 @@ export const useEntryForm = (textareaRef) => {
     if (file) {
       if (file.type.startsWith("image/")) {
         try {
+          console.log("Uploading image:", file.name)
           const uploadResponse = await apiService.uploadImage(file)
-          const imageUrl = `http://localhost:5000${uploadResponse.url}`
+          console.log("Upload response:", uploadResponse)
 
-          addDrawing(imageUrl, 100, 100, 200, 150)
+          let imageUrl
+          if (uploadResponse.url.startsWith("http")) {
+            imageUrl = uploadResponse.url
+          } else {
+            const baseUrl = import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5001"
+            imageUrl = uploadResponse.url.startsWith("/")
+              ? `${baseUrl}${uploadResponse.url}`
+              : `${baseUrl}/${uploadResponse.url}`
+          }
+
+          console.log("Final image URL:", imageUrl)
+
+          addDrawing(imageUrl, 100, 100, 200, 150, "image")
+
           setUploadedImages((prev) => [
             ...prev,
             {
@@ -198,12 +212,15 @@ export const useEntryForm = (textareaRef) => {
               size: file.size,
             },
           ])
+
+          console.log("Image added to drawings successfully")
         } catch (error) {
           console.error("Failed to upload image:", error)
           const reader = new FileReader()
           reader.onload = (e) => {
             const imageUrl = e.target.result
-            addDrawing(imageUrl, 100, 100, 200, 150)
+            console.log("Using local file URL as fallback:", imageUrl)
+            addDrawing(imageUrl, 100, 100, 200, 150, "image")
             setUploadedImages((prev) => [
               ...prev,
               {
@@ -509,6 +526,28 @@ export const useEntryForm = (textareaRef) => {
     }
   }
 
+  const deleteDrawing = (drawingId) => {
+    setDrawings((prevDrawings) => {
+      const drawingToDelete = prevDrawings.find((d) => d.id === drawingId)
+
+      if (drawingToDelete && drawingToDelete.url && drawingToDelete.url.startsWith("blob:")) {
+        URL.revokeObjectURL(drawingToDelete.url)
+      }
+
+      return prevDrawings.filter((drawing) => drawing.id !== drawingId)
+    })
+
+    setUploadedImages((prev) => prev.filter((img) => img.id !== drawingId))
+
+    setAudioRecordings((prev) => {
+      const audioToDelete = prev.find((a) => a.id === drawingId)
+      if (audioToDelete && audioToDelete.url && audioToDelete.url.startsWith("blob:")) {
+        URL.revokeObjectURL(audioToDelete.url)
+      }
+      return prev.filter((audio) => audio.id !== drawingId)
+    })
+  }
+
   return {
     selectedDate,
     setSelectedDate,
@@ -579,6 +618,7 @@ export const useEntryForm = (textareaRef) => {
     capturePhoto,
     closeCameraStream,
     deleteRecording,
+    deleteDrawing,
     showMoodPanel,
     setShowMoodPanel,
     selectedMood,

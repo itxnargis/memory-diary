@@ -1,21 +1,5 @@
 import { useRef, useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  CalendarIcon,
-  ChevronDown,
-  ImageIcon,
-  Camera,
-  Smile,
-  Type,
-  Palette,
-  Save,
-  Sticker,
-  PenTool,
-  List,
-  Mic,
-  Hash,
-  Heart,
-} from "lucide-react"
+import { ArrowLeft, CalendarIcon, ChevronDown, ImageIcon, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash, Heart, X, Trash2 } from 'lucide-react'
 import { CalendarPanel } from "../components/panels/CalendarPanel"
 import { BackgroundPanel } from "../components/panels/BackgroundPanel"
 import { TextStylingPanel } from "../components/panels/TextStylingPanel"
@@ -111,6 +95,7 @@ export default function AddEntryPage() {
     setSelectedMood,
     dailyMoods,
     handleMoodSelect,
+    deleteDrawing
   } = useEntryForm(textareaRef)
 
   useEffect(() => {
@@ -513,6 +498,17 @@ export default function AddEntryPage() {
             }}
             onPointerDown={(e) => handleDrawingPointerDown(e, drawing)}
           >
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                deleteDrawing(drawing.id)
+              }}
+              className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-30 flex items-center justify-center hover:bg-red-600"
+              title="Delete image"
+            >
+              <X className="w-3 h-3" />
+            </button>
+
             {drawing.type === "audio" ? (
               <AudioPlayer
                 audioUrl={drawing.url}
@@ -526,6 +522,17 @@ export default function AddEntryPage() {
                 alt="User drawing"
                 className="w-full h-full object-contain cursor-grab rounded-lg shadow-sm"
                 style={{ pointerEvents: activeInteraction === "resizing" ? "none" : "auto" }}
+                onError={(e) => {
+                  console.error("Failed to load image:", drawing.url)
+                  e.target.style.border = "2px dashed #ccc"
+                  e.target.style.display = "flex"
+                  e.target.style.alignItems = "center"
+                  e.target.style.justifyContent = "center"
+                  e.target.innerHTML = "Failed to load image"
+                }}
+                onLoad={() => {
+                  console.log("Image loaded successfully:", drawing.url)
+                }}
               />
             )}
             <div

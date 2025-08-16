@@ -8,6 +8,7 @@ import ThemeSelector from "./pages/ThemeSelector"
 import Calendar from "./pages/Calender"
 import SecureLogin from "./components/auth/SecureLogin"
 import SecureRegister from "./components/auth/SecureRegistration"
+import ImagesPage from "./pages/ImagesPage"
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth()
@@ -64,6 +65,7 @@ function App() {
           <Route path="/" element={<MemoryDiary />} />
             <Route path="/theme-selector" element={<ThemeSelector />} />
             <Route path="/calendar" element={<Calendar />} />
+            <Route path="/images" element={<ImagesPage />} />
           <Route
             path="/diary"
             element={
