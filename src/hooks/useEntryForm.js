@@ -1,3 +1,5 @@
+"use client"
+
 import { useState, useRef } from "react"
 import { bulletDesigns } from "../lib/constants"
 import { useAuth } from "../context/AuthContext"
@@ -43,6 +45,58 @@ export const useEntryForm = (textareaRef) => {
 
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
+  const loadMoodsForMonth = async (month) => {
+    try {
+      const year = month.getFullYear()
+      const monthNum = month.getMonth()
+      const startDate = new Date(year, monthNum, 1).toISOString().split("T")[0]
+      const endDate = new Date(year, monthNum + 1, 0).toISOString().split("T")[0]
+
+      const entries = await apiService.getEntries({
+        startDate,
+        endDate,
+        limit: 100, // Get more entries to cover the whole month
+      })
+
+      const moodData = {}
+      entries.entries.forEach((entry) => {
+        if (entry.mood) {
+          const entryDate = new Date(entry.date)
+          const dateKey = `${entryDate.getFullYear()}-${String(entryDate.getMonth() + 1).padStart(2, "0")}-${String(entryDate.getDate()).padStart(2, "0")}`
+          moodData[dateKey] = entry.mood
+        }
+      })
+
+      setDailyMoods(moodData)
+    } catch (error) {
+      console.error("Failed to load moods:", error)
+    }
+  }
+
+  const loadMoodForDate = async (date) => {
+    try {
+      const dateStr = date.toISOString().split("T")[0]
+      const entries = await apiService.getEntries({
+        startDate: dateStr,
+        endDate: dateStr,
+      })
+
+      if (entries.entries.length > 0) {
+        const entry = entries.entries[0]
+        if (entry.mood) {
+          const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+          setDailyMoods((prev) => ({
+            ...prev,
+            [dateKey]: entry.mood,
+          }))
+          setSelectedMood(entry.mood)
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load mood for date:", error)
+    }
+  }
+
   const loadUserTheme = async () => {
     try {
       const userTheme = await apiService.getUserTheme()
@@ -67,6 +121,7 @@ export const useEntryForm = (textareaRef) => {
 
   useState(() => {
     loadUserTheme()
+    loadMoodsForMonth(currentMonth)
   }, [])
 
   const togglePanel = (panelSetter, currentState) => {
@@ -91,7 +146,14 @@ export const useEntryForm = (textareaRef) => {
       setSelectedDate(newDate)
 
       const dateKey = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, "0")}-${String(newDate.getDate()).padStart(2, "0")}`
-      setSelectedMood(dailyMoods[dateKey] || null)
+      const existingMood = dailyMoods[dateKey]
+
+      if (existingMood) {
+        setSelectedMood(existingMood)
+      } else {
+        setSelectedMood(null)
+        loadMoodForDate(newDate)
+      }
 
       setShowCalendar(false)
     }
@@ -101,9 +163,10 @@ export const useEntryForm = (textareaRef) => {
     const newMonth = new Date(currentMonth)
     newMonth.setMonth(newMonth.getMonth() + direction)
     setCurrentMonth(newMonth)
+    loadMoodsForMonth(newMonth)
   }
 
-  const handleMoodSelect = (mood) => {
+  const handleMoodSelect = async (mood) => {
     setSelectedMood(mood)
 
     const dateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
@@ -112,7 +175,116 @@ export const useEntryForm = (textareaRef) => {
       [dateKey]: mood,
     }))
 
+    try {
+      const entryData = {
+        date: selectedDate.toISOString().split("T")[0],
+        title: title.trim() || "Mood Entry",
+        content: content.trim() || `Feeling ${mood.name.toLowerCase()} today!`,
+        mood: mood,
+        styling: {
+          font: selectedFont,
+          textColor: selectedTextColor,
+          textSize: selectedTextSize,
+          background: selectedBackground,
+        },
+        media: drawings.map((d) => ({
+          type: d.type || "image",
+          url: d.url,
+          position: {
+            x: d.x,
+            y: d.y,
+            width: d.width,
+            height: d.height,
+          },
+          metadata: d.metadata,
+        })),
+        tags: [],
+      }
+
+      // Check if entry exists for this date
+      const existingEntries = await apiService.getEntries({
+        startDate: entryData.date,
+        endDate: entryData.date,
+      })
+
+      if (existingEntries.entries.length > 0) {
+        // Update existing entry
+        await apiService.updateEntry(existingEntries.entries[0]._id, entryData)
+      } else {
+        // Create new entry
+        await apiService.createEntry(entryData)
+      }
+    } catch (error) {
+      console.error("Failed to save mood:", error)
+      // Don't show alert for mood-only saves, just log the error
+    }
+
     setShowMoodPanel(false)
+  }
+
+  const handleSave = async () => {
+    if (
+      !title.trim() &&
+      !content.trim() &&
+      drawings.length === 0 &&
+      uploadedImages.length === 0 &&
+      audioRecordings.length === 0 &&
+      !selectedMood
+    ) {
+      alert("Please add some content to save your entry.")
+      return
+    }
+
+    try {
+      const entryData = {
+        date: selectedDate.toISOString().split("T")[0],
+        title: title.trim(),
+        content: content.trim(),
+        mood: selectedMood,
+        styling: {
+          font: selectedFont,
+          textColor: selectedTextColor,
+          textSize: selectedTextSize,
+          background: selectedBackground,
+        },
+        media: drawings.map((d) => ({
+          type: d.type || "image",
+          url: d.url,
+          position: {
+            x: d.x,
+            y: d.y,
+            width: d.width,
+            height: d.height,
+          },
+          metadata: d.metadata,
+        })),
+        tags: [],
+      }
+
+      const existingEntries = await apiService.getEntries({
+        startDate: entryData.date,
+        endDate: entryData.date,
+      })
+
+      if (existingEntries.entries.length > 0) {
+        await apiService.updateEntry(existingEntries.entries[0]._id, entryData)
+        alert("Entry updated successfully!")
+      } else {
+        await apiService.createEntry(entryData)
+        alert("Entry saved successfully!")
+      }
+
+      setTitle("")
+      setContent("")
+      setDrawings([])
+      setUploadedImages([])
+      setAudioRecordings([])
+      setBulletCounter(0)
+      setRecordingTime(0)
+    } catch (error) {
+      console.error("Failed to save entry:", error)
+      alert("Failed to save entry. Please try again.")
+    }
   }
 
   const handleImageUpload = (fileInputRef) => {
@@ -471,61 +643,6 @@ export const useEntryForm = (textareaRef) => {
     )
   }
 
-  const handleSave = async () => {
-    if (
-      !title.trim() &&
-      !content.trim() &&
-      drawings.length === 0 &&
-      uploadedImages.length === 0 &&
-      audioRecordings.length === 0 &&
-      !selectedMood
-    ) {
-      alert("Please add some content to save your entry.")
-      return
-    }
-
-    try {
-      const entryData = {
-        date: selectedDate.toISOString().split("T")[0],
-        title: title.trim(),
-        content: content.trim(),
-        mood: selectedMood,
-        styling: {
-          font: selectedFont,
-          textColor: selectedTextColor,
-          textSize: selectedTextSize,
-          background: selectedBackground,
-        },
-        media: drawings.map((d) => ({
-          type: d.type || "image",
-          url: d.url,
-          position: {
-            x: d.x,
-            y: d.y,
-            width: d.width,
-            height: d.height,
-          },
-          metadata: d.metadata,
-        })),
-        tags: [],
-      }
-
-      await apiService.createEntry(entryData)
-      alert("Entry saved successfully!")
-
-      setTitle("")
-      setContent("")
-      setDrawings([])
-      setUploadedImages([])
-      setAudioRecordings([])
-      setBulletCounter(0)
-      setRecordingTime(0)
-    } catch (error) {
-      console.error("Failed to save entry:", error)
-      alert("Failed to save entry. Please try again.")
-    }
-  }
-
   const deleteDrawing = (drawingId) => {
     setDrawings((prevDrawings) => {
       const drawingToDelete = prevDrawings.find((d) => d.id === drawingId)
@@ -625,5 +742,7 @@ export const useEntryForm = (textareaRef) => {
     setSelectedMood,
     dailyMoods,
     handleMoodSelect,
+    loadMoodsForMonth,
+    loadMoodForDate,
   }
 }

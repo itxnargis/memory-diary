@@ -243,10 +243,11 @@ function CustomMoodSticker({ mood, isSelected, onClick }) {
       onClick={() => onClick(mood)}
       className={`
         relative rounded-3xl border-4 transition-all duration-300 transform hover:scale-110 hover:animate-bounce
-        ${getSizeClasses(mood.size)} 
-        ${isSelected
-          ? "ring-4 ring-offset-4 shadow-2xl scale-110 border-white"
-          : "border-gray-200 hover:border-white hover:shadow-xl"
+        ${getSizeClasses(mood.size)}
+        ${
+          isSelected
+            ? "ring-4 ring-offset-4 shadow-2xl scale-110 border-white"
+            : "border-gray-200 hover:border-white hover:shadow-xl"
         }
         p-2 flex items-center justify-center
       `}
