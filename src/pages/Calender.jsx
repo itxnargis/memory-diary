@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight, ArrowLeft, Heart, Plus, CircleDot, BookOpen, Sparkles, X } from "lucide-react"
 import apiService from "../services/api"
@@ -14,6 +12,17 @@ const Calendar = ({ onClose, selectedTheme }) => {
   const [appliedTheme, setAppliedTheme] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [editingEntry, setEditingEntry] = useState(null)
+  const [entryDetails, setEntryDetails] = useState({
+    personName: "",
+    location: "",
+    targetDate: "",
+    priority: "medium",
+    reminder: false,
+    reminderTime: "",
+    tags: [],
+    color: "#8B5CF6",
+  })
 
   useEffect(() => {
     loadTheme()
@@ -22,7 +31,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
 
   const loadTheme = async () => {
     try {
-      // Try to load from backend first
       const userTheme = await apiService.getUserTheme()
       if (userTheme) {
         setAppliedTheme(userTheme)
@@ -32,7 +40,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
       console.error("Failed to load theme from backend:", error)
     }
 
-    // Fallback to localStorage or prop
     try {
       const savedTheme = localStorage.getItem("selectedTheme")
       if (savedTheme) {
@@ -41,7 +48,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
       } else if (selectedTheme) {
         setAppliedTheme(selectedTheme)
       } else {
-        // Default theme
         setAppliedTheme({
           id: 7,
           name: "Default Theme",
@@ -126,7 +132,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
     if (onClose && typeof onClose === "function") {
       onClose()
     } else {
-      // Fallback navigation
       window.history.back()
     }
   }
@@ -143,19 +148,30 @@ const Calendar = ({ onClose, selectedTheme }) => {
             hour: "2-digit",
             minute: "2-digit",
           }),
+          ...entryDetails,
+          tags: entryDetails.tags.filter((tag) => tag.trim()),
         }
 
-        // Save to backend
-        const savedEntry = await apiService.saveCalendarEntry(entry)
+        const response = await apiService.saveCalendarEntry(entry)
+        const savedEntry = response.entry
 
-        // Update local state
         const dateKey = selectedDate.toDateString()
         setEntries((prev) => ({
           ...prev,
-          [dateKey]: [...(prev[dateKey] || []), { ...entry, id: savedEntry.id || Date.now() }],
+          [dateKey]: [...(prev[dateKey] || []), savedEntry],
         }))
 
         setNewEntry("")
+        setEntryDetails({
+          personName: "",
+          location: "",
+          targetDate: "",
+          priority: "medium",
+          reminder: false,
+          reminderTime: "",
+          tags: [],
+          color: "#8B5CF6",
+        })
         setShowEntryModal(false)
       } catch (error) {
         console.error("Failed to save entry:", error)
@@ -166,7 +182,84 @@ const Calendar = ({ onClose, selectedTheme }) => {
     }
   }
 
+  const editEntry = (entry) => {
+    setEditingEntry(entry)
+    setNewEntry(entry.text)
+    setEntryType(entry.type)
+    setEntryDetails({
+      personName: entry.personName || "",
+      location: entry.location || "",
+      targetDate: entry.targetDate ? new Date(entry.targetDate).toISOString().split("T")[0] : "",
+      priority: entry.priority || "medium",
+      reminder: entry.reminder || false,
+      reminderTime: entry.reminderTime ? new Date(entry.reminderTime).toISOString().slice(0, 16) : "",
+      tags: entry.tags || [],
+      color: entry.color || "#8B5CF6",
+    })
+    setShowEntryModal(true)
+  }
+
+  const updateEntry = async () => {
+    if (newEntry.trim() && editingEntry) {
+      setSaving(true)
+      try {
+        const updatedData = {
+          text: newEntry,
+          type: entryType,
+          ...entryDetails,
+          tags: entryDetails.tags.filter((tag) => tag.trim()),
+        }
+
+        const response = await apiService.updateCalendarEntry(editingEntry.id, updatedData)
+        const updatedEntry = response.entry
+
+        const dateKey = selectedDate.toDateString()
+        setEntries((prev) => ({
+          ...prev,
+          [dateKey]: prev[dateKey]?.map((entry) => (entry.id === editingEntry.id ? updatedEntry : entry)) || [],
+        }))
+
+        setNewEntry("")
+        setEditingEntry(null)
+        setEntryDetails({
+          personName: "",
+          location: "",
+          targetDate: "",
+          priority: "medium",
+          reminder: false,
+          reminderTime: "",
+          tags: [],
+          color: "#8B5CF6",
+        })
+        setShowEntryModal(false)
+      } catch (error) {
+        console.error("Failed to update entry:", error)
+        alert("Failed to update entry. Please try again.")
+      } finally {
+        setSaving(false)
+      }
+    }
+  }
+
+  const toggleCompletion = async (entryId) => {
+    try {
+      const response = await apiService.toggleEntryCompletion(entryId)
+      const updatedEntry = response.entry
+
+      const dateKey = selectedDate.toDateString()
+      setEntries((prev) => ({
+        ...prev,
+        [dateKey]: prev[dateKey]?.map((entry) => (entry.id === entryId ? updatedEntry : entry)) || [],
+      }))
+    } catch (error) {
+      console.error("Failed to toggle completion:", error)
+      alert("Failed to update entry. Please try again.")
+    }
+  }
+
   const deleteEntry = async (entryId) => {
+    if (!confirm("Are you sure you want to delete this entry?")) return
+
     try {
       await apiService.deleteCalendarEntry(entryId)
 
@@ -189,6 +282,12 @@ const Calendar = ({ onClose, selectedTheme }) => {
         return "bg-white/90 text-pink-800 border-pink-300 shadow-pink-100"
       case "event":
         return "bg-white/90 text-blue-800 border-blue-300 shadow-blue-100"
+      case "birthday":
+        return "bg-white/90 text-green-800 border-green-300 shadow-green-100"
+      case "note":
+        return "bg-white/90 text-yellow-800 border-yellow-300 shadow-yellow-100"
+      case "countdown":
+        return "bg-white/90 text-red-800 border-red-300 shadow-red-100"
       default:
         return "bg-white/90 text-gray-800 border-gray-300 shadow-gray-100"
     }
@@ -202,6 +301,12 @@ const Calendar = ({ onClose, selectedTheme }) => {
         return <Heart className="w-4 h-4" />
       case "event":
         return <Sparkles className="w-4 h-4" />
+      case "birthday":
+        return <CircleDot className="w-4 h-4" />
+      case "note":
+        return <Plus className="w-4 h-4" />
+      case "countdown":
+        return <ChevronRight className="w-4 h-4" />
       default:
         return <CircleDot className="w-4 h-4" />
     }
@@ -243,7 +348,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
       }}
     >
       <div className="container mx-auto px-4 py-6">
-        {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <button
             onClick={handleBack}
@@ -268,10 +372,8 @@ const Calendar = ({ onClose, selectedTheme }) => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-          {/* Calendar Section */}
           <div className="lg:col-span-2">
             <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-4 sm:p-6">
-              {/* Month Navigation */}
               <div className="flex items-center justify-between mb-6">
                 <button
                   onClick={() => navigateMonth(-1)}
@@ -290,7 +392,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
                 </button>
               </div>
 
-              {/* Week Days Header */}
               <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-4">
                 {weekDays.map((day) => (
                   <div key={day} className="text-center text-xs sm:text-sm font-semibold text-gray-600 py-2 sm:py-3">
@@ -299,7 +400,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
                 ))}
               </div>
 
-              {/* Calendar Grid */}
               <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {calendarDays.map((day, index) => {
                   const hasEntries = entries[day.date.toDateString()]?.length > 0
@@ -340,7 +440,6 @@ const Calendar = ({ onClose, selectedTheme }) => {
             </div>
           </div>
 
-          {/* Entries Section */}
           <div className="lg:col-span-1">
             <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-4 sm:p-6 min-h-[500px]">
               <div className="flex items-center justify-between mb-4">
@@ -361,15 +460,40 @@ const Calendar = ({ onClose, selectedTheme }) => {
                   entries[selectedDate.toDateString()].map((entry) => (
                     <div
                       key={entry.id}
-                      className={`p-3 sm:p-4 rounded-xl border-2 ${getEntryColor(entry.type)} shadow-lg hover:shadow-xl transition-all duration-200`}
+                      className={`p-3 sm:p-4 rounded-xl border-2 ${getEntryColor(entry.type)} shadow-lg hover:shadow-xl transition-all duration-200 ${entry.isCompleted ? "opacity-60" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           {getEntryIcon(entry.type)}
                           <span className="text-xs sm:text-sm font-semibold capitalize">{entry.type}</span>
+                          {entry.priority && entry.priority !== "medium" && (
+                            <span
+                              className={`text-xs px-2 py-1 rounded-full ${
+                                entry.priority === "high" ? "bg-red-100 text-red-600" : "bg-gray-100 text-gray-600"
+                              }`}
+                            >
+                              {entry.priority}
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-600">{entry.timestamp}</span>
+                          <button
+                            onClick={() => toggleCompletion(entry.id)}
+                            className={`text-xs px-2 py-1 rounded ${
+                              entry.isCompleted
+                                ? "bg-green-100 text-green-600 hover:bg-green-200"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            } transition-colors`}
+                          >
+                            {entry.isCompleted ? "✓" : "○"}
+                          </button>
+                          <button
+                            onClick={() => editEntry(entry)}
+                            className="text-blue-400 hover:text-blue-600 transition-colors"
+                          >
+                            <span className="text-xs">✎</span>
+                          </button>
                           <button
                             onClick={() => deleteEntry(entry.id)}
                             className="text-red-400 hover:text-red-600 transition-colors"
@@ -378,7 +502,31 @@ const Calendar = ({ onClose, selectedTheme }) => {
                           </button>
                         </div>
                       </div>
-                      <p className="text-xs sm:text-sm leading-relaxed">{entry.text}</p>
+                      <p className="text-xs sm:text-sm leading-relaxed mb-2">{entry.text}</p>
+                      {entry.personName && (
+                        <p className="text-xs text-gray-600 mb-1">
+                          <strong>Person:</strong> {entry.personName}
+                        </p>
+                      )}
+                      {entry.location && (
+                        <p className="text-xs text-gray-600 mb-1">
+                          <strong>Location:</strong> {entry.location}
+                        </p>
+                      )}
+                      {entry.targetDate && (
+                        <p className="text-xs text-gray-600 mb-1">
+                          <strong>Target Date:</strong> {new Date(entry.targetDate).toLocaleDateString()}
+                        </p>
+                      )}
+                      {entry.tags && entry.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {entry.tags.map((tag, index) => (
+                            <span key={index} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
@@ -401,14 +549,27 @@ const Calendar = ({ onClose, selectedTheme }) => {
           </div>
         </div>
 
-        {/* Entry Modal */}
         {showEntryModal && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-60">
-            <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div className="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-6">
-                <h5 className="text-xl font-bold text-gray-800">Add Entry</h5>
+                <h5 className="text-xl font-bold text-gray-800">{editingEntry ? "Edit Entry" : "Add Entry"}</h5>
                 <button
-                  onClick={() => setShowEntryModal(false)}
+                  onClick={() => {
+                    setShowEntryModal(false)
+                    setEditingEntry(null)
+                    setNewEntry("")
+                    setEntryDetails({
+                      personName: "",
+                      location: "",
+                      targetDate: "",
+                      priority: "medium",
+                      reminder: false,
+                      reminderTime: "",
+                      tags: [],
+                      color: "#8B5CF6",
+                    })
+                  }}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 >
                   <X className="w-5 h-5 text-gray-500" />
@@ -431,6 +592,9 @@ const Calendar = ({ onClose, selectedTheme }) => {
                   { type: "memory", label: "Memory", color: "purple", icon: BookOpen },
                   { type: "mood", label: "Mood", color: "pink", icon: Heart },
                   { type: "event", label: "Event", color: "blue", icon: Sparkles },
+                  { type: "birthday", label: "Birthday", color: "green", icon: CircleDot },
+                  { type: "note", label: "Note", color: "yellow", icon: Plus },
+                  { type: "countdown", label: "Countdown", color: "red", icon: ChevronRight },
                 ].map(({ type, label, color, icon: Icon }) => (
                   <button
                     key={type}
@@ -451,28 +615,150 @@ const Calendar = ({ onClose, selectedTheme }) => {
                 value={newEntry}
                 onChange={(e) => setNewEntry(e.target.value)}
                 placeholder={`Write your ${entryType}...`}
-                className="w-full p-4 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent min-h-[120px]"
+                className="w-full p-4 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent min-h-[120px] mb-4"
                 rows={5}
                 autoFocus
               />
 
+              {(entryType === "birthday" || entryType === "event") && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {entryType === "birthday" ? "Person's Name" : "Location"}
+                  </label>
+                  <input
+                    type="text"
+                    value={entryType === "birthday" ? entryDetails.personName : entryDetails.location}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        [entryType === "birthday" ? "personName" : "location"]: e.target.value,
+                      }))
+                    }
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                    placeholder={entryType === "birthday" ? "Enter person's name" : "Enter location"}
+                  />
+                </div>
+              )}
+
+              {entryType === "countdown" && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Target Date</label>
+                  <input
+                    type="date"
+                    value={entryDetails.targetDate}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        targetDate: e.target.value,
+                      }))
+                    }
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                  <select
+                    value={entryDetails.priority}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        priority: e.target.value,
+                      }))
+                    }
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
+                  <input
+                    type="color"
+                    value={entryDetails.color}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        color: e.target.value,
+                      }))
+                    }
+                    className="w-full h-12 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={entryDetails.reminder}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        reminder: e.target.checked,
+                      }))
+                    }
+                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  />
+                  <span className="text-sm font-medium text-gray-700">Set Reminder</span>
+                </label>
+              </div>
+
+              {entryDetails.reminder && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Reminder Time</label>
+                  <input
+                    type="datetime-local"
+                    value={entryDetails.reminderTime}
+                    onChange={(e) =>
+                      setEntryDetails((prev) => ({
+                        ...prev,
+                        reminderTime: e.target.value,
+                      }))
+                    }
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                  />
+                </div>
+              )}
+
               <div className="flex gap-3 mt-6">
                 <button
-                  onClick={() => setShowEntryModal(false)}
+                  onClick={() => {
+                    setShowEntryModal(false)
+                    setEditingEntry(null)
+                    setNewEntry("")
+                    setEntryDetails({
+                      personName: "",
+                      location: "",
+                      targetDate: "",
+                      priority: "medium",
+                      reminder: false,
+                      reminderTime: "",
+                      tags: [],
+                      color: "#8B5CF6",
+                    })
+                  }}
                   className="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors font-medium"
                 >
                   Cancel
                 </button>
                 <button
-                  onClick={addEntry}
+                  onClick={editingEntry ? updateEntry : addEntry}
                   disabled={!newEntry.trim() || saving}
                   className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {saving ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Saving...
+                      {editingEntry ? "Updating..." : "Saving..."}
                     </>
+                  ) : editingEntry ? (
+                    "Update Entry"
                   ) : (
                     "Add Entry"
                   )}

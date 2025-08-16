@@ -192,6 +192,38 @@ class SecureApiService {
       throw error
     }
   }
+
+  async getCalendarEntries(params = {}) {
+    return this.request("GET", "/calendar/entries", { params })
+  }
+
+  async saveCalendarEntry(entryData) {
+    return this.request("POST", "/calendar/entries", { data: entryData })
+  }
+
+  async updateCalendarEntry(id, entryData) {
+    return this.request("PUT", `/calendar/entries/${id}`, { data: entryData })
+  }
+
+  async deleteCalendarEntry(id) {
+    return this.request("DELETE", `/calendar/entries/${id}`)
+  }
+
+  async getEntriesByType(type, limit = 50) {
+    return this.request("GET", `/calendar/entries/type/${type}`, {
+      params: { limit },
+    })
+  }
+
+  async getUpcomingEntries(days = 7) {
+    return this.request("GET", "/calendar/upcoming", {
+      params: { days },
+    })
+  }
+
+  async toggleEntryCompletion(id) {
+    return this.request("PATCH", `/calendar/entries/${id}/toggle`)
+  }
 }
 
 export default new SecureApiService()
