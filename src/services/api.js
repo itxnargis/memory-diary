@@ -92,19 +92,16 @@ class SecureApiService {
     }
   }
 
+  // ================= AUTH =================
   async login(email, password) {
-    const data = await this.request("POST", "/auth/login", {
-      data: { email, password },
-    })
+    const data = await this.request("POST", "/auth/login", { data: { email, password } })
     this.setAccessToken(data.accessToken)
     localStorage.setItem("user", JSON.stringify(data.user))
     return data
   }
 
   async register(userData) {
-    const data = await this.request("POST", "/auth/register", {
-      data: userData,
-    })
+    const data = await this.request("POST", "/auth/register", { data: userData })
     this.setAccessToken(data.accessToken)
     localStorage.setItem("user", JSON.stringify(data.user))
     return data
@@ -117,21 +114,15 @@ class SecureApiService {
   }
 
   async forgotPassword(email) {
-    return this.request("POST", "/auth/forgot-password", {
-      data: { email },
-    })
+    return this.request("POST", "/auth/forgot-password", { data: { email } })
   }
 
   async resetPassword(token, password) {
-    return this.request("POST", "/auth/reset-password", {
-      data: { token, password },
-    })
+    return this.request("POST", "/auth/reset-password", { data: { token, password } })
   }
 
   async verifyEmail(token) {
-    return this.request("POST", "/auth/verify-email", {
-      data: { token },
-    })
+    return this.request("POST", "/auth/verify-email", { data: { token } })
   }
 
   async getProfile() {
@@ -149,6 +140,7 @@ class SecureApiService {
     }
   }
 
+  // ================= ENTRIES =================
   async getEntries(params = {}) {
     return this.request("GET", "/entries", { params })
   }
@@ -174,6 +166,7 @@ class SecureApiService {
     })
   }
 
+  // ================= USER THEME =================
   async getUserTheme() {
     try {
       const response = await this.request("GET", "/auth/theme")
@@ -193,6 +186,7 @@ class SecureApiService {
     }
   }
 
+  // ================= CALENDAR =================
   async getCalendarEntries(params = {}) {
     return this.request("GET", "/calendar/entries", { params })
   }
@@ -210,19 +204,50 @@ class SecureApiService {
   }
 
   async getEntriesByType(type, limit = 50) {
-    return this.request("GET", `/calendar/entries/type/${type}`, {
-      params: { limit },
-    })
+    return this.request("GET", `/calendar/entries/type/${type}`, { params: { limit } })
   }
 
   async getUpcomingEntries(days = 7) {
-    return this.request("GET", "/calendar/upcoming", {
-      params: { days },
-    })
+    return this.request("GET", "/calendar/upcoming", { params: { days } })
   }
 
   async toggleEntryCompletion(id) {
     return this.request("PATCH", `/calendar/entries/${id}/toggle`)
+  }
+
+  // ================= MOOD ANALYSIS =================
+  // async getMoodAnalysis(period, userId) {
+  //   const params = userId ? { userId } : {}
+  //   return this.request("GET", `/mood-analysis/${period}`, { params })
+  // }
+
+  // async generateMoodRecap(period) {
+  //   return this.request("POST", `/mood-analysis/recap/${period}`)
+  // }
+
+  // async getMoodSummary() {
+  //   return this.request("GET", "/mood-analysis/summary")
+  // }
+
+  // Mood statistics method
+  async getMoodStatistics(period = "month") {
+    try {
+      const response = await this.request(`/mood/statistics?period=${period}`)
+      return response
+    } catch (error) {
+      console.error("API Error - getMoodStatistics:", error)
+      throw error
+    }
+  }
+
+  // ================= SERVER HEALTH =================
+  async getServerHealth() {
+    try {
+      return await this.request("GET", "/health")
+    } catch (error) {
+      console.error("Health check error:", error)
+      return { status: "ERROR", features: { aiMoodAnalysis: false } }
+    }
   }
 }
 

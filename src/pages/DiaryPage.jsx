@@ -1,3 +1,5 @@
+"use client"
+
 import { useState, useEffect } from "react"
 import { ArrowLeft, BookOpen, Calendar, Plus, ImageIcon, Smile, Heart, User, LogOut, Edit3, Trash2 } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
@@ -69,16 +71,18 @@ const DiaryPage = () => {
     setDeleteConfirm(entry)
   }
 
+  const handleMoodClick = (e) => {
+    e.stopPropagation()
+    navigate("/mood")
+  }
+
   const confirmDelete = async () => {
     if (!deleteConfirm) return
 
     try {
       await apiService.deleteEntry(deleteConfirm._id)
-
       setEntries(entries.filter((entry) => entry._id !== deleteConfirm._id))
-
       setDeleteConfirm(null)
-
       alert("Entry deleted successfully!")
     } catch (error) {
       console.error("Failed to delete entry:", error)
@@ -284,15 +288,17 @@ const DiaryPage = () => {
                           {entry.mood && (
                             <div className="flex items-center gap-2">
                               <span className="text-sm text-amber-700">Mood:</span>
-                              <span
-                                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium text-white"
+                              <button
+                                onClick={handleMoodClick}
+                                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium text-white hover:scale-105 transition-transform duration-200 cursor-pointer shadow-sm"
                                 style={{
                                   backgroundColor: entry.mood.color,
                                 }}
+                                title="View mood statistics"
                               >
                                 <span className="text-xs">●</span>
                                 {entry.mood.name}
-                              </span>
+                              </button>
                             </div>
                           )}
                           <button
