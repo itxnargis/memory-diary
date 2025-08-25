@@ -110,7 +110,9 @@ export default function AddEntryPage() {
       const entry = response.entries.find((e) => e._id === entryId)
 
       if (entry) {
-        setSelectedDate(new Date(entry.date))
+        const [year, month, day] = entry.date.split('-');
+      const entryDate = new Date(year, month - 1, day);
+      setSelectedDate(entryDate);
         setTitle(entry.title || "")
         setContent(entry.content || "")
 
@@ -164,8 +166,14 @@ export default function AddEntryPage() {
     }
 
     try {
+
+       const year = selectedDate.getFullYear();
+    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+    const day = String(selectedDate.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+
       const entryData = {
-        date: selectedDate.toISOString().split("T")[0],
+        date: dateStr,
         title: title.trim(),
         content: content.trim(),
         mood: selectedMood,

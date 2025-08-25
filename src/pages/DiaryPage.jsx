@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ArrowLeft, BookOpen, Calendar, Plus, ImageIcon, Smile, Heart, User, LogOut, Edit3, Trash2 } from "lucide-react"
+import { ArrowLeft, BookOpen, User, LogOut, Edit3, Trash2 } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
 import { useNavigate } from "react-router-dom"
 import apiService from "../services/api"
+import BottomNavigation from "../components/BottomNav"
 
 const DiaryPage = () => {
   const { user, logout } = useAuth()
@@ -12,7 +13,6 @@ const DiaryPage = () => {
   const [entries, setEntries] = useState([])
   const [selectedTheme, setSelectedTheme] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState("diary")
   const [expandedEntry, setExpandedEntry] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
 
@@ -129,29 +129,6 @@ const DiaryPage = () => {
     return "bg-white/90"
   }
 
-  const bottomNavItems = [
-    { id: "diary", icon: BookOpen, label: "Diary" },
-    { id: "calendar", icon: Calendar, label: "Calendar", hasHeart: true },
-    { id: "add", icon: Plus, label: "Add" },
-    { id: "images", icon: ImageIcon, label: "Images" },
-    { id: "mood", icon: Smile, label: "Mood" },
-  ]
-
-  const handleNavClick = (itemId) => {
-    setActiveTab(itemId)
-    if (itemId === "calendar") {
-      navigate("/calendar")
-    } else if (itemId === "add") {
-      navigate("/add-entry")
-    } else if (itemId === "images") {
-      navigate("/images")
-    } else if (itemId === "mood") {
-      navigate("/mood")
-    } else {
-      navigate("/diary")
-    }
-  }
-
   const handleBack = () => {
     window.history.back()
   }
@@ -196,12 +173,12 @@ const DiaryPage = () => {
       >
         <div className="text-center space-y-6">
           <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-transparent bg-gradient-to-r from-amber-500 to-orange-500 rounded-full mx-auto"></div>
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-transparent bg-gradient-to-r from-amber-500 to-orange-500 rounded-full mx-auto absolute top-0 left-1/2 transform -translate-x-1/2 opacity-30 animate-pulse"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-500 mx-auto"></div>
+            <BookOpen className="w-6 h-6 text-amber-400 absolute top-5 left-1/2 transform -translate-x-1/2" />
           </div>
           <div className="space-y-2">
-            <p className="text-white text-xl font-medium">Loading your diary...</p>
-            <p className="text-white/80 text-sm">Preparing memories...</p>
+            <p className="text-white text-xl font-medium">Opening your diary...</p>
+            <p className="text-white/80 text-sm">Getting your memories ready</p>
           </div>
         </div>
       </div>
@@ -210,11 +187,12 @@ const DiaryPage = () => {
 
   return (
     <div className="min-h-screen">
+      {/* Simple Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b border-amber-200/50 shadow-sm">
         <div className="flex items-center justify-between p-4 max-w-4xl mx-auto">
           <button
             onClick={handleBack}
-            className="flex items-center gap-2 px-3 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-800 transition-colors duration-200"
+            className="flex items-center gap-2 px-3 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-800 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="font-medium text-sm">Back</span>
@@ -223,11 +201,6 @@ const DiaryPage = () => {
           <div className="flex items-center gap-3">
             <BookOpen className="w-6 h-6 text-amber-700" />
             <h1 className="text-xl font-bold text-amber-900">My Diary</h1>
-            {selectedTheme && (
-              <span className="hidden sm:inline text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
-                {selectedTheme.name}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -237,7 +210,7 @@ const DiaryPage = () => {
             </div>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1 px-3 py-2 bg-red-100 hover:bg-red-200 rounded-lg text-red-700 transition-colors duration-200"
+              className="flex items-center gap-1 px-3 py-2 bg-red-100 hover:bg-red-200 rounded-lg text-red-700 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="font-medium text-sm hidden sm:inline">Logout</span>
@@ -250,10 +223,12 @@ const DiaryPage = () => {
         <div className="py-6">
           {entries.length === 0 ? (
             <div className="text-center py-16">
-              <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-amber-200 max-w-md mx-auto">
-                <div className="text-6xl mb-6">📖</div>
-                <h3 className="text-amber-900 text-2xl font-bold mb-4">Start Your Journey</h3>
-                <p className="text-amber-700 text-lg mb-6">Your diary is empty. Start writing your first entry!</p>
+              <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-lg border border-amber-200 max-w-md mx-auto">
+                <div className="text-6xl mb-6">📝</div>
+                <h3 className="text-amber-900 text-2xl font-bold mb-4">Your Story Awaits</h3>
+                <p className="text-amber-700 text-lg mb-6 leading-relaxed">
+                  Every beautiful story begins with a single page. Start writing your first memory today.
+                </p>
                 <button
                   onClick={() => navigate("/add-entry")}
                   className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
@@ -263,7 +238,7 @@ const DiaryPage = () => {
               </div>
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {entries.map((entry, index) => {
                 const { day, month, weekday, year, fullDate } = formatDate(entry.date)
                 const isExpanded = expandedEntry === entry._id
@@ -273,44 +248,42 @@ const DiaryPage = () => {
                 return (
                   <div
                     key={entry._id}
-                    className={`${entryBackgroundClass} backdrop-blur-sm rounded-2xl shadow-lg border border-amber-200 overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer`}
+                    className={`${entryBackgroundClass} backdrop-blur-sm rounded-2xl shadow-lg border border-amber-200 overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer group`}
                     style={entryBackgroundStyle}
                     onClick={() => handleEntryClick(entry)}
                   >
-                    <div className="bg-gradient-to-r from-amber-100/80 to-orange-100/80 px-6 py-4 border-b border-amber-200">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    {/* Clean Date Header */}
+                    <div className="bg-gradient-to-r from-amber-50/90 to-orange-50/90 px-6 py-4 border-b border-amber-200">
+                      <div className="flex items-center justify-between">
                         <div>
-                          <h2 className="text-2xl font-bold text-amber-900">
-                            {weekday}, {month} {day}, {year}
+                          <h2 className="text-2xl font-bold text-amber-900 font-serif">
+                             {month} {day}
                           </h2>
+                          <p className="text-amber-600 text-sm">{year}</p>
                         </div>
                         <div className="flex items-center gap-3">
                           {entry.mood && (
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm text-amber-700">Mood:</span>
-                              <button
-                                onClick={handleMoodClick}
-                                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium text-white hover:scale-105 transition-transform duration-200 cursor-pointer shadow-sm"
-                                style={{
-                                  backgroundColor: entry.mood.color,
-                                }}
-                                title="View mood statistics"
-                              >
-                                <span className="text-xs">●</span>
-                                {entry.mood.name}
-                              </button>
-                            </div>
+                            <button
+                              onClick={handleMoodClick}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium text-white hover:scale-105 transition-transform cursor-pointer shadow-sm"
+                              style={{
+                                backgroundColor: entry.mood.color,
+                              }}
+                              title="View mood statistics"
+                            >
+                              {entry.mood.name}
+                            </button>
                           )}
                           <button
                             onClick={(e) => handleEditEntry(entry, e)}
-                            className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-lg transition-colors"
+                            className="p-2 text-amber-600 text-amber-800 bg-amber-100 rounded-lg transition-colors"
                             title="Edit entry"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={(e) => handleDeleteEntry(entry, e)}
-                            className="p-2 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-lg transition-colors"
+                            className="p-2 text-red-600 text-red-800 bg-red-100 rounded-lg transition-colors"
                             title="Delete entry"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -319,10 +292,11 @@ const DiaryPage = () => {
                       </div>
                     </div>
 
+                    {/* Content Area */}
                     <div className="p-6">
                       {entry.title && entry.title !== "Untitled Entry" && (
                         <h3
-                          className={`text-xl font-semibold mb-4 pb-2 border-b border-gray-200 ${
+                          className={`text-xl font-semibold mb-4 pb-2 border-b border-amber-200 ${
                             entry.styling?.font || "font-serif"
                           } ${entry.styling?.textColor || "text-gray-900"}`}
                         >
@@ -341,7 +315,7 @@ const DiaryPage = () => {
                           ) : entry.content.length > 400 ? (
                             <>
                               {entry.content.substring(0, 400)}
-                              <span className="text-amber-600 italic font-medium">... click to read more</span>
+                              <span className="text-amber-600 italic font-medium ml-2">... read more</span>
                             </>
                           ) : (
                             entry.content
@@ -349,6 +323,7 @@ const DiaryPage = () => {
                         </p>
                       </div>
 
+                      {/* Media Section - Only when expanded */}
                       {isExpanded && entry.media && entry.media.length > 0 && (
                         <div className="mt-6 space-y-4">
                           <h4 className="text-lg font-semibold text-gray-700">Attachments</h4>
@@ -375,14 +350,6 @@ const DiaryPage = () => {
                           </div>
                         </div>
                       )}
-
-                      <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
-                        <span>Written on {fullDate}</span>
-                        <div className="flex items-center gap-4">
-                          <span>{entry.content.length} characters</span>
-                          <span className="text-amber-600">{isExpanded ? "Click to collapse" : "Click to expand"}</span>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 )
@@ -392,6 +359,7 @@ const DiaryPage = () => {
         </div>
       </main>
 
+      {/* Delete Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
@@ -428,53 +396,10 @@ const DiaryPage = () => {
         </div>
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-amber-200/50 shadow-lg z-50">
-        <div className="max-w-lg mx-auto px-4 py-3">
-          <div className="flex items-center justify-around">
-            {bottomNavItems.map((item, index) => {
-              const Icon = item.icon
-              const isActive = activeTab === item.id
-              const isAddButton = item.id === "add"
+      {/* Bottom Navigation Component */}
+      <BottomNavigation />
 
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`relative flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-300 transform hover:scale-105 active:scale-95 ${
-                    isAddButton
-                      ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md scale-110 hover:scale-115 hover:shadow-lg"
-                      : isActive
-                        ? "text-amber-600 bg-amber-50 shadow-sm"
-                        : "text-gray-500 hover:text-amber-500 hover:bg-amber-50/50"
-                  }`}
-                >
-                  {item.hasHeart ? (
-                    <div className="relative">
-                      <Icon
-                        className={`w-5 h-5 ${isAddButton ? "text-white" : ""} transition-transform duration-300`}
-                      />
-                      <Heart className="w-2.5 h-2.5 absolute -top-0.5 -right-0.5 text-red-500 fill-red-500 animate-pulse" />
-                    </div>
-                  ) : (
-                    <Icon className={`w-5 h-5 ${isAddButton ? "text-white" : ""} transition-transform duration-300`} />
-                  )}
-                  <span
-                    className={`text-xs mt-1 font-medium ${
-                      isAddButton ? "text-white" : ""
-                    } transition-colors duration-300`}
-                  >
-                    {item.label}
-                  </span>
-                  {isActive && !isAddButton && (
-                    <div className="absolute -top-1 w-1 h-1 bg-amber-500 rounded-full animate-pulse" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </nav>
-
+      {/* Clean Styling */}
       <style>{`
         body {
           background: ${
@@ -495,18 +420,34 @@ const DiaryPage = () => {
           background-repeat: no-repeat !important;
           background-attachment: fixed !important;
         }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-        }
-        .animate-float {
-          animation: float 4s ease-in-out infinite;
-        }
+        
+        /* Smooth prose styling */
         .prose p {
           margin-bottom: 1em;
+          text-align: justify;
         }
         .prose p:last-child {
           margin-bottom: 0;
+        }
+        
+        /* Hover effects */
+        .group:hover {
+          transform: translateY(-2px);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+          width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #fef3c7;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #f59e0b;
+          border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #d97706;
         }
       `}</style>
     </div>
