@@ -1,5 +1,24 @@
+"use client"
+
 import { useRef, useState, useEffect } from "react"
-import { ArrowLeft, CalendarIcon, ChevronDown, ImageIcon, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash, Heart, X, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  CalendarIcon,
+  ChevronDown,
+  ImageIcon,
+  Camera,
+  Smile,
+  Type,
+  Palette,
+  Save,
+  Sticker,
+  PenTool,
+  List,
+  Mic,
+  Hash,
+  Heart,
+  X,
+} from "lucide-react"
 import { CalendarPanel } from "../components/panels/CalendarPanel"
 import { BackgroundPanel } from "../components/panels/BackgroundPanel"
 import { TextStylingPanel } from "../components/panels/TextStylingPanel"
@@ -17,6 +36,7 @@ import { useEntryForm } from "../hooks/useEntryForm"
 import { textColors } from "../lib/constants"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import apiService from "../services/api"
+import { MOOD_COMPONENTS } from "../components/MoodComponents"
 
 export default function AddEntryPage() {
   const navigate = useNavigate()
@@ -95,7 +115,7 @@ export default function AddEntryPage() {
     setSelectedMood,
     dailyMoods,
     handleMoodSelect,
-    deleteDrawing
+    deleteDrawing,
   } = useEntryForm(textareaRef)
 
   useEffect(() => {
@@ -110,9 +130,9 @@ export default function AddEntryPage() {
       const entry = response.entries.find((e) => e._id === entryId)
 
       if (entry) {
-        const [year, month, day] = entry.date.split('-');
-      const entryDate = new Date(year, month - 1, day);
-      setSelectedDate(entryDate);
+        const [year, month, day] = entry.date.split("-")
+        const entryDate = new Date(year, month - 1, day)
+        setSelectedDate(entryDate)
         setTitle(entry.title || "")
         setContent(entry.content || "")
 
@@ -166,11 +186,10 @@ export default function AddEntryPage() {
     }
 
     try {
-
-       const year = selectedDate.getFullYear();
-    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-    const day = String(selectedDate.getDate()).padStart(2, '0');
-    const dateStr = `${year}-${month}-${day}`;
+      const year = selectedDate.getFullYear()
+      const month = String(selectedDate.getMonth() + 1).padStart(2, "0")
+      const day = String(selectedDate.getDate()).padStart(2, "0")
+      const dateStr = `${year}-${month}-${day}`
 
       const entryData = {
         date: dateStr,
@@ -285,73 +304,32 @@ export default function AddEntryPage() {
   const getMoodDisplay = () => {
     if (!selectedMood) return null
 
-    const moodComponents = {
-      happy: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#FFE066" stroke="#FFA500" strokeWidth="3" />
-          <circle cx="35" cy="40" r="6" fill="#333" />
-          <circle cx="65" cy="40" r="6" fill="#333" />
-          <path d="M 30 60 Q 50 80 70 60" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-        </svg>
-      ),
-      sad: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#87CEEB" stroke="#4682B4" strokeWidth="3" />
-          <circle cx="35" cy="42" r="4" fill="#333" />
-          <circle cx="65" cy="42" r="4" fill="#333" />
-          <ellipse cx="28" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
-          <ellipse cx="72" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
-          <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-        </svg>
-      ),
-      heart_eyes: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#FFB3E6" stroke="#FF69B4" strokeWidth="3" />
-          <path
-            d="M 35 35 C 30 30, 20 30, 20 40 C 20 45, 35 55, 35 55 C 35 55, 50 45, 50 40 C 50 30, 40 30, 35 35 Z"
-            fill="#FF1493"
-          />
-          <path
-            d="M 65 35 C 60 30, 50 30, 50 40 C 50 45, 65 55, 65 55 C 65 55, 80 45, 80 40 C 80 30, 70 30, 65 35 Z"
-            fill="#FF1493"
-          />
-          <path d="M 30 65 Q 50 80 70 65" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-        </svg>
-      ),
-      shocked: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#FFA07A" stroke="#FF6347" strokeWidth="3" />
-          <circle cx="35" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="2" />
-          <circle cx="65" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="2" />
-          <circle cx="35" cy="40" r="5" fill="#333" />
-          <circle cx="65" cy="40" r="5" fill="#333" />
-          <ellipse cx="50" cy="70" rx="6" ry="10" fill="#333" />
-        </svg>
-      ),
-      cry: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#B0E0E6" stroke="#4682B4" strokeWidth="3" />
-          <path d="M 25 40 Q 35 35 45 40" stroke="#333" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M 55 40 Q 65 35 75 40" stroke="#333" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <ellipse cx="25" cy="50" rx="2" ry="12" fill="#87CEEB" />
-          <ellipse cx="75" cy="50" rx="2" ry="12" fill="#87CEEB" />
-          <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-        </svg>
-      ),
-      angry: () => (
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="#FF6B6B" stroke="#DC143C" strokeWidth="3" />
-          <path d="M 20 30 L 45 35" stroke="#333" strokeWidth="4" strokeLinecap="round" />
-          <path d="M 80 30 L 55 35" stroke="#333" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="35" cy="42" r="4" fill="#333" />
-          <circle cx="65" cy="42" r="4" fill="#333" />
-          <path d="M 35 70 Q 50 60 65 70" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-        </svg>
-      ),
+    const { emotion, style } = selectedMood
+
+    // Use the same mood components from MoodPanel
+    const MoodComponent = MOOD_COMPONENTS?.[style]?.[emotion]
+
+    if (MoodComponent) {
+      return (
+        <div className="w-6 h-6">
+          <MoodComponent size={24} isSelected={true} />
+        </div>
+      )
     }
 
-    const MoodComponent = moodComponents[selectedMood.id]
-    return MoodComponent ? <MoodComponent /> : null
+    // Fallback to simple emoji display
+    const emojiMap = {
+      happy: "😊",
+      sad: "😢",
+      super_happy: "😄",
+      heart_happy: "😍",
+      mood_off: "😐",
+      worried: "😟",
+      angry: "😡",
+      shocked: "😱",
+    }
+
+    return <span className="text-lg">{emojiMap[emotion] || "😊"}</span>
   }
 
   return (
@@ -438,7 +416,7 @@ export default function AddEntryPage() {
                 {selectedMood ? selectedMood.name : "Select Mood"}
               </div>
               <div className={`text-xs text-gray-500 ${selectedFont}`}>
-                {selectedMood ? "Feeling great!" : "How are you feeling?"}
+                {selectedMood ? `${selectedMood.style} style` : "How are you feeling?"}
               </div>
             </div>
             <ChevronDown

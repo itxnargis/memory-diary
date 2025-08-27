@@ -476,6 +476,7 @@ export const useEntryForm = (textareaRef) => {
 
     const start = textarea.selectionStart
     const bulletText = `\n${numberedBullet.format(bulletCounter)}`
+
     const newContent = content.substring(0, start) + bulletText + content.substring(start)
     setContent(newContent)
     setBulletCounter(bulletCounter + 1)

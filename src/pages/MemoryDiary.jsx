@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 const WelcomeHero = () => {
   const navigate = useNavigate();
   const handleStartClick = () => {
-    navigate('/theme-selector');
+    navigate('/diary');
   };
 
   return (
