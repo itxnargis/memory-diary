@@ -20,6 +20,7 @@ import {
   MapPin,
   Edit3,
   Trash2,
+  ChevronDown,
 } from "lucide-react"
 import apiService from "../services/api"
 import BottomNavigation from "../components/BottomNav"
@@ -136,6 +137,8 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
   const [editingEntry, setEditingEntry] = useState(null)
   const [expandedEntry, setExpandedEntry] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [showMonthDropdown, setShowMonthDropdown] = useState(false)
+  const [showYearDropdown, setShowYearDropdown] = useState(false)
   const [diaryEntry, setDiaryEntry] = useState({
     title: "",
     content: "",
@@ -150,8 +153,27 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
     reminder: false,
     reminderTime: "",
     tags: [],
-    color: "#8B5CF6",
+    color: "#6B7280",
   })
+
+  // Get available years (from 2020 to current year + 5)
+  const getCurrentYear = () => new Date().getFullYear()
+  const getAvailableYears = () => {
+    const currentYear = getCurrentYear()
+    const startYear = 2020
+    const endYear = currentYear + 5
+    const years = []
+    for (let year = startYear; year <= endYear; year++) {
+      years.push(year)
+    }
+    return years
+  }
+
+  // Month names
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ]
 
   useEffect(() => {
     loadTheme()
@@ -275,6 +297,20 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
     }
   }
 
+  const handleMonthChange = (monthIndex) => {
+    const newDate = new Date(currentDate)
+    newDate.setMonth(monthIndex)
+    setCurrentDate(newDate)
+    setShowMonthDropdown(false)
+  }
+
+  const handleYearChange = (year) => {
+    const newDate = new Date(currentDate)
+    newDate.setFullYear(year)
+    setCurrentDate(newDate)
+    setShowYearDropdown(false)
+  }
+
   const addDiaryEntry = async () => {
     if (diaryEntry.content.trim()) {
       setSaving(true)
@@ -351,7 +387,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
           reminder: false,
           reminderTime: "",
           tags: [],
-          color: "#8B5CF6",
+          color: "#6B7280",
         })
         setShowEntryModal(false)
       } catch (error) {
@@ -393,7 +429,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
           reminder: false,
           reminderTime: "",
           tags: [],
-          color: "#8B5CF6",
+          color: "#6B7280",
         })
         setEditingEntry(null)
         setShowEntryModal(false)
@@ -481,15 +517,15 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-        <div className="text-center space-y-6 bg-white/90 backdrop-blur-sm p-8 rounded-3xl shadow-lg border border-amber-200">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-6 bg-white/90 backdrop-blur-sm p-8 rounded-2xl shadow-lg border border-gray-200 max-w-sm mx-4">
           <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-500 mx-auto"></div>
-            <CalendarIcon className="w-6 h-6 text-amber-500 absolute top-5 left-1/2 transform -translate-x-1/2" />
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-gray-600 mx-auto"></div>
+            <BookOpen className="w-6 h-6 text-gray-600 absolute top-5 left-1/2 transform -translate-x-1/2" />
           </div>
           <div className="space-y-2">
-            <p className="text-amber-900 text-xl font-medium font-serif">Opening your calendar...</p>
-            <p className="text-amber-700 text-sm">Preparing your memories</p>
+            <p className="text-gray-800 text-xl font-medium">Opening your diary...</p>
+            <p className="text-gray-600 text-sm">Gathering your memories</p>
           </div>
         </div>
       </div>
@@ -500,290 +536,334 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
   const selectedDateEntries = entries[selectedDate.toDateString()] || []
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-      {/* Header - Diary Style */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b border-amber-200/50 shadow-sm">
-        <div className="flex items-center justify-between p-4 max-w-6xl mx-auto">
+    <div className="min-h-screen pb-20">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-amber-200/50 shadow-sm">
+        <div className="flex items-center justify-between p-3 px-4">
           <button
             onClick={handleBack}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-800 transition-colors font-medium"
+            className="p-2 hover:bg-gray-100 rounded-full text-gray-700 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Back</span>
+            <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-amber-700" />
-            <h1 className="text-2xl font-bold text-amber-900 font-serif">📅 My Diary Calendar</h1>
-          </div>
+          <h1 className="text-lg font-semibold text-gray-800">My Diary</h1>
 
           <button
             onClick={() => setShowEntryModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg hover:shadow-lg transition-all duration-300 font-medium"
+            className="p-2 bg-gray-800 hover:bg-gray-900 text-white rounded-full hover:scale-105 transition-transform shadow-md"
           >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">New Entry</span>
+            <Plus className="w-5 h-5" />
           </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-6 max-w-6xl">
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Calendar Section - Left */}
-          <div className="lg:col-span-2">
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-amber-200 overflow-hidden">
-              {/* Calendar Header */}
-              <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-4 border-b border-amber-200">
-                <div className="flex items-center justify-between">
+      <div className="px-4 py-4 space-y-4">
+        {/* Calendar Card */}
+        <div className="rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+          {/* Calendar Header */}
+          <div className="p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {/* Month Selector */}
+                <div className="relative">
                   <button
-                    onClick={() => navigateMonth(-1)}
-                    className="p-2 hover:bg-amber-200/50 rounded-xl transition-colors"
+                    onClick={() => {
+                      setShowMonthDropdown(!showMonthDropdown)
+                      setShowYearDropdown(false)
+                    }}
+                    className="flex items-center gap-1 px-3 py-2 text-lg font-medium text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
                   >
-                    <ChevronLeft className="w-5 h-5 text-amber-700" />
+                    {monthNames[currentDate.getMonth()]}
+                    <ChevronDown className="w-4 h-4" />
                   </button>
+                  
+                  {showMonthDropdown && (
+                    <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                      {monthNames.map((month, index) => (
+                        <button
+                          key={month}
+                          onClick={() => handleMonthChange(index)}
+                          className={`w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors text-sm ${
+                            index === currentDate.getMonth() 
+                              ? 'bg-gray-100 text-gray-900 font-medium' 
+                              : 'text-gray-700'
+                          }`}
+                        >
+                          {month}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-                  <h2 className="text-xl font-bold text-amber-900 font-serif">
-                    {currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-                  </h2>
-
+                {/* Year Selector */}
+                <div className="relative">
                   <button
-                    onClick={() => navigateMonth(1)}
-                    className="p-2 hover:bg-amber-200/50 rounded-xl transition-colors"
+                    onClick={() => {
+                      setShowYearDropdown(!showYearDropdown)
+                      setShowMonthDropdown(false)
+                    }}
+                    className="flex items-center gap-1 px-3 py-2 text-lg font-medium text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
                   >
-                    <ChevronRight className="w-5 h-5 text-amber-700" />
+                    {currentDate.getFullYear()}
+                    <ChevronDown className="w-4 h-4" />
                   </button>
+                  
+                  {showYearDropdown && (
+                    <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                      {getAvailableYears().reverse().map((year) => (
+                        <button
+                          key={year}
+                          onClick={() => handleYearChange(year)}
+                          className={`w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors text-sm ${
+                            year === currentDate.getFullYear() 
+                              ? 'bg-gray-100 text-gray-900 font-medium' 
+                              : 'text-gray-700'
+                          }`}
+                        >
+                          {year}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Days of Week */}
-              <div className="grid grid-cols-7 bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200">
-                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                  <div key={day} className="p-3 text-center text-sm font-bold text-amber-800 font-serif">
-                    {day}
-                  </div>
-                ))}
-              </div>
-
-              {/* Calendar Grid */}
-              <div className="grid grid-cols-7">
-                {calendarDays.map((day, index) => {
-                  const hasEntries = entries[day.date.toDateString()]?.length > 0
-                  const dayEntries = entries[day.date.toDateString()] || []
-                  const moodEntry = dayEntries.find((entry) => entry.mood && entry.mood.id)
-
-                  return (
-                    <button
-                      key={index}
-                      onClick={() => handleDateClick(day.date)}
-                      className={`
-                        relative p-4 h-16 flex flex-col items-center justify-center transition-all duration-200 border-r border-b border-amber-100 group hover:shadow-md
-                        ${
-                          day.isCurrentMonth
-                            ? "text-amber-900 bg-white hover:bg-amber-50"
-                            : "text-amber-300 bg-amber-25"
-                        }
-                        ${
-                          day.isToday
-                            ? "bg-gradient-to-br from-amber-400 to-orange-400 text-white font-bold shadow-md"
-                            : ""
-                        }
-                        ${
-                          day.isSelected && !day.isToday
-                            ? "bg-gradient-to-br from-amber-200 to-orange-200 text-amber-900 font-bold ring-2 ring-amber-400 shadow-md"
-                            : ""
-                        }
-                      `}
-                    >
-                      <span className="font-semibold text-base font-serif">{day.date.getDate()}</span>
-
-                      {/* Mood indicator */}
-                      {moodEntry && moodEntry.mood && (
-                        <div className="absolute top-1 right-1">
-                          {(() => {
-                            const MoodComponent = getMiniMoodComponent(moodEntry.mood.id)
-                            return MoodComponent ? <MoodComponent size={14} /> : null
-                          })()}
-                        </div>
-                      )}
-
-                      {/* Entry indicators */}
-                      {hasEntries && (
-                        <div className="absolute bottom-1 flex gap-0.5">
-                          {dayEntries.slice(0, 3).map((entry, idx) => (
-                            <div
-                              key={idx}
-                              className="w-1.5 h-1.5 rounded-full bg-amber-500"
-                              title={entry.type}
-                            ></div>
-                          ))}
-                          {dayEntries.length > 3 && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-amber-700"></div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Today indicator */}
-                      {day.isToday && (
-                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-300 rounded-full border-2 border-white"></div>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
             </div>
           </div>
 
-          {/* Selected Date Entries - Right */}
-          <div className="lg:col-span-1">
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-amber-200 overflow-hidden h-fit">
-              {/* Selected Date Header */}
-              <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-4 border-b border-amber-200">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-amber-900 font-serif mb-1">
-                    {selectedDate.getDate()}
-                  </div>
-                  <h3 className="text-lg font-semibold text-amber-800 font-serif">
-                    {selectedDate.toLocaleDateString("en-US", { weekday: "long" })}
-                  </h3>
-                  <p className="text-amber-600 text-sm">
-                    {selectedDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-                  </p>
-                  <div className="mt-2 text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-full inline-block">
-                    {selectedDateEntries.length} {selectedDateEntries.length === 1 ? 'entry' : 'entries'}
-                  </div>
+          {/* Days of Week */}
+          <div className="grid grid-cols-7 border-b border-gray-200 ">
+            {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
+              <div key={index} className="p-2 text-center text-xs font-medium text-gray-600">
+                {day}
+              </div>
+            ))}
+          </div>
+
+          {/* Calendar Grid */}
+          <div className="grid grid-cols-7 place-items-center">
+            {calendarDays.map((day, index) => {
+              const hasEntries = entries[day.date.toDateString()]?.length > 0
+              const dayEntries = entries[day.date.toDateString()] || []
+              const moodEntry = dayEntries.find((entry) => entry.mood && entry.mood.id)
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleDateClick(day.date)}
+                  className={`
+                    relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 text-sm font-medium
+                    ${
+                      day.isCurrentMonth
+                        ? "text-gray-800 hover:bg-pink-100"
+                        : "text-gray-300"
+                    }
+                    ${
+                      day.isToday
+                        ? "bg-gray-800 text-white shadow-md scale-110"
+                        : ""
+                    }
+                    ${
+                      day.isSelected && !day.isToday
+                        ? "bg-pink-100 text-gray-800 ring-2 ring-pink-300 scale-105"
+                        : ""
+                    }
+                    ${hasEntries && !day.isSelected && !day.isToday ? "bg-gray-100" : ""}
+                  `}
+                >
+                  <span>{day.date.getDate()}</span>
+
+                  {/* Mood indicator */}
+                  {moodEntry && moodEntry.mood && (
+                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center border-2 border-white">
+                      {(() => {
+                        const MoodComponent = getMiniMoodComponent(moodEntry.mood.id)
+                        return MoodComponent ? <MoodComponent size={16} /> : null
+                      })()}
+                    </div>
+                  )}
+
+                  {/* Entry indicator dot */}
+                  {hasEntries && !moodEntry && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-gray-600 rounded-full border-2 border-white"></div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Selected Date Entries */}
+       <div className="rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+  {/* Date and Entry in a single row */}
+  <div className="flex flex-col">
+    {/* Entries List - Now on the right */}
+    <div className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+  {selectedDateEntries.length > 0 ? (
+    <div className="flex flex-row">
+      {/* Date Sidebar */}
+      <div className="w-20 sm:w-24 md:w-28 flex flex-col items-center justify-center border-r border-gray-200 p-3">
+        <div className="text-4xl font-bold text-gray-800 leading-none">
+          {selectedDate.getDate()}
+        </div>
+        <div className="text-sm text-gray-600 mt-1">
+          {selectedDate.toLocaleDateString("en-US", { weekday: "short" })}
+        </div>
+        <div className="text-[11px] text-gray-500">
+          {selectedDate.toLocaleDateString("en-US", {
+            month: "short",
+            year: "numeric",
+          })}
+        </div>
+        <div className="mt-2 text-[10px] font-large text-gray-700 px-2 py-0.5 rounded-full">
+          {selectedDateEntries.length}{" "}
+          {selectedDateEntries.length === 1 ? "note" : "notes"}
+        </div>
+      </div>
+
+      {/* Entries Section */}
+      <div className="flex-1 p-4 space-y-4 max-h-96 overflow-y-auto custom-scrollbar">
+        {selectedDateEntries.map((entry, index) => {
+          const isExpanded = expandedEntry === (entry._id || entry.id);
+
+          return (
+            <div
+              key={entry._id || entry.id || index}
+              className="p-4 rounded-xl border border-gray-200 shadow hover:shadow-md transition cursor-pointer group"
+              onClick={() => handleEntryClick(entry)}
+            >
+              {/* Title & Actions */}
+              <div className="flex justify-between items-start mb-2">
+                <h4 className="text-lg font-semibold text-gray-800">
+                  {entry.title && entry.title !== "Untitled Entry"
+                    ? entry.title
+                    : "Untitled"}
+                </h4>
+                <div className="opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">
+                  <button
+                    onClick={(e) => handleEditEntry(entry, e)}
+                    className="p-1 text-gray-600 hover:text-pink-600 hover:bg-pink-50 rounded-full"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={(e) => handleDeleteEntry(entry, e)}
+                    className="p-1 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-full"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
-              {/* Entries List */}
-              <div className="p-4 max-h-96 overflow-y-auto diary-scrollbar">
-                {selectedDateEntries.length > 0 ? (
-                  <div className="space-y-3">
-                    {selectedDateEntries.map((entry, index) => {
-                      const isExpanded = expandedEntry === (entry._id || entry.id)
-                      
-                      return (
-                        <div
-                          key={entry._id || entry.id || index}
-                          className="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-sm border border-amber-100 hover:shadow-md transition-all duration-200 cursor-pointer group"
-                          onClick={() => handleEntryClick(entry)}
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <div className="flex items-center gap-2">
-                              <div className="p-1.5 rounded-lg bg-amber-100 text-amber-700">
-                                {getEntryIcon(entry.type)}
-                              </div>
-                              <span className="text-xs font-semibold capitalize text-amber-700 bg-amber-50 px-2 py-1 rounded-full">
-                                {entry.type}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {entry.timestamp && (
-                                <span className="text-xs text-amber-600">{entry.timestamp}</span>
-                              )}
-                              <div className="opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity">
-                                <button
-                                  onClick={(e) => handleEditEntry(entry, e)}
-                                  className="p-1 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded transition-colors"
-                                  title="Edit entry"
-                                >
-                                  <Edit3 className="w-3 h-3" />
-                                </button>
-                                <button
-                                  onClick={(e) => handleDeleteEntry(entry, e)}
-                                  className="p-1 text-red-600 hover:text-red-800 hover:bg-red-100 rounded transition-colors"
-                                  title="Delete entry"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
+              {/* Content */}
+              <p className="text-md font-normal text-gray-700 leading-relaxed">
+                {isExpanded
+                  ? entry.text || entry.content
+                  : (entry.text || entry.content || "").length > 100
+                  ? `${(entry.text || entry.content).substring(0, 100)}...`
+                  : entry.text || entry.content}
+              </p>
 
-                          {entry.title && entry.title !== "Untitled Entry" && (
-                            <h4 className="text-sm font-semibold text-amber-900 mb-2 font-serif">{entry.title}</h4>
-                          )}
-
-                          <div className="text-sm text-amber-800 leading-relaxed">
-                            {isExpanded ? (
-                              <p className="whitespace-pre-wrap font-serif">{entry.text || entry.content}</p>
-                            ) : (
-                              <p className="font-serif">
-                                {(entry.text || entry.content || "").length > 120
-                                  ? `${(entry.text || entry.content || "").substring(0, 120)}...`
-                                  : (entry.text || entry.content || "")}
-                              </p>
-                            )}
-                          </div>
-
-                          {(entry.personName || entry.location) && (
-                            <div className="mt-2 flex flex-wrap gap-1">
-                              {entry.personName && (
-                                <span className="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-1 rounded-full text-xs">
-                                  <Gift className="w-3 h-3" />
-                                  {entry.personName}
-                                </span>
-                              )}
-                              {entry.location && (
-                                <span className="flex items-center gap-1 bg-orange-50 text-orange-700 px-2 py-1 rounded-full text-xs">
-                                  <MapPin className="w-3 h-3" />
-                                  {entry.location}
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          {entry.mood && (
-                            <div className="mt-2">
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-white"
-                                style={{ backgroundColor: entry.mood.color }}
-                              >
-                                {entry.mood.name}
-                              </span>
-                            </div>
-                          )}
-
-                          {entry.type === "diary" && (
-                            <div className="mt-2 pt-2 border-t border-amber-100">
-                              <span className="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-full font-medium">
-                                💝 Personal Diary
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <div className="w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <BookOpen className="w-8 h-8 text-amber-600" />
-                    </div>
-                    <h4 className="text-lg font-bold text-amber-900 mb-2 font-serif">No memories yet</h4>
-                    <p className="text-amber-700 text-sm mb-4 leading-relaxed font-serif">
-                      This page is waiting for your story ✨
-                    </p>
-                    <button
-                      onClick={() => setShowEntryModal(true)}
-                      className="w-full px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:shadow-lg transition-all duration-300 font-medium flex items-center justify-center gap-2"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Write Something Beautiful
-                    </button>
-                  </div>
+              {/* Extras (Mood, Location, Person) */}
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                {entry.mood?.name && (() => {
+                  const MoodComponent = getMiniMoodComponent(entry.mood.id);
+                  return MoodComponent ? (
+                    <span className="flex items-center gap-1 px-2 py-1 rounded-full border border-gray-200 shadow-sm bg-white">
+                      <MoodComponent size={16} />
+                      {entry.mood.name}
+                    </span>
+                  ) : null;
+                })()}
+                {entry.personName && (
+                  <span className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full">
+                    <Gift className="w-3 h-3" />
+                    {entry.personName}
+                  </span>
+                )}
+                {entry.location && (
+                  <span className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full">
+                    <MapPin className="w-3 h-3" />
+                    {entry.location}
+                  </span>
                 )}
               </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
+      </div>
+    </div>
+  ) : (
+    // Empty state
+    <div className="text-center py-12">
+      <h4 className="text-lg font-medium text-gray-800">No memories yet</h4>
+      <p className="text-gray-600 text-sm">This day is waiting for your story ✨</p>
+    </div>
+  )}
+</div>
+
+  </div>
+</div>
       </div>
 
-     {showEntryModal && (
-  <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-60">
-    <div className="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h5 className="text-xl font-bold text-gray-800">{editingEntry ? "Edit Entry" : "Add Entry"}</h5>
+      {/* Click outside to close dropdowns */}
+      {(showMonthDropdown || showYearDropdown) && (
+        <div 
+          className="fixed inset-0 z-40" 
+          onClick={() => {
+            setShowMonthDropdown(false)
+            setShowYearDropdown(false)
+          }}
+        />
+      )}
+
+      {showEntryModal && (
+  <div className="fixed inset-0 bg-amber-50/80 backdrop-blur-sm flex items-center justify-center p-4 z-60 font-serif">
+    <div className="bg-[#faf6eb] rounded-xl w-full max-w-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border-2 border-amber-200">
+      {/* Diary-style header with date and controls */}
+      <div className="flex items-start justify-between mb-6 border-b-2 border-amber-300 pb-4">
+        <div className="flex-1">
+          <h5 className="text-2xl font-semibold text-amber-900 mb-2">
+            {editingEntry ? "Edit Memory" : "New Memory"}
+          </h5>
+          <div className="flex items-center gap-4">
+            <div className="bg-amber-100 px-4 py-2 rounded-lg border border-amber-200">
+              <p className="text-lg font-medium text-amber-800">
+                {selectedDate.toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+              <p className="text-sm text-amber-600">
+                {selectedDate.toLocaleDateString("en-US", {
+                  year: "numeric",
+                })}
+              </p>
+            </div>
+            
+            {/* Entry Type Selection */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-amber-800">Type:</span>
+              <select
+                value={entryType}
+                onChange={(e) => setEntryType(e.target.value)}
+                className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1 text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              >
+                <option value="memory">Memory</option>
+                <option value="mood">Mood</option>
+                <option value="event">Event</option>
+                <option value="birthday">Birthday</option>
+                <option value="note">Note</option>
+                <option value="countdown">Countdown</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
         <button
           onClick={() => {
             setShowEntryModal(false)
@@ -797,166 +877,144 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               reminder: false,
               reminderTime: "",
               tags: [],
-              color: "#8B5CF6",
+              color: "#D97706",
             })
           }}
-          className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+          className="p-2 hover:bg-amber-100 rounded-full transition-colors"
         >
-          <X className="w-5 h-5 text-gray-500" />
+          <X className="w-6 h-6 text-amber-700" />
         </button>
       </div>
 
-      <div className="mb-4">
-        <p className="text-sm text-gray-600 mb-2">
-          {selectedDate.toLocaleDateString("en-US", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </p>
+      {/* Diary content area */}
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Left column - entry content */}
+        <div className="flex-1">
+          <div className="mb-6">
+            <textarea
+              value={newEntry}
+              onChange={(e) => setNewEntry(e.target.value)}
+              placeholder={`Dear Diary, today I want to remember...`}
+              className="w-full p-4 bg-amber-50 border border-amber-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-amber-300 min-h-[200px] text-amber-900 placeholder-amber-400 leading-relaxed"
+              rows={8}
+              autoFocus
+            />
+          </div>
+
+          {/* Additional context fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            {(entryType === "birthday" || entryType === "event") && (
+              <div>
+                <label className="block text-sm font-medium text-amber-800 mb-2">
+                  {entryType === "birthday" ? "Person's Name" : "Location"}
+                </label>
+                <input
+                  type="text"
+                  value={entryType === "birthday" ? entryDetails.personName : entryDetails.location}
+                  onChange={(e) =>
+                    setEntryDetails((prev) => ({
+                      ...prev,
+                      [entryType === "birthday" ? "personName" : "location"]: e.target.value,
+                    }))
+                  }
+                  className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                  placeholder={entryType === "birthday" ? "Enter person's name" : "Enter location"}
+                />
+              </div>
+            )}
+
+            {entryType === "countdown" && (
+              <div>
+                <label className="block text-sm font-medium text-amber-800 mb-2">Target Date</label>
+                <input
+                  type="date"
+                  value={entryDetails.targetDate}
+                  onChange={(e) =>
+                    setEntryDetails((prev) => ({
+                      ...prev,
+                      targetDate: e.target.value,
+                    }))
+                  }
+                  className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right column - metadata */}
+        <div className="w-full md:w-64 flex-shrink-0 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-amber-800 mb-2">Priority</label>
+            <select
+              value={entryDetails.priority}
+              onChange={(e) =>
+                setEntryDetails((prev) => ({
+                  ...prev,
+                  priority: e.target.value,
+                }))
+              }
+              className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-amber-800 mb-2">Mood Color</label>
+            <input
+              type="color"
+              value={entryDetails.color}
+              onChange={(e) =>
+                setEntryDetails((prev) => ({
+                  ...prev,
+                  color: e.target.value,
+                }))
+              }
+              className="w-full h-12 border border-amber-200 rounded-lg cursor-pointer"
+            />
+          </div>
+
+          <div className="pt-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={entryDetails.reminder}
+                onChange={(e) =>
+                  setEntryDetails((prev) => ({
+                    ...prev,
+                    reminder: e.target.checked,
+                  }))
+                }
+                className="rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+              />
+              <span className="text-sm font-medium text-amber-800">Set Reminder</span>
+            </label>
+          </div>
+
+          {entryDetails.reminder && (
+            <div>
+              <label className="block text-sm font-medium text-amber-800 mb-2">Reminder Time</label>
+              <input
+                type="datetime-local"
+                value={entryDetails.reminderTime}
+                onChange={(e) =>
+                  setEntryDetails((prev) => ({
+                    ...prev,
+                    reminderTime: e.target.value,
+                  }))
+                }
+                className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 mb-6">
-        {[
-          { type: "memory", label: "Memory", color: "purple", icon: BookOpen },
-          { type: "mood", label: "Mood", color: "pink", icon: Heart },
-          { type: "event", label: "Event", color: "blue", icon: Sparkles },
-          { type: "birthday", label: "Birthday", color: "green", icon: CircleDot },
-          { type: "note", label: "Note", color: "yellow", icon: Plus },
-          { type: "countdown", label: "Countdown", color: "red", icon: ChevronRight },
-        ].map(({ type, label, color, icon: Icon }) => (
-          <button
-            key={type}
-            onClick={() => setEntryType(type)}
-            className={`flex flex-col items-center gap-2 p-3 rounded-xl text-sm font-medium transition-all ${
-              entryType === type
-                ? `bg-${color}-100 text-${color}-700 ring-2 ring-${color}-300 shadow-md scale-95`
-                : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            <Icon className="w-5 h-5" />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <textarea
-        value={newEntry}
-        onChange={(e) => setNewEntry(e.target.value)}
-        placeholder={`Write your ${entryType}...`}
-        className="w-full p-4 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent min-h-[120px] mb-4"
-        rows={5}
-        autoFocus
-      />
-
-      {(entryType === "birthday" || entryType === "event") && (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {entryType === "birthday" ? "Person's Name" : "Location"}
-          </label>
-          <input
-            type="text"
-            value={entryType === "birthday" ? entryDetails.personName : entryDetails.location}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                [entryType === "birthday" ? "personName" : "location"]: e.target.value,
-              }))
-            }
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
-            placeholder={entryType === "birthday" ? "Enter person's name" : "Enter location"}
-          />
-        </div>
-      )}
-
-      {entryType === "countdown" && (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Target Date</label>
-          <input
-            type="date"
-            value={entryDetails.targetDate}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                targetDate: e.target.value,
-              }))
-            }
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
-          />
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-          <select
-            value={entryDetails.priority}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                priority: e.target.value,
-              }))
-            }
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
-          >
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
-          <input
-            type="color"
-            value={entryDetails.color}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                color: e.target.value,
-              }))
-            }
-            className="w-full h-12 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
-          />
-        </div>
-      </div>
-
-      <div className="mb-4">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={entryDetails.reminder}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                reminder: e.target.checked,
-              }))
-            }
-            className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-          />
-          <span className="text-sm font-medium text-gray-700">Set Reminder</span>
-        </label>
-      </div>
-
-      {entryDetails.reminder && (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Reminder Time</label>
-          <input
-            type="datetime-local"
-            value={entryDetails.reminderTime}
-            onChange={(e) =>
-              setEntryDetails((prev) => ({
-                ...prev,
-                reminderTime: e.target.value,
-              }))
-            }
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
-          />
-        </div>
-      )}
-
-      <div className="flex gap-3 mt-6">
+      {/* Action buttons */}
+      <div className="flex gap-3 mt-8 pt-4 border-t-2 border-amber-200">
         <button
           onClick={() => {
             setShowEntryModal(false)
@@ -970,17 +1028,17 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               reminder: false,
               reminderTime: "",
               tags: [],
-              color: "#8B5CF6",
+              color: "#D97706",
             })
           }}
-          className="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors font-medium"
+          className="flex-1 py-3 px-4 border border-amber-300 rounded-xl text-amber-700 hover:bg-amber-50 transition-colors font-medium"
         >
           Cancel
         </button>
         <button
           onClick={editingEntry ? updateEntry : addEntry}
           disabled={!newEntry.trim() || saving}
-          className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="flex-1 py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl hover:shadow-md transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {saving ? (
             <>
@@ -988,9 +1046,9 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               {editingEntry ? "Updating..." : "Saving..."}
             </>
           ) : editingEntry ? (
-            "Update Entry"
+            "Update Memory"
           ) : (
-            "Add Entry"
+            "Save to Diary"
           )}
         </button>
       </div>
@@ -1000,19 +1058,21 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-60 p-4">
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 max-w-md w-full shadow-2xl border border-amber-200">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-60 p-4">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 max-w-sm w-full shadow-xl border border-gray-200">
             <div className="text-center">
-              <div className="text-6xl mb-4">🗑️</div>
-              <h3 className="text-xl font-bold text-amber-900 mb-2 font-serif">Delete Memory?</h3>
-              <p className="text-amber-700 mb-6 font-serif">
-                Are you sure you want to delete this precious memory? This action cannot be undone.
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Trash2 className="w-8 h-8 text-red-600" />
+              </div>
+              <h3 className="text-xl font-medium text-gray-800 mb-2">Delete Memory?</h3>
+              <p className="text-gray-600 mb-6">
+                This precious memory will be gone forever. Are you sure?
               </p>
 
               {deleteConfirm.title && deleteConfirm.title !== "Untitled Entry" && (
-                <div className="bg-amber-50 rounded-lg p-3 mb-6 border border-amber-200">
-                  <p className="font-medium text-amber-900 font-serif">"{deleteConfirm.title}"</p>
-                  <p className="text-sm text-amber-600 mt-1 font-serif">
+                <div className="bg-gray-50 rounded-xl p-3 mb-6 border border-gray-200">
+                  <p className="font-medium text-gray-800">"{deleteConfirm.title}"</p>
+                  <p className="text-sm text-gray-600 mt-1">
                     {formatDate(deleteConfirm.date || selectedDate.toISOString()).fullDate}
                   </p>
                 </div>
@@ -1021,15 +1081,15 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               <div className="flex gap-3">
                 <button
                   onClick={cancelDelete}
-                  className="flex-1 px-4 py-3 text-amber-700 hover:text-amber-900 hover:bg-amber-50 rounded-lg transition-colors font-medium font-serif border border-amber-200"
+                  className="flex-1 px-4 py-3 text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors font-medium border border-gray-300"
                 >
-                  Keep Memory
+                  Keep
                 </button>
                 <button
                   onClick={confirmDelete}
-                  className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium font-serif"
+                  className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors font-medium"
                 >
-                  Delete Forever
+                  Delete
                 </button>
               </div>
             </div>
@@ -1039,10 +1099,9 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
 
       <BottomNavigation />
 
-      {/* Diary-Style Custom CSS */}
+      {/* Custom Styles */}
       <style jsx>{`
-        /* Body background to match diary theme */
-        body {
+       body {
           background: ${
             appliedTheme?.url 
               ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})` 
@@ -1066,76 +1125,46 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
           background-repeat: no-repeat !important;
           background-attachment: fixed !important;
         }
+      
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
 
-        /* Custom scrollbar for diary feel */
-        .diary-scrollbar::-webkit-scrollbar {
-          width: 6px;
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 2px;
         }
-        .diary-scrollbar::-webkit-scrollbar-track {
-          background: linear-gradient(to bottom, #fef3c7, #fed7aa);
-          border-radius: 10px;
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 2px;
         }
-        .diary-scrollbar::-webkit-scrollbar-thumb {
-          background: linear-gradient(to bottom, #f59e0b, #ea580c);
-          border-radius: 10px;
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
         }
-        .diary-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(to bottom, #d97706, #dc2626);
-        }
-        
-        /* Elegant animations */
-        @keyframes gentle-float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-3px); }
-        }
-        
-        .animate-gentle-float {
-          animation: gentle-float 4s ease-in-out infinite;
-        }
-        
-        /* Paper texture effect */
-        .paper-texture {
-          background-image: 
-            radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-            radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-            radial-gradient(circle at 60% 80%, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-        }
-        
-        /* Enhanced hover effects for diary entries */
-        .group:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-        }
-        
-        /* Typography improvements */
-        .font-serif {
-          font-family: 'Georgia', 'Times New Roman', serif;
-        }
-        
-        /* Warm glow effects */
-        .warm-glow {
-          box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
-        }
-        
-        /* Subtle animations for calendar dates */
-        @keyframes pulse-amber {
-          0%, 100% { 
-            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
-          }
-          50% { 
-            box-shadow: 0 0 0 8px rgba(251, 191, 36, 0);
-          }
-        }
-        
-        .animate-pulse-amber {
-          animation: pulse-amber 2s infinite;
-        }
-        
+
         /* Enhanced focus states */
-        .focus-warm:focus {
-          outline: none;
-          ring: 2px solid #f59e0b;
-          ring-offset: 2px;
+        button:focus-visible {
+          outline: 2px solid #ec4899;
+          outline-offset: 2px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+          box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+        }
+
+        /* Loading animation */
+        @keyframes fade-in {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
       `}</style>
     </div>

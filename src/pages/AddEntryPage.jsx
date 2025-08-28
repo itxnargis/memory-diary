@@ -1,43 +1,3 @@
-"use client"
-
-import { useRef, useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  CalendarIcon,
-  ChevronDown,
-  ImageIcon,
-  Camera,
-  Smile,
-  Type,
-  Palette,
-  Save,
-  Sticker,
-  PenTool,
-  List,
-  Mic,
-  Hash,
-  Heart,
-  X,
-} from "lucide-react"
-import { CalendarPanel } from "../components/panels/CalendarPanel"
-import { BackgroundPanel } from "../components/panels/BackgroundPanel"
-import { TextStylingPanel } from "../components/panels/TextStylingPanel"
-import { EmojiPanel } from "../components/panels/EmojiPanel"
-import { StickerPanel } from "../components/panels/StickerPanel"
-import { RecordingToolsPanel } from "../components/panels/RecordingToolPanel"
-import { BulletPanel } from "../components/panels/BulletPanel"
-import { HashtagPanel } from "../components/panels/HashtagPanel"
-import { MoodPanel } from "../components/panels/MoodPanel"
-import { DrawingCanvas } from "../components/DrawingCanvas"
-import { CameraCapture } from "../components/CameraCapture"
-import { AudioPlayer } from "../components/AudioPlayer"
-import { isToday } from "../lib/utils"
-import { useEntryForm } from "../hooks/useEntryForm"
-import { textColors } from "../lib/constants"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import apiService from "../services/api"
-import { MOOD_COMPONENTS } from "../components/MoodComponents"
-
 export default function AddEntryPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -335,7 +295,7 @@ export default function AddEntryPage() {
   return (
     <div
       className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`}
-      style={backgroundStyle}
+      style={{ ...backgroundStyle, overflow: 'visible' }}
     >
       <header className="shadow-md">
         <div className="flex items-center justify-between p-4">
@@ -362,68 +322,117 @@ export default function AddEntryPage() {
 
       <div className="p-4 border-b border-gray-100">
         <div className="flex items-center justify-between gap-4">
-          <button
-            onClick={() => togglePanel(setShowCalendar, showCalendar)}
-            className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+                    <Calendar className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-800">Time Capsule</h4>
+                    <p className="text-xs text-gray-500">Capture this moment</p>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">
+                  Select any date to record your thoughts, memories, and experiences. Your personal time machine awaits!
+                </p>
+                <div className="text-xs italic text-indigo-600 bg-indigo-50 p-2 rounded-lg">
+                  "Yesterday is history, tomorrow is a mystery, today is a gift." - Eleanor Roosevelt
+                </div>
+              </div>
+            }
           >
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-              style={{ backgroundColor: dynamicAccentColor }}
-            >
-              <CalendarIcon className="w-5 h-5" />
+            <div className="relative group">
+              <button
+                onClick={() => togglePanel(setShowCalendar, showCalendar)}
+                className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+              >
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
+                  style={{ backgroundColor: dynamicAccentColor }}
+                >
+                  <CalendarIcon className="w-5 h-5" />
+                </div>
+                <div className="text-left flex-1">
+                  <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
+                    {selectedDate.toLocaleDateString("en-US", {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </div>
+                  <div className={`text-xs text-gray-500 ${selectedFont}`}>
+                    {selectedDate.getFullYear()}
+                    {isToday(selectedDate) && (
+                      <span
+                        className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium"
+                        style={{
+                          backgroundColor: `${dynamicAccentColor}20`,
+                          color: dynamicAccentColor,
+                        }}
+                      >
+                        Today
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showCalendar ? "rotate-180" : ""}`}
+                  style={{ color: dynamicAccentColor }}
+                />
+              </button>
             </div>
-            <div className="text-left flex-1">
-              <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
-                {selectedDate.toLocaleDateString("en-US", {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </div>
-              <div className={`text-xs text-gray-500 ${selectedFont}`}>
-                {selectedDate.getFullYear()}
-                {isToday(selectedDate) && (
-                  <span
-                    className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium"
-                    style={{
-                      backgroundColor: `${dynamicAccentColor}20`,
-                      color: dynamicAccentColor,
-                    }}
-                  >
-                    Today
-                  </span>
-                )}
-              </div>
-            </div>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${showCalendar ? "rotate-180" : ""}`}
-              style={{ color: dynamicAccentColor }}
-            />
-          </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowMoodPanel, showMoodPanel)}
-            className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-500 rounded-lg flex items-center justify-center">
+                    <Heart className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-800">Emotional Journey</h4>
+                    <p className="text-xs text-gray-500">Track your feelings</p>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">
+                  Document your emotional landscape. Understanding your moods helps you grow and reflect on your
+                  journey.
+                </p>
+                <div className="text-xs italic text-rose-600 bg-rose-50 p-2 rounded-lg">
+                  "The best way to take care of the future is to take care of the present moment." - Thich Nhat Hanh
+                </div>
+              </div>
+            }
           >
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-              style={{ backgroundColor: selectedMood ? selectedMood.color : dynamicAccentColor }}
-            >
-              {selectedMood ? getMoodDisplay() : <Heart className="w-5 h-5" />}
+            <div className="relative group">
+              <button
+                onClick={() => togglePanel(setShowMoodPanel, showMoodPanel)}
+                className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
+              >
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
+                  style={{ backgroundColor: selectedMood ? selectedMood.color : dynamicAccentColor }}
+                >
+                  {selectedMood ? getMoodDisplay() : <Heart className="w-5 h-5" />}
+                </div>
+                <div className="text-left flex-1">
+                  <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
+                    {selectedMood ? selectedMood.name : "Select Mood"}
+                  </div>
+                  <div className={`text-xs text-gray-500 ${selectedFont}`}>
+                    {selectedMood ? `${selectedMood.style} style` : "How are you feeling?"}
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showMoodPanel ? "rotate-180" : ""}`}
+                  style={{ color: dynamicAccentColor }}
+                />
+              </button>
             </div>
-            <div className="text-left flex-1">
-              <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
-                {selectedMood ? selectedMood.name : "Select Mood"}
-              </div>
-              <div className={`text-xs text-gray-500 ${selectedFont}`}>
-                {selectedMood ? `${selectedMood.style} style` : "How are you feeling?"}
-              </div>
-            </div>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${showMoodPanel ? "rotate-180" : ""}`}
-              style={{ color: dynamicAccentColor }}
-            />
-          </button>
+          </MobileTooltip>
         </div>
 
         {showCalendar && (
@@ -448,9 +457,10 @@ export default function AddEntryPage() {
 
       <div
         ref={contentAreaRef}
-        className="flex-1 p-4 relative overflow-hidden"
+        className="flex-1 p-4 relative"
         onPointerMove={handleContentAreaPointerMove}
         onPointerUp={handleContentAreaPointerUp}
+        style={{ overflow: 'visible', zIndex: 1 }}
       >
         <div className="max-w-2xl mx-auto relative z-10">
           <input
@@ -546,96 +556,238 @@ export default function AddEntryPage() {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 shadow-lg z-50 pointer-events-auto">
+      {/* Bottom Toolbar with Fixed Position and High Z-Index */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg pointer-events-auto" style={{ zIndex: 9998 }}>
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
-        <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-x-auto">
-          <button
-            onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-            className={`p-3 rounded-xl transition-all ${
-              showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+        <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-visible relative">
+          {/* Backgrounds Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Palette className="w-4 h-4 text-purple-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Backgrounds</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Set the perfect backdrop for your thoughts</p>
+                <div className="text-xs italic text-purple-600">"Color your world" ✨</div>
+              </div>
+            }
           >
-            <Palette className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
+              className={`p-3 rounded-xl transition-all ${
+                showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Palette className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => handleImageUpload(fileInputRef)}
-            className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+          {/* Images Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <ImageIcon className="w-4 h-4 text-blue-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Add Images</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Upload photos to preserve your memories</p>
+                <div className="text-xs italic text-blue-600">"A picture is worth 1000 words" 📸</div>
+              </div>
+            }
           >
-            <ImageIcon className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => handleImageUpload(fileInputRef)}
+              className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              <ImageIcon className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={handleCameraCapture}
-            className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+          {/* Camera Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Camera className="w-4 h-4 text-green-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Camera</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Capture moments as they happen</p>
+                <div className="text-xs italic text-green-600">"Life is like a camera" 📷</div>
+              </div>
+            }
           >
-            <Camera className="w-6 h-6" />
-          </button>
+            <button
+              onClick={handleCameraCapture}
+              className="p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              <Camera className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowEmojis, showEmojis)}
-            className={`p-3 rounded-xl transition-all ${
-              showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Emojis Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Smile className="w-4 h-4 text-yellow-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Emojis</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Express emotions with colorful emojis</p>
+                <div className="text-xs italic text-yellow-600">"Smile and the world smiles with you" 😊</div>
+              </div>
+            }
           >
-            <Smile className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowEmojis, showEmojis)}
+              className={`p-3 rounded-xl transition-all ${
+                showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Smile className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowFonts, showFonts)}
-            className={`p-3 rounded-xl transition-all ${
-              showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Typography Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Type className="w-4 h-4 text-indigo-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Typography</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Style your text with beautiful fonts</p>
+                <div className="text-xs italic text-indigo-600">"Words have power" ✍️</div>
+              </div>
+            }
           >
-            <Type className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowFonts, showFonts)}
+              className={`p-3 rounded-xl transition-all ${
+                showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Type className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowStickers, showStickers)}
-            className={`p-3 rounded-xl transition-all ${
-              showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Stickers Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Sticker className="w-4 h-4 text-pink-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Stickers</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Decorate with fun stickers and symbols</p>
+                <div className="text-xs italic text-pink-600">"Add some sparkle" ✨</div>
+              </div>
+            }
           >
-            <Sticker className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowStickers, showStickers)}
+              className={`p-3 rounded-xl transition-all ${
+                showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Sticker className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={enterDrawingMode}
-            className={`p-3 rounded-xl transition-all ${
-              isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Drawing Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <PenTool className="w-4 h-4 text-purple-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Drawing</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Sketch, doodle, and illustrate your thoughts</p>
+                <div className="text-xs italic text-purple-600">"Every artist was first an amateur" 🎨</div>
+              </div>
+            }
           >
-            <PenTool className="w-6 h-6" />
-          </button>
+            <button
+              onClick={enterDrawingMode}
+              className={`p-3 rounded-xl transition-all ${
+                isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <PenTool className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-            className={`p-3 rounded-xl transition-all ${
-              showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Lists Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <List className="w-4 h-4 text-teal-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Lists</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Organize thoughts with bullet points</p>
+                <div className="text-xs italic text-teal-600">"Organization is key" 📝</div>
+              </div>
+            }
           >
-            <List className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
+              className={`p-3 rounded-xl transition-all ${
+                showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <List className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
-            className={`p-3 rounded-xl transition-all ${
-              showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Voice Notes Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Mic className="w-4 h-4 text-red-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Voice Notes</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Record your thoughts and feelings</p>
+                <div className="text-xs italic text-red-600">"Your voice matters" 🎤</div>
+              </div>
+            }
           >
-            <Mic className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
+              className={`p-3 rounded-xl transition-all ${
+                showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Mic className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
 
-          <button
-            onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-            className={`p-3 rounded-xl transition-all ${
-              showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-            }`}
+          {/* Hashtags Button */}
+          <MobileTooltip
+            tooltip={
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Hash className="w-4 h-4 text-cyan-600" />
+                  <h4 className="font-semibold text-gray-800 text-sm">Hashtags</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-1">Tag and categorize your entries</p>
+                <div className="text-xs italic text-cyan-600">"Tag your memories" #diary</div>
+              </div>
+            }
           >
-            <Hash className="w-6 h-6" />
-          </button>
+            <button
+              onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
+              className={`p-3 rounded-xl transition-all ${
+                showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Hash className="w-6 h-6" />
+            </button>
+          </MobileTooltip>
         </div>
 
+        {/* Panel Components */}
         {showBackgrounds && (
           <BackgroundPanel
             selectedBackground={selectedBackground}
@@ -714,6 +866,7 @@ export default function AddEntryPage() {
         )}
       </div>
 
+      {/* Hidden File Inputs */}
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
       <input
         ref={cameraInputRef}
@@ -725,4 +878,157 @@ export default function AddEntryPage() {
       />
     </div>
   )
-}
+}"use client"
+
+import { useRef, useState, useEffect } from "react"
+import {
+  ArrowLeft,
+  CalendarIcon,
+  ChevronDown,
+  ImageIcon,
+  Camera,
+  Smile,
+  Type,
+  Palette,
+  Save,
+  Sticker,
+  PenTool,
+  List,
+  Mic,
+  Hash,
+  Heart,
+  X,
+  Calendar,
+} from "lucide-react"
+import { CalendarPanel } from "../components/panels/CalendarPanel"
+import { BackgroundPanel } from "../components/panels/BackgroundPanel"
+import { TextStylingPanel } from "../components/panels/TextStylingPanel"
+import { EmojiPanel } from "../components/panels/EmojiPanel"
+import { StickerPanel } from "../components/panels/StickerPanel"
+import { RecordingToolsPanel } from "../components/panels/RecordingToolPanel"
+import { BulletPanel } from "../components/panels/BulletPanel"
+import { HashtagPanel } from "../components/panels/HashtagPanel"
+import { MoodPanel } from "../components/panels/MoodPanel"
+import { DrawingCanvas } from "../components/DrawingCanvas"
+import { CameraCapture } from "../components/CameraCapture"
+import { AudioPlayer } from "../components/AudioPlayer"
+import { isToday } from "../lib/utils"
+import { useEntryForm } from "../hooks/useEntryForm"
+import { textColors } from "../lib/constants"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import apiService from "../services/api"
+import { MOOD_COMPONENTS } from "../components/MoodComponents"
+
+// Mobile-friendly tooltip component
+const MobileTooltip = ({ 
+  children, 
+  tooltip, 
+  className = "", 
+  tooltipClassName = "",
+  position = "top" 
+}) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [touchStartTime, setTouchStartTime] = useState(null);
+  const timeoutRef = useRef(null);
+  const longPressTimeoutRef = useRef(null);
+  
+  // Clear timeouts on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (longPressTimeoutRef.current) clearTimeout(longPressTimeoutRef.current);
+    };
+  }, []);
+
+  const handleTouchStart = (e) => {
+    setTouchStartTime(Date.now());
+    
+    // Long press detection (500ms)
+    longPressTimeoutRef.current = setTimeout(() => {
+      setShowTooltip(true);
+      // Auto-hide after 4 seconds
+      timeoutRef.current = setTimeout(() => {
+        setShowTooltip(false);
+      }, 4000);
+    }, 500);
+  };
+
+  const handleTouchEnd = (e) => {
+    const touchDuration = touchStartTime ? Date.now() - touchStartTime : 0;
+    
+    // Clear long press timeout
+    if (longPressTimeoutRef.current) {
+      clearTimeout(longPressTimeoutRef.current);
+    }
+    
+    // If it was a short tap (less than 500ms), don't show tooltip
+    if (touchDuration < 500) {
+      // Let the normal click event proceed
+    }
+  };
+
+  const handleTouchMove = () => {
+    // Cancel long press if user moves finger
+    if (longPressTimeoutRef.current) {
+      clearTimeout(longPressTimeoutRef.current);
+    }
+  };
+
+  const hideTooltip = () => {
+    setShowTooltip(false);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  };
+
+  const getPositionClasses = () => {
+    switch (position) {
+      case 'top':
+        return 'bottom-full left-1/2 transform -translate-x-1/2 mb-3';
+      case 'bottom':
+        return 'top-full left-1/2 transform -translate-x-1/2 mt-3';
+      case 'left':
+        return 'right-full top-1/2 transform -translate-y-1/2 mr-3';
+      case 'right':
+        return 'left-full top-1/2 transform -translate-y-1/2 ml-3';
+      default:
+        return 'bottom-full left-1/2 transform -translate-x-1/2 mb-3';
+    }
+  };
+
+  return (
+    <div className={`relative group ${className}`} style={{ zIndex: 10000 }}>
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchMove={handleTouchMove}
+      >
+        {children}
+      </div>
+      
+      {/* Desktop hover tooltip */}
+      <div className={`absolute ${getPositionClasses()} opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none hidden md:block`}
+           style={{ zIndex: 10001 }}>
+        <div className={`bg-white rounded-xl shadow-2xl border border-gray-200 p-3 w-56 ${tooltipClassName}`}>
+          {tooltip}
+        </div>
+      </div>
+      
+      {/* Mobile touch tooltip */}
+      {showTooltip && (
+        <div className={`fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center md:hidden`}
+             style={{ zIndex: 9999 }}
+             onClick={hideTooltip}>
+          <div className="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 mx-4 max-w-sm"
+               onClick={(e) => e.stopPropagation()}>
+            {tooltip}
+            <button 
+              onClick={hideTooltip}
+              className="mt-3 w-full px-4 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+            >
+              Got it!
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,6 +1,8 @@
+"use client"
+
 import { useRef, useEffect, useState, useCallback } from "react"
 import { drawingColors, brushSizes, imageBackgroundCategories } from "../lib/constants"
-import { Eraser, Pencil, Check, X } from "lucide-react"
+import { Eraser, Pencil, Check, X, Highlighter, Paintbrush, Minus, Circle } from "lucide-react"
 
 export function DrawingCanvas({ onSave, onCancel }) {
   const canvasRef = useRef(null)
@@ -131,6 +133,24 @@ export function DrawingCanvas({ onSave, onCancel }) {
       } else if (tool === "eraser") {
         ctx.globalCompositeOperation = "destination-out"
         ctx.strokeStyle = "rgba(0,0,0,1)"
+      } else if (tool === "marker") {
+        ctx.globalCompositeOperation = "source-over"
+        ctx.strokeStyle = drawingColor
+        ctx.lineWidth = brushSize * 2
+      } else if (tool === "highlighter") {
+        ctx.globalCompositeOperation = "source-over"
+        ctx.strokeStyle = "rgba(255, 255, 0, 0.8)"
+        ctx.lineWidth = brushSize * 3
+      } else if (tool === "brush") {
+        ctx.globalCompositeOperation = "source-over"
+        ctx.strokeStyle = drawingColor
+        ctx.lineWidth = brushSize * 1.5
+      } else if (tool === "line") {
+        ctx.globalCompositeOperation = "source-over"
+        ctx.strokeStyle = drawingColor
+        ctx.lineWidth = brushSize
+        ctx.lineCap = "butt"
+        ctx.lineJoin = "miter"
       }
       ctx.lineTo(pos.x, pos.y)
       ctx.stroke()
@@ -172,7 +192,7 @@ export function DrawingCanvas({ onSave, onCancel }) {
     <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto">
         <div className="p-4 border-b border-gray-200">
-          <h3 className="text-xl font-semibold text-gray-800 text-center">Drawing Canvas</h3>
+          <h3 className="text-xl font-semibold text-gray-800 text-center">Enhanced Drawing Canvas</h3>
         </div>
 
         <div className="p-6">
@@ -198,23 +218,72 @@ export function DrawingCanvas({ onSave, onCancel }) {
           </div>
 
           <div className="space-y-6">
-            <div className="flex justify-center gap-4">
+            <div className="flex justify-center gap-3 flex-wrap">
               <button
                 onClick={() => setTool("pencil")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${tool === "pencil"
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "pencil"
                     ? "bg-purple-600 text-white shadow-md"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
+                }`}
               >
                 <Pencil className="w-4 h-4" />
                 Pencil
               </button>
+
               <button
-                onClick={() => setTool("eraser")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${tool === "eraser"
+                onClick={() => setTool("marker")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "marker"
                     ? "bg-purple-600 text-white shadow-md"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
+                }`}
+              >
+                <Paintbrush className="w-4 h-4" />
+                Marker
+              </button>
+
+              <button
+                onClick={() => setTool("highlighter")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "highlighter"
+                    ? "bg-purple-600 text-white shadow-md"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Highlighter className="w-4 h-4" />
+                Highlighter
+              </button>
+
+              <button
+                onClick={() => setTool("brush")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "brush"
+                    ? "bg-purple-600 text-white shadow-md"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Circle className="w-4 h-4" />
+                Brush
+              </button>
+
+              <button
+                onClick={() => setTool("line")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "line" ? "bg-purple-600 text-white shadow-md" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Minus className="w-4 h-4" />
+                Line
+              </button>
+
+              <button
+                onClick={() => setTool("eraser")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  tool === "eraser"
+                    ? "bg-purple-600 text-white shadow-md"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
               >
                 <Eraser className="w-4 h-4" />
                 Eraser
@@ -228,10 +297,11 @@ export function DrawingCanvas({ onSave, onCancel }) {
                   <button
                     key={color.hex}
                     onClick={() => setDrawingColor(color.hex)}
-                    className={`w-10 h-10 rounded-full border-3 transition-all flex items-center justify-center shadow-sm ${drawingColor === color.hex
+                    className={`w-10 h-10 rounded-full border-3 transition-all flex items-center justify-center shadow-sm ${
+                      drawingColor === color.hex
                         ? "border-purple-600 scale-110 shadow-md"
                         : "border-gray-300 hover:border-purple-400 hover:scale-105"
-                      }`}
+                    }`}
                     style={{ backgroundColor: color.hex }}
                     title={color.name}
                   >
@@ -248,10 +318,11 @@ export function DrawingCanvas({ onSave, onCancel }) {
                   <button
                     key={size.name}
                     onClick={() => setBrushSize(size.size)}
-                    className={`p-4 rounded-lg transition-all flex items-center justify-center min-w-[60px] ${brushSize === size.size
+                    className={`p-4 rounded-lg transition-all flex items-center justify-center min-w-[60px] ${
+                      brushSize === size.size
                         ? "bg-purple-600 text-white shadow-md"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
+                    }`}
                     title={size.name}
                   >
                     <div
@@ -276,10 +347,11 @@ export function DrawingCanvas({ onSave, onCancel }) {
                     <button
                       key={`bg-color-${color.hex}`}
                       onClick={() => setCanvasBackground({ type: "color", value: color.hex })}
-                      className={`w-8 h-8 rounded border-2 transition-all ${canvasBackground.type === "color" && canvasBackground.value === color.hex
+                      className={`w-8 h-8 rounded border-2 transition-all ${
+                        canvasBackground.type === "color" && canvasBackground.value === color.hex
                           ? "border-purple-600 scale-110 shadow-md"
                           : "border-gray-300 hover:border-purple-400"
-                        }`}
+                      }`}
                       style={{ backgroundColor: color.hex }}
                       title={`Background: ${color.name}`}
                     />
@@ -294,10 +366,11 @@ export function DrawingCanvas({ onSave, onCancel }) {
                     <button
                       key={`bg-image-${image.path}`}
                       onClick={() => setCanvasBackground({ type: "image", value: image.path })}
-                      className={`relative aspect-square rounded border-2 transition-all overflow-hidden ${canvasBackground.type === "image" && canvasBackground.value === image.path
+                      className={`relative aspect-square rounded border-2 transition-all overflow-hidden ${
+                        canvasBackground.type === "image" && canvasBackground.value === image.path
                           ? "border-purple-600 scale-105 shadow-md"
                           : "border-gray-300 hover:border-purple-400"
-                        }`}
+                      }`}
                       title={`Background: ${image.name}`}
                     >
                       <img
