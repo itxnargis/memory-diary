@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Image, Camera, Palette, Mic, Download, Search, Grid, List } from 'lucide-react';
+import { ArrowLeft, Image, Camera, Palette, Mic, Download, Search, Grid, List, X, Heart, Clock, Sparkles } from 'lucide-react';
 import apiService from '../services/api';
 
 const ImageGallery = () => {
@@ -142,16 +142,16 @@ const ImageGallery = () => {
 
   const getCategoryIcon = (category) => {
     switch (category) {
-      case 'images': return <Image className="w-5 h-5" />;
-      case 'drawings': return <Palette className="w-5 h-5" />;
-      case 'recordings': return <Mic className="w-5 h-5" />;
-      case 'camera': return <Camera className="w-5 h-5" />;
-      default: return <Image className="w-5 h-5" />;
+      case 'images': return <Image className="w-4 h-4" />;
+      case 'drawings': return <Palette className="w-4 h-4" />;
+      case 'recordings': return <Mic className="w-4 h-4" />;
+      case 'camera': return <Camera className="w-4 h-4" />;
+      default: return <Sparkles className="w-4 h-4" />;
     }
   };
 
   const categories = [
-    { key: 'all', label: 'All Media', count: mediaItems.length },
+    { key: 'all', label: 'All', count: mediaItems.length },
     { key: 'images', label: 'Images', count: mediaItems.filter(item => item.type === 'image' || !item.type).length },
     { key: 'drawings', label: 'Drawings', count: mediaItems.filter(item => item.type === 'drawing').length },
     { key: 'recordings', label: 'Recordings', count: mediaItems.filter(item => item.type === 'audio').length },
@@ -161,10 +161,9 @@ const ImageGallery = () => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
+      month: "short",
       day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -174,22 +173,19 @@ const ImageGallery = () => {
         className="min-h-screen flex items-center justify-center"
         style={{
           background: selectedTheme?.url
-            ? `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.4)), url(${selectedTheme.url})`
-            : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)",
+            ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})`
+            : "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #bae6fd 60%, #7dd3fc 100%)",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundAttachment: "fixed",
         }}
       >
-        <div className="text-center space-y-6">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-transparent bg-gradient-to-r from-amber-500 to-orange-500 rounded-full mx-auto"></div>
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-transparent bg-gradient-to-r from-amber-500 to-orange-500 rounded-full mx-auto absolute top-0 left-1/2 transform -translate-x-1/2 opacity-30 animate-pulse"></div>
+        <div className="text-center space-y-4">
+          <div className="relative inline-block">
+            <div className="w-16 h-16 border-4 border-sky-200 border-t-sky-400 rounded-full animate-spin"></div>
+            <Sparkles className="w-6 h-6 text-sky-500 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
           </div>
-          <div className="space-y-2">
-            <p className="text-white text-xl font-medium">Loading your gallery...</p>
-            <p className="text-white/80 text-sm">Gathering memories...</p>
-          </div>
+          <p className="text-sky-800 text-lg font-medium tracking-wide">Gathering your memories...</p>
         </div>
       </div>
     );
@@ -197,124 +193,142 @@ const ImageGallery = () => {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b border-amber-200/50 shadow-sm">
-        <div className="flex items-center justify-between p-4 max-w-6xl mx-auto">
-          <button
-            onClick={() => navigate('/diary')}
-            className="flex items-center gap-2 px-3 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-800 transition-colors duration-200"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-medium text-sm">Back to Diary</span>
-          </button>
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-sky-300/30 rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-20 right-10 w-40 h-40 bg-sky-300/25 rounded-full blur-3xl animate-float-delayed"></div>
+        <div className="absolute top-1/2 left-1/2 w-36 h-36 bg-sky-300/20 rounded-full blur-3xl animate-float-slow"></div>
+      </div>
 
-          <div className="flex items-center gap-3">
-            <Image className="w-6 h-6 text-amber-700" />
-            <h1 className="text-xl font-bold text-amber-900">Media Gallery</h1>
-            {selectedTheme && (
-              <span className="hidden sm:inline text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
-                {selectedTheme.name}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="text-sm text-amber-600 bg-amber-100 px-3 py-2 rounded-lg">
-              {filteredMedia.length} items
-            </div>
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/75 border-b border-sky-200/60 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
             <button
-              onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-              className="p-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-700 transition-colors"
-              title={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
+              onClick={() => navigate('/diary')}
+              className="group flex items-center gap-2 text-sky-700 hover:text-sky-900 transition-colors"
             >
-              {viewMode === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
+              <div className="p-2 rounded-full bg-sky-50 group-hover:bg-sky-100 transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+              </div>
+              <span className="font-medium text-sm hidden sm:inline">Back</span>
             </button>
+
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center shadow-sm">
+                <Image className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-semibold text-sky-900 tracking-tight">Gallery</h1>
+                <p className="text-xs text-sky-700 hidden sm:block">Your precious moments</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="text-xs text-sky-800 bg-sky-50 px-3 py-2 rounded-full font-medium border border-sky-200">
+                {filteredMedia.length}
+              </div>
+              <button
+                onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
+                className="p-2 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 transition-colors border border-sky-200"
+                title={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
+              >
+                {viewMode === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="px-4 max-w-6xl mx-auto py-6">
+      <main className="relative z-10 max-w-7xl mx-auto px-6 py-8">
         <div className="mb-8 space-y-6">
-          <div className="relative max-w-md">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-amber-500" />
+          <div className="relative max-w-md mx-auto">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+              <Search className="w-5 h-5 text-sky-400" />
+            </div>
             <input
               type="text"
-              placeholder="Search your memories..."
+              placeholder="Search memories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-white/90 backdrop-blur-sm border border-amber-200 rounded-xl text-amber-900 placeholder-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-300 transition-all shadow-sm"
+              className="w-full pl-12 pr-4 py-3 bg-white/90 backdrop-blur-sm border border-sky-200 rounded-2xl text-sky-900 placeholder-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-300/50 focus:border-sky-300 transition-all shadow-sm"
             />
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-2">
             {categories.map(category => (
               <button
                 key={category.key}
                 onClick={() => setSelectedCategory(category.key)}
-                className={`group relative overflow-hidden px-4 py-3 rounded-xl border transition-all duration-300 hover:scale-105 ${
+                className={`group flex items-center gap-2 px-4 py-2 rounded-full border transition-all ${
                   selectedCategory === category.key
-                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25 border-transparent'
-                    : 'bg-white/90 backdrop-blur-sm text-amber-700 hover:bg-amber-50 border-amber-200 shadow-sm'
+                    ? 'bg-gradient-to-r from-sky-400 to-sky-600 text-white border-transparent shadow-lg shadow-sky-300/25'
+                    : 'bg-white/70 backdrop-blur-sm text-sky-800 hover:bg-white/90 border-sky-200'
                 }`}
               >
-                <div className="flex items-center space-x-3">
-                  {getCategoryIcon(category.key)}
-                  <span className="font-medium">{category.label}</span>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                    selectedCategory === category.key
-                      ? 'bg-white/20 text-white'
-                      : 'bg-amber-100 text-amber-600'
-                  }`}>
-                    {category.count}
-                  </span>
-                </div>
+                {getCategoryIcon(category.key)}
+                <span className="text-sm font-medium">{category.label}</span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                  selectedCategory === category.key
+                    ? 'bg-white/20 text-white'
+                    : 'bg-sky-50 text-sky-700'
+                }`}>
+                  {category.count}
+                </span>
               </button>
             ))}
           </div>
         </div>
 
         {filteredMedia.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-amber-200 max-w-md mx-auto">
-              <div className="text-6xl mb-6">🖼️</div>
-              <h3 className="text-amber-900 text-2xl font-bold mb-4">No Memories Found</h3>
-              <p className="text-amber-700 text-lg mb-6">
+          <div className="text-center py-20">
+            <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-12 shadow-xl border border-sky-200/60 max-w-lg mx-auto">
+              <div className="mb-6">
+                <div className="inline-block p-6 bg-gradient-to-br from-sky-100 to-sky-200 rounded-full">
+                  <Image className="w-12 h-12 text-sky-700" />
+                </div>
+              </div>
+              <h3 className="text-sky-900 text-2xl font-semibold mb-3">No memories here yet</h3>
+              <p className="text-sky-800 mb-8 leading-relaxed">
                 {selectedCategory === 'all'
-                  ? "Your gallery is waiting for memories. Start adding media to your diary entries!"
-                  : `No ${selectedCategory} found. Try exploring other categories or add some new memories.`
+                  ? "Start capturing your precious moments by adding media to your diary entries."
+                  : `No ${selectedCategory} found. Explore other categories or create new memories.`
                 }
               </p>
               <button
                 onClick={() => navigate("/add-entry")}
-                className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-400 to-sky-600 text-white px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
-                📝 Add New Entry
+                <Sparkles className="w-4 h-4" />
+                Create Entry
               </button>
             </div>
           </div>
         ) : (
           <div className={viewMode === 'grid'
-            ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
-            : "space-y-4"
+            ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
+            : "space-y-3"
           }>
             {filteredMedia.map((mediaItem, index) => (
-              <div key={mediaItem.id || index} className={`group transition-all duration-300 hover:scale-105 ${
-                viewMode === 'list' ? 'bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-amber-200 shadow-sm hover:shadow-lg' : ''
-              }`}>
+              <div 
+                key={mediaItem.id || index} 
+                className={`group transition-all duration-300 ${
+                  viewMode === 'list' ? 'bg-white/70 backdrop-blur-sm rounded-2xl p-4 border border-sky-200/60 hover:bg-white/80 hover:shadow-lg' : ''
+                }`}
+              >
                 <div className={`${viewMode === 'grid'
-                  ? 'bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-xl border border-amber-200 overflow-hidden'
-                  : 'flex items-center space-x-4'
+                  ? 'bg-white/70 backdrop-blur-sm rounded-2xl shadow-md hover:shadow-xl border border-sky-200/60 overflow-hidden transition-all duration-300 hover:scale-105'
+                  : 'flex items-center gap-4'
                 }`}>
                   {mediaItem.type === 'audio' ? (
                     <div className={viewMode === 'grid' ? "aspect-square p-6" : "w-20 h-20 flex-shrink-0"}>
                       <div className="h-full flex flex-col items-center justify-center">
-                        <div className={`${viewMode === 'grid' ? 'w-16 h-16 mb-4' : 'w-full h-full'} bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg`}>
+                        <div className={`${viewMode === 'grid' ? 'w-16 h-16 mb-3' : 'w-full h-full'} bg-gradient-to-br from-sky-400 to-sky-600 rounded-2xl flex items-center justify-center shadow-lg`}>
                           <Mic className={`${viewMode === 'grid' ? 'w-8 h-8' : 'w-6 h-6'} text-white`} />
                         </div>
                         {viewMode === 'grid' && (
                           <>
-                            <p className="text-amber-900 font-semibold text-center mb-2">Audio Recording</p>
-                            <p className="text-amber-600 text-sm mb-4">
-                              {mediaItem.metadata?.duration ? `${Math.round(mediaItem.metadata.duration)}s` : 'Audio file'}
+                            <p className="text-sky-900 font-medium text-sm text-center mb-2">Recording</p>
+                            <p className="text-sky-700 text-xs mb-3">
+                              {mediaItem.metadata?.duration ? `${Math.round(mediaItem.metadata.duration)}s` : 'Audio'}
                             </p>
                             <audio
                               controls
@@ -329,56 +343,58 @@ const ImageGallery = () => {
                     </div>
                   ) : (
                     <div
-                      className={`${viewMode === 'grid' ? 'aspect-square' : 'w-20 h-20 flex-shrink-0'} bg-amber-50 cursor-pointer overflow-hidden relative group`}
+                      className={`${viewMode === 'grid' ? 'aspect-square' : 'w-20 h-20 flex-shrink-0'} bg-sky-50 cursor-pointer overflow-hidden relative`}
                       onClick={() => openImageModal(mediaItem)}
                     >
                       <img
                         src={mediaItem.url || "/placeholder.svg"}
                         alt="Memory"
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                         onError={(e) => {
                           e.target.src = '/placeholder-image.png';
                           e.target.alt = 'Failed to load image';
                         }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-amber-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <div className="absolute bottom-2 left-2 right-2">
-                          <p className="text-white font-medium text-sm truncate">Click to view</p>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                          <Heart className="w-4 h-4 text-white opacity-80" />
+                          <div className="p-1.5 rounded-full bg-white/20 backdrop-blur-sm">
+                            <Download className="w-3.5 h-3.5 text-white" />
+                          </div>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  <div className={viewMode === 'grid' ? "p-4" : "flex-1 min-w-0"}>
-                    <div className={`flex items-center ${viewMode === 'grid' ? 'justify-between mb-3' : 'justify-between'}`}>
-                      <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                        mediaItem.type === 'drawing' ? 'bg-green-100 text-green-700' :
-                        mediaItem.type === 'audio' ? 'bg-orange-100 text-orange-700' :
-                        'bg-blue-100 text-blue-700'
+                  <div className={viewMode === 'grid' ? "px-4 pb-4 pt-2" : "flex-1 min-w-0"}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                        mediaItem.type === 'drawing' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                        mediaItem.type === 'audio' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                        'bg-blue-50 text-blue-700 border border-blue-200'
                       }`}>
-                        {mediaItem.type === 'drawing' ? '🎨 Drawing' :
-                         mediaItem.type === 'audio' ? '🎵 Recording' : '🖼️ Image'}
+                        {mediaItem.type === 'drawing' ? 'Drawing' :
+                         mediaItem.type === 'audio' ? 'Audio' : 'Photo'}
                       </span>
-                      <div className="flex space-x-2">
+                      {viewMode === 'grid' && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDownloadMedia(mediaItem);
                           }}
-                          className="p-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-700 hover:text-amber-800 transition-all hover:scale-110"
+                          className="p-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 transition-all hover:scale-110 border border-sky-200"
                           title="Download"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download className="w-3.5 h-3.5" />
                         </button>
-                      </div>
+                      )}
                     </div>
-                    <div className={viewMode === 'list' ? 'space-y-1' : ''}>
-                      <p className="text-amber-900 font-semibold truncate">
-                        {mediaItem.entryTitle || 'Untitled Entry'}
-                      </p>
-                      <p className="text-amber-600 text-sm">
-                        {formatDate(mediaItem.entryDate)}
-                      </p>
+                    <p className="text-sky-900 font-medium text-sm truncate mb-1">
+                      {mediaItem.entryTitle || 'Untitled'}
+                    </p>
+                    <div className="flex items-center gap-1.5 text-sky-700 text-xs">
+                      <Clock className="w-3 h-3" />
+                      <span>{formatDate(mediaItem.entryDate)}</span>
                     </div>
                   </div>
                 </div>
@@ -389,39 +405,42 @@ const ImageGallery = () => {
       </main>
 
       {selectedImage && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="relative max-w-5xl max-h-full w-full">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="relative max-w-6xl max-h-full w-full">
             <button
               onClick={closeImageModal}
-              className="absolute -top-12 right-0 text-white hover:text-amber-300 transition-colors p-2 rounded-full bg-black/30 backdrop-blur-sm"
+              className="absolute -top-14 right-0 text-white hover:text-sky-300 transition-colors p-3 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="w-5 h-5" />
             </button>
 
-            <div className="bg-white/95 backdrop-blur-sm rounded-2xl overflow-hidden border border-amber-200 shadow-2xl">
+            <div className="bg-white/95 backdrop-blur-xl rounded-3xl overflow-hidden border border-sky-200 shadow-2xl">
               <img
                 src={selectedImage.url || "/placeholder.svg"}
                 alt="Full size view"
-                className="w-full max-h-[70vh] object-contain bg-amber-50"
+                className="w-full max-h-[70vh] object-contain bg-gradient-to-br from-sky-50 to-sky-100"
                 onError={(e) => {
                   e.target.src = '/placeholder-image.png';
                   e.target.alt = 'Failed to load image';
                 }}
               />
-              <div className="p-6 bg-gradient-to-r from-amber-50 to-orange-50 border-t border-amber-200">
+              <div className="p-6 bg-gradient-to-r from-white to-sky-50/50">
                 <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-amber-900 text-xl font-bold mb-2">{selectedImage.entryTitle || 'Untitled Entry'}</p>
-                    <p className="text-amber-600">{formatDate(selectedImage.entryDate)}</p>
+                  <div className="flex-1">
+                    <h3 className="text-sky-900 text-xl font-semibold mb-1">
+                      {selectedImage.entryTitle || 'Untitled Entry'}
+                    </h3>
+                    <div className="flex items-center gap-2 text-sky-700 text-sm">
+                      <Clock className="w-4 h-4" />
+                      <span>{formatDate(selectedImage.entryDate)}</span>
+                    </div>
                   </div>
                   <button
                     onClick={() => handleDownloadMedia(selectedImage)}
-                    className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all hover:scale-105 flex items-center space-x-2 shadow-lg"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-sky-400 to-sky-600 text-white rounded-full hover:from-sky-500 hover:to-sky-700 transition-all hover:scale-105 shadow-lg font-medium"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download</span>
+                    <span>Save</span>
                   </button>
                 </div>
               </div>
@@ -433,7 +452,9 @@ const ImageGallery = () => {
       <style>{`
         body {
           background: ${
-            selectedTheme?.url ? `url(${selectedTheme.url})` : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
+            selectedTheme?.url 
+              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})` 
+              : "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #bae6fd 60%, #7dd3fc 100%)"
           } !important;
           background-size: cover !important;
           background-position: center !important;
@@ -443,7 +464,9 @@ const ImageGallery = () => {
         }
         html {
           background: ${
-            selectedTheme?.url ? `url(${selectedTheme.url})` : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
+            selectedTheme?.url 
+              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})` 
+              : "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #bae6fd 60%, #7dd3fc 100%)"
           } !important;
           background-size: cover !important;
           background-position: center !important;
@@ -451,14 +474,34 @@ const ImageGallery = () => {
           background-attachment: fixed !important;
         }
         .audio-player {
-          accent-color: #f59e0b;
+          accent-color: #0ea5e9;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.6);
         }
         .audio-player::-webkit-media-controls-panel {
-          background-color: #fef3c7;
+          background-color: rgba(224, 242, 254, 0.8);
+          border-radius: 12px;
         }
         @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-20px) translateX(10px); }
+        }
+        @keyframes float-delayed {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-15px) translateX(-10px); }
+        }
+        @keyframes float-slow {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-25px) translateX(15px); }
+        }
+        .animate-float {
+          animation: float 8s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+          animation: float-delayed 10s ease-in-out infinite;
+        }
+        .animate-float-slow {
+          animation: float-slow 12s ease-in-out infinite;
         }
       `}</style>
     </div>

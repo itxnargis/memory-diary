@@ -1,11 +1,10 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { ArrowLeft, BookOpen, User, LogOut, Edit3, Trash2 } from "lucide-react"
+import { useState, useEffect, useMemo } from "react"
+import { ArrowLeft, BookOpen, User, LogOut, Edit3, Trash2, ChevronLeft, ChevronRight, Calendar, List, Grid3X3, BookOpenCheck, Heart, Camera, Music } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
 import { useNavigate } from "react-router-dom"
 import apiService from "../services/api"
 import BottomNavigation from "../components/BottomNav"
+import LoadingScreen from "../components/LoadingScreen"
 
 const DiaryPage = () => {
   const { user, logout } = useAuth()
@@ -15,8 +14,11 @@ const DiaryPage = () => {
   const [loading, setLoading] = useState(true)
   const [expandedEntry, setExpandedEntry] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
-
-  const defaultBackground = "/themes/theme7.jpg"
+  const [viewMode, setViewMode] = useState('slides')
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [showAllEntries, setShowAllEntries] = useState(false)
+  const [isSliding, setIsSliding] = useState(false)
+  const [slideDirection, setSlideDirection] = useState('')
 
   useEffect(() => {
     loadEntries()
@@ -39,7 +41,6 @@ const DiaryPage = () => {
       const userTheme = await apiService.getUserTheme()
       if (userTheme) {
         setSelectedTheme(userTheme)
-        localStorage.setItem("selectedTheme", JSON.stringify(userTheme))
         return
       }
     } catch (error) {
@@ -56,6 +57,11 @@ const DiaryPage = () => {
       console.error("Error parsing saved theme:", error)
     }
   }
+
+  const rotation = useMemo(
+    () => (Math.random() - 0.5) * 10,
+    []
+  )
 
   const handleEntryClick = (entry) => {
     setExpandedEntry(expandedEntry === entry._id ? null : entry._id)
@@ -100,33 +106,44 @@ const DiaryPage = () => {
 
     if (background.startsWith("/") || background.startsWith("http")) {
       return {
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0.2)), url(${background})`,
+        backgroundImage: `linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url(${background})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }
     }
 
-    if (background.startsWith("bg-")) {
-      return {}
-    }
-
     return {}
   }
 
   const getEntryBackgroundClass = (entry) => {
-    if (!entry.styling?.background) return "bg-white/90"
+    if (!entry.styling?.background) return "bg-white"
     const background = entry.styling.background
 
     if (background.startsWith("bg-")) {
-      return background + "/90"
+      return background
     }
 
     if (background.startsWith("/") || background.startsWith("http")) {
       return "bg-transparent"
     }
 
-    return "bg-white/90"
+    return "bg-white"
+  }
+
+  const getMainBackgroundStyle = () => {
+    if (selectedTheme?.url) {
+      return {
+        backgroundImage: `linear-gradient(rgba(250, 245, 255, 0.7), rgba(243, 232, 255, 0.7)), url(${selectedTheme.url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+        backgroundRepeat: "no-repeat"
+      }
+    }
+    return {
+      background: "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)"
+    }
   }
 
   const handleBack = () => {
@@ -158,300 +175,559 @@ const DiaryPage = () => {
     }
   }
 
-  if (loading) {
+  const nextSlide = () => {
+    if (currentSlide < entries.length - 1) {
+      setIsSliding(true)
+      setSlideDirection('next')
+      setTimeout(() => {
+        setCurrentSlide(currentSlide + 1)
+        setTimeout(() => {
+          setIsSliding(false)
+          setSlideDirection('')
+        }, 300)
+      }, 100)
+    }
+  }
+
+  const prevSlide = () => {
+    if (currentSlide > 0) {
+      setIsSliding(true)
+      setSlideDirection('prev')
+      setTimeout(() => {
+        setCurrentSlide(currentSlide - 1)
+        setTimeout(() => {
+          setIsSliding(false)
+          setSlideDirection('')
+        }, 300)
+      }, 100)
+    }
+  }
+
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode)
+    setShowAllEntries(mode !== 'slides')
+  }
+
+  const getSlideColors = (index) => {
+    const colors = [
+      { bg: '#fef3c7', border: '#413391ff', shadow: 'rgba(245, 158, 11, 0.3)' },
+      { bg: '#fce7f3', border: '#6691c2ff', shadow: 'rgba(236, 72, 153, 0.3)' },
+      { bg: '#dbeafe', border: '#3b82f6', shadow: 'rgba(59, 130, 246, 0.3)' },
+      { bg: '#d1fae5', border: '#57a3adff', shadow: 'rgba(16, 185, 129, 0.3)' },
+      { bg: '#e0e7ff', border: '#6366f1', shadow: 'rgba(99, 102, 241, 0.3)' },
+      { bg: '#fdf2f8', border: '#512c7aff', shadow: 'rgba(244, 63, 94, 0.3)' },
+      { bg: '#f0f9ff', border: '#3f6679ff', shadow: 'rgba(14, 165, 233, 0.3)' },
+      { bg: '#ecfdf5', border: '#9983b3ff', shadow: 'rgba(34, 197, 94, 0.3)' },
+    ]
+    return colors[index % colors.length]
+  }
+
+  const renderSlidesView = () => {
+    if (entries.length === 0) return null
+
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{
-          background: selectedTheme?.url
-            ? `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.4)), url(${selectedTheme.url})`
-            : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundAttachment: "fixed",
-        }}
-      >
-        <div className="text-center space-y-6">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-500 mx-auto"></div>
-            <BookOpen className="w-6 h-6 text-amber-400 absolute top-5 left-1/2 transform -translate-x-1/2" />
+      <div className="flex flex-col items-center justify-center h-full p-2">
+        <div className="relative w-full max-w-full h-[400px] mx-auto overflow-hidden">
+          {entries.map((entry, index) => {
+            const isActive = index === currentSlide
+            const isPrev = index === currentSlide - 1
+            const isNext = index === currentSlide + 1
+            const { day, month, weekday, year } = formatDate(entry.date)
+            const colors = getSlideColors(index)
+            const isExpanded = expandedEntry === entry._id
+
+            let slideClass = "absolute top-0 left-1/2 -translate-x-1/2 w-[90%] max-w-[350px] h-[400px] bg-white rounded-2xl border-[3px] cursor-pointer transition-all duration-500 ease-in-out overflow-hidden font-serif shadow-xl"
+
+            if (isActive) slideClass += " z-30 scale-100 opacity-100"
+            else if (isPrev) slideClass += " z-20 opacity-70 scale-90 -translate-x-[calc(50%+80px)] -rotate-[5deg]"
+            else if (isNext) slideClass += " z-20 opacity-70 scale-90 -translate-x-[calc(50%-80px)] rotate-[5deg]"
+            else slideClass += " z-10 scale-80 opacity-0"
+
+            return (
+              <div
+                key={entry._id}
+                className={slideClass}
+                style={{
+                  backgroundColor: colors.bg,
+                  borderColor: colors.border,
+                  boxShadow: `0 8px 32px ${colors.shadow}`,
+                }}
+                onClick={() => isActive && handleEntryClick(entry)}
+              >
+                <div className="flex justify-between items-start pt-5 px-6 pb-3 bg-white/90">
+                  <div
+                    className="flex flex-col items-center p-2 rounded-lg text-white font-bold min-w-[50px] shadow-sm"
+                    style={{ backgroundColor: colors.border }}
+                  >
+                    <span className="text-2xl leading-none">{day}</span>
+                    <span className="text-xs uppercase tracking-wider">{month.slice(0, 3)}</span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    {entry.mood && (
+                      <div
+                        className="w-4 h-4 rounded-full border-2 border-white/80 cursor-pointer transition-transform duration-200 shadow-sm hover:scale-125"
+                        style={{ backgroundColor: entry.mood.color }}
+                        onClick={(e) => { e.stopPropagation(); handleMoodClick(e); }}
+                        title={entry.mood.name}
+                      />
+                    )}
+
+                    {isActive && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={(e) => handleEditEntry(entry, e)}
+                          className="p-1.5 bg-white/90 border border-black/10 rounded-md cursor-pointer transition-all duration-200 flex items-center justify-center hover:bg-blue-50 hover:border-blue-500 hover:text-blue-500"
+                        >
+                          <Edit3 size={14} />
+                        </button>
+                        <button
+                          onClick={(e) => handleDeleteEntry(entry, e)}
+                          className="p-1.5 bg-white/90 border border-black/10 rounded-md cursor-pointer transition-all duration-200 flex items-center justify-center hover:bg-red-50 hover:border-red-500 hover:text-red-500"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-6 h-[calc(100%-140px)] flex flex-col overflow-hidden">
+                  {entry.title && entry.title !== "Untitled Entry" && (
+                    <h3 className="text-xl font-semibold text-gray-800 mb-4 text-center border-b border-dashed border-black/10 pb-2">
+                      {entry.title}
+                    </h3>
+                  )}
+
+                  <div className="flex-grow mb-4 overflow-y-auto max-h-[200px]">
+                    <div className="text-gray-600 leading-relaxed text-base text-justify hyphens-auto m-0">
+                      {isActive && isExpanded ? (
+                        <div className="max-h-none overflow-y-auto">
+                          {entry.content}
+                        </div>
+                      ) : entry.content.length > 180 ? (
+                        <>
+                          {entry.content.substring(0, 180)}
+                          {isActive && (
+                            <span className="text-indigo-500 italic font-medium">
+                              ... tap to read more
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        entry.content
+                      )}
+                    </div>
+
+                  </div>
+
+                  {isActive && isExpanded && entry.media && entry.media.length > 0 && (
+                    <div className="flex gap-2 mt-4 flex-wrap">
+                      {entry.media.slice(0, 2).map((media, mediaIndex) => (
+                        <div key={mediaIndex} className="w-16 h-16 rounded-lg overflow-hidden border-2 border-white/80 shadow-sm">
+                          {media.type === "audio" ? (
+                            <div className="flex flex-col items-center justify-center bg-gray-50 h-full p-1">
+                              <Music size={16} />
+                              <audio controls className="w-full h-5 mt-1">
+                                <source src={media.url} type="audio/webm" />
+                                <source src={media.url} type="audio/mp4" />
+                              </audio>
+                            </div>
+                          ) : (
+                            <img
+                              src={media.url || "/placeholder.svg"}
+                              alt={`Memory ${mediaIndex + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </div>
+                      ))}
+                      {entry.media.length > 2 && (
+                        <div className="flex items-center justify-center w-16 h-16 bg-gray-400/10 rounded-lg text-xs text-gray-500 border-2 border-white/80">
+                          +{entry.media.length - 2} more
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-between items-center px-6 py-4 bg-white/95 border-t border-black/5">
+                  <div className="text-sm text-gray-500 italic">
+                    {weekday}, {year}
+                  </div>
+                  <Heart size={12} className="text-red-500 opacity-60" />
+                </div>
+
+                {isActive && (
+                  <>
+                    <div className="absolute w-16 h-7 bg-white/80 border border-black/10 z-40 top-5 left-8 -rotate-[15deg] shadow-sm origin-center"></div>
+                    <div className="absolute w-16 h-7 bg-white/80 border border-black/10 z-40 bottom-7 right-10 rotate-[12deg] shadow-sm origin-center"></div>
+                  </>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="flex items-center gap-8 mt-4">
+          <button
+            onClick={prevSlide}
+            disabled={currentSlide === 0 || isSliding}
+            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-indigo-200 rounded-full text-indigo-500 cursor-pointer transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-110 hover:border-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div className="flex gap-2">
+            {entries.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => !isSliding && setCurrentSlide(index)}
+                className={`w-3 h-3 rounded-full border-none cursor-pointer transition-all duration-300 ${index === currentSlide ? 'bg-indigo-500 scale-125 shadow-md' : 'bg-indigo-300'}`}
+              />
+            ))}
           </div>
-          <div className="space-y-2">
-            <p className="text-white text-xl font-medium">Opening your diary...</p>
-            <p className="text-white/80 text-sm">Getting your memories ready</p>
-          </div>
+
+          <button
+            onClick={nextSlide}
+            disabled={currentSlide === entries.length - 1 || isSliding}
+            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-indigo-200 rounded-full text-indigo-500 cursor-pointer transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-110 hover:border-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+
+        <div className="absolute top-4 right-4 bg-white/90 px-4 py-2 rounded-2xl text-sm font-semibold text-gray-600 border border-black/10 backdrop-blur-sm">
+          {currentSlide + 1} / {entries.length}
         </div>
       </div>
     )
   }
 
-  return (
-    <div className="min-h-screen">
-      {/* Simple Header */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b border-amber-200/50 shadow-sm">
-        <div className="flex items-center justify-between p-4 max-w-4xl mx-auto">
-          <button
-            onClick={handleBack}
-            className="flex items-center gap-2 px-3 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-amber-800 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-medium text-sm">Back</span>
-          </button>
+  const renderPolaroidView = () => {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-4 justify-items-center">
+        {entries.map((entry, index) => {
+          const { day, month, year } = formatDate(entry.date)
+          const colors = getSlideColors(index)
 
-          <div className="flex items-center gap-3">
-            <BookOpen className="w-6 h-6 text-amber-700" />
-            <h1 className="text-xl font-bold text-amber-900">My Diary</h1>
-          </div>
+          return (
+            <div
+              key={entry._id}
+              className="w-[200px] h-[250px] bg-white p-4 pb-12 rounded cursor-pointer transition-all duration-300 shadow-lg hover:shadow-xl hover:z-40 hover:rotate-0 hover:relative transform"
+              style={{ transform: `rotate(${rotation}deg)` }}
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-amber-100 rounded-lg text-amber-800">
-              <User className="w-4 h-4" />
-              <span className="font-medium text-sm">{user.username}</span>
-            </div>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1 px-3 py-2 bg-red-100 hover:bg-red-200 rounded-lg text-red-700 transition-colors"
+              onClick={() => handleEntryClick(entry)}
             >
-              <LogOut className="w-4 h-4" />
-              <span className="font-medium text-sm hidden sm:inline">Logout</span>
-            </button>
-          </div>
-        </div>
-      </header>
+              <div
+                className="w-full h-36 rounded overflow-hidden relative mb-4"
+                style={{ backgroundColor: colors.bg }}
+              >
+                <div className="w-full h-full flex items-center justify-center">
+                  {entry.media && entry.media[0] && entry.media[0].type !== 'audio' ? (
+                    <img
+                      src={entry.media[0].url}
+                      alt="Memory"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="p-3 text-center text-gray-600 text-sm leading-relaxed">
+                      <p>{entry.content.substring(0, 60)}...</p>
+                    </div>
+                  )}
+                </div>
 
-      <main className="pb-24 px-4 max-w-4xl mx-auto">
-        <div className="py-6">
-          {entries.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-lg border border-amber-200 max-w-md mx-auto">
-                <div className="text-6xl mb-6">📝</div>
-                <h3 className="text-amber-900 text-2xl font-bold mb-4">Your Story Awaits</h3>
-                <p className="text-amber-700 text-lg mb-6 leading-relaxed">
-                  Every beautiful story begins with a single page. Start writing your first memory today.
+                {entry.mood && (
+                  <div
+                    className="absolute top-2 right-2 w-3 h-3 rounded-full border-2 border-white"
+                    style={{ backgroundColor: entry.mood.color }}
+                  />
+                )}
+              </div>
+
+              <div className="text-center">
+                <div className="text-xs text-gray-500 mb-1">
+                  {month} {day}, {year}
+                </div>
+                <div className="text-sm font-semibold text-gray-800 mb-3">
+                  {entry.title || 'Untitled'}
+                </div>
+
+                <div className="flex justify-center gap-2 opacity-0 transition-opacity duration-200 hover:opacity-100">
+                  <button
+                    onClick={(e) => handleEditEntry(entry, e)}
+                    className="p-1 bg-black/5 border border-black/10 rounded cursor-pointer transition-all duration-200 hover:bg-black/10"
+                  >
+                    <Edit3 size={12} />
+                  </button>
+                  <button
+                    onClick={(e) => handleDeleteEntry(entry, e)}
+                    className="p-1 bg-black/5 border border-black/10 rounded cursor-pointer transition-all duration-200 hover:bg-red-100 hover:border-red-500 hover:text-red-500"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  const renderTimelineView = () => {
+    return (
+      <div className="relative py-8 max-w-[600px] mx-auto">
+        <div className="absolute left-4 md:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-indigo-500 to-purple-600 opacity-70"></div>
+        {entries.map((entry, index) => {
+          const { day, month, year } = formatDate(entry.date)
+          const colors = getSlideColors(index)
+
+          return (
+            <div key={entry._id} className="relative mb-8 md:mb-12 pl-12 md:pl-20 cursor-pointer group" onClick={() => handleEntryClick(entry)}>
+              <div
+                className="absolute left-2 md:left-5 top-3 md:top-4 w-4 h-4 md:w-6 md:h-6 rounded-full border-2 md:border-4 border-white shadow-[0_0_0_2px_rgba(102,126,234,0.3)]"
+                style={{ backgroundColor: colors.border }}
+              ></div>
+              <div
+                className="bg-white/90 p-4 md:p-6 rounded-xl md:rounded-2xl border-2 shadow-lg transition-all duration-300 group-hover:translate-x-1 md:group-hover:translate-x-2.5 group-hover:shadow-xl"
+                style={{
+                  backgroundColor: colors.bg,
+                  borderColor: colors.border
+                }}
+              >
+                <div className="flex justify-between items-center mb-3 md:mb-4">
+                  <span className="text-xs md:text-sm font-semibold text-indigo-500">
+                    {month} {day}, {year}
+                  </span>
+                  {entry.mood && (
+                    <div
+                      className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full border-2 border-white"
+                      style={{ backgroundColor: entry.mood.color }}
+                    ></div>
+                  )}
+                </div>
+                <h3 className="text-base md:text-lg font-semibold text-blue-100 mb-2 md:mb-3">
+                  {entry.title || 'Untitled Memory'}
+                </h3>
+                <p className="text-gray-600 leading-relaxed text-sm md:text-base mb-3 md:mb-4">
+                  {entry.content.substring(0, 120)}...
                 </p>
-                <button
-                  onClick={() => navigate("/add-entry")}
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                >
-                  ✏️ Write First Entry
+
+                <div className="flex gap-2 justify-end opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <button onClick={(e) => handleEditEntry(entry, e)} className="p-1 md:p-1.5 bg-white/80 border border-black/10 rounded-md cursor-pointer transition-all duration-200 hover:bg-white hover:border-indigo-500 hover:text-indigo-500">
+                    <Edit3 size={12} className="md:size-[14px]" />
+                  </button>
+                  <button onClick={(e) => handleDeleteEntry(entry, e)} className="p-1 md:p-1.5 bg-white/80 border border-black/10 rounded-md cursor-pointer transition-all duration-200 hover:bg-white hover:border-red-500 hover:text-red-500">
+                    <Trash2 size={12} className="md:size-[14px]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  const renderGridView = () => {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 p-4">
+        {entries.map((entry, index) => {
+          const { day, month, year } = formatDate(entry.date)
+          const colors = getSlideColors(index)
+
+          return (
+            <div
+              key={entry._id}
+              className="bg-white/90 p-4 md:p-6 rounded-xl md:rounded-2xl border-2 shadow-lg cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl relative group"
+              style={{
+                backgroundColor: colors.bg,
+                borderColor: colors.border
+              }}
+              onClick={() => handleEntryClick(entry)}
+            >
+              <div className="flex justify-between items-center mb-3 md:mb-4">
+                <div className="text-base md:text-lg font-semibold text-indigo-500">
+                  {month} {day}
+                </div>
+                {entry.mood && (
+                  <div
+                    className="w-3 h-3 md:w-4 md:h-4 rounded-full border-2 border-white shadow-sm"
+                    style={{ backgroundColor: entry.mood.color }}
+                  ></div>
+                )}
+              </div>
+
+              <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-2 md:mb-3">
+                {entry.title || 'Untitled'}
+              </h3>
+              <p className="text-gray-600 leading-relaxed text-sm md:text-base mb-3 md:mb-4">
+                {entry.content.substring(0, 100)}...
+              </p>
+
+              <div className="flex gap-2 justify-end opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <button onClick={(e) => handleEditEntry(entry, e)} className="p-1 md:p-1.5 bg-white/90 border border-black/10 rounded-md cursor-pointer transition-all duration-200 hover:bg-white hover:border-indigo-500 hover:text-indigo-500">
+                  <Edit3 size={12} className="md:size-[12px]" />
+                </button>
+                <button onClick={(e) => handleDeleteEntry(entry, e)} className="p-1 md:p-1.5 bg-white/90 border border-black/10 rounded-md cursor-pointer transition-all duration-200 hover:bg-white hover:border-red-500 hover:text-red-500">
+                  <Trash2 size={12} className="md:size-[12px]" />
                 </button>
               </div>
             </div>
-          ) : (
-            <div className="space-y-6">
-              {entries.map((entry, index) => {
-                const { day, month, weekday, year, fullDate } = formatDate(entry.date)
-                const isExpanded = expandedEntry === entry._id
-                const entryBackgroundStyle = getEntryBackgroundStyle(entry)
-                const entryBackgroundClass = getEntryBackgroundClass(entry)
+          )
+        })}
+      </div>
+    )
+  }
 
-                return (
-                  <div
-                    key={entry._id}
-                    className={`${entryBackgroundClass} backdrop-blur-sm rounded-2xl shadow-lg border border-amber-200 overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer group`}
-                    style={entryBackgroundStyle}
-                    onClick={() => handleEntryClick(entry)}
-                  >
-                    {/* Clean Date Header */}
-                    <div className="bg-gradient-to-r from-amber-50/90 to-orange-50/90 px-6 py-4 border-b border-amber-200">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h2 className="text-2xl font-bold text-amber-900 font-serif">
-                             {month} {day}
-                          </h2>
-                          <p className="text-amber-600 text-sm">{year}</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          {entry.mood && (
-                            <button
-                              onClick={handleMoodClick}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium text-white hover:scale-105 transition-transform cursor-pointer shadow-sm"
-                              style={{
-                                backgroundColor: entry.mood.color,
-                              }}
-                              title="View mood statistics"
-                            >
-                              {entry.mood.name}
-                            </button>
-                          )}
-                          <button
-                            onClick={(e) => handleEditEntry(entry, e)}
-                            className="p-2 text-amber-600 text-amber-800 bg-amber-100 rounded-lg transition-colors"
-                            title="Edit entry"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={(e) => handleDeleteEntry(entry, e)}
-                            className="p-2 text-red-600 text-red-800 bg-red-100 rounded-lg transition-colors"
-                            title="Delete entry"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+  if (loading) {
+    return (
+      <LoadingScreen backgroundStyle={getMainBackgroundStyle()} />
+    )
+  }
 
-                    {/* Content Area */}
-                    <div className="p-6">
-                      {entry.title && entry.title !== "Untitled Entry" && (
-                        <h3
-                          className={`text-xl font-semibold mb-4 pb-2 border-b border-amber-200 ${
-                            entry.styling?.font || "font-serif"
-                          } ${entry.styling?.textColor || "text-gray-900"}`}
-                        >
-                          {entry.title}
-                        </h3>
-                      )}
+  return (
+    <div className="min-h-screen font-serif pb-20" style={getMainBackgroundStyle()}>
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
+        <div className="max-w-6xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={handleBack}
+              className="flex items-center justify-center w-18 h-9 rounded-lg text-xs md:text-sm font-medium border border-slate-200 hover:bg-slate-800 hover:text-slate-50 transition-all duration-200"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
 
-                      <div className="prose prose-lg max-w-none">
-                        <p
-                          className={`leading-relaxed whitespace-pre-wrap ${
-                            entry.styling?.font || "font-serif"
-                          } ${entry.styling?.textColor || "text-gray-800"} ${entry.styling?.textSize || "text-lg"}`}
-                        >
-                          {isExpanded ? (
-                            entry.content
-                          ) : entry.content.length > 400 ? (
-                            <>
-                              {entry.content.substring(0, 400)}
-                              <span className="text-amber-600 italic font-medium ml-2">... read more</span>
-                            </>
-                          ) : (
-                            entry.content
-                          )}
-                        </p>
-                      </div>
+            <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+              <BookOpenCheck className="w-5 h-5 text-sky-600" />
+              <h1 className="text-lg md:text-xl font-semibold text-sky-600 tracking-tight">Memory Diary</h1>
+            </div>
 
-                      {/* Media Section - Only when expanded */}
-                      {isExpanded && entry.media && entry.media.length > 0 && (
-                        <div className="mt-6 space-y-4">
-                          <h4 className="text-lg font-semibold text-gray-700">Attachments</h4>
-                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {entry.media.map((media, mediaIndex) => (
-                              <div key={mediaIndex} className="relative">
-                                {media.type === "audio" ? (
-                                  <div className="bg-gray-100 rounded-lg p-4 text-center">
-                                    <audio controls className="w-full">
-                                      <source src={media.url} type="audio/webm" />
-                                      <source src={media.url} type="audio/mp4" />
-                                      Your browser does not support the audio element.
-                                    </audio>
-                                  </div>
-                                ) : (
-                                  <img
-                                    src={media.url || "/placeholder.svg"}
-                                    alt={`Media ${mediaIndex + 1}`}
-                                    className="w-full h-32 object-cover rounded-lg shadow-sm"
-                                  />
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-3 py-2 rounded-full border border-slate-200 
+             text-slate-600 hover:text-red-600 
+             hover:bg-red-50 transition"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline text-sm">Logout</span>
+            </button>
+
+          </div>
+
+          {entries.length > 0 && (
+            <div className="flex items-center justify-center gap-1 md:gap-2 mt-3 pb-1 overflow-x-auto">
+              <button
+                onClick={() => handleViewModeChange('slides')}
+                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'slides'
+                  ? 'bg-slate-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+              >
+                <BookOpen size={14} className="md:size-[16px]" />
+                <span className="hidden sm:inline">Slides</span>
+              </button>
+              <button
+                onClick={() => handleViewModeChange('polaroid')}
+                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'polaroid'
+                  ? 'bg-slate-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+              >
+                <Camera size={14} className="md:size-[16px]" />
+                <span className="hidden sm:inline">Photos</span>
+              </button>
+              <button
+                onClick={() => handleViewModeChange('timeline')}
+                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'timeline'
+                  ? 'bg-slate-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+              >
+                <List size={14} className="md:size-[16px]" />
+                <span className="hidden sm:inline">Timeline</span>
+              </button>
+              <button
+                onClick={() => handleViewModeChange('grid')}
+                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'grid'
+                  ? 'bg-slate-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+              >
+                <Grid3X3 size={14} className="md:size-[16px]" />
+                <span className="hidden sm:inline">Grid</span>
+              </button>
             </div>
           )}
         </div>
+      </header>
+
+      <main className="max-w-full mx-auto p-2 md:p-4 overflow-y-auto h-[calc(100vh-180px)] md:h-[calc(100vh-200px)]">
+        {entries.length === 0 ? (
+          <div className="flex justify-center items-center min-h-[60vh]">
+            <div className="text-center bg-white/90 backdrop-blur-sm p-6 md:p-12 rounded-2xl shadow-2xl border border-white/20 max-w-[350px] md:max-w-[400px]">
+              <Camera size={40} className="md:size-[48px] text-gray-400 mb-4 md:mb-6 mx-auto" />
+              <h3 className="text-xl md:text-2xl font-semibold text-gray-800 mb-2 md:mb-3">Create Your First Memory</h3>
+              <p className="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+                Every journey begins with a single moment. Capture yours today.
+              </p>
+              <button
+                onClick={() => navigate("/add-entry")}
+                className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-2.5 md:px-8 md:py-3 rounded-full text-sm md:text-base font-semibold cursor-pointer transition-all duration-300 shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                Start Writing
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {viewMode === 'slides' && renderSlidesView()}
+            {viewMode === 'polaroid' && renderPolaroidView()}
+            {viewMode === 'timeline' && renderTimelineView()}
+            {viewMode === 'grid' && renderGridView()}
+          </>
+        )}
       </main>
 
-      {/* Delete Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
-            <div className="text-center">
-              <div className="text-6xl mb-4">🗑️</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Delete Entry?</h3>
-              <p className="text-gray-600 mb-6">
-                Are you sure you want to delete this diary entry? This action cannot be undone.
-              </p>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-sm">
+          <div className="bg-white p-6 md:p-8 rounded-2xl max-w-[350px] md:max-w-[400px] w-full text-center shadow-2xl">
+            <div className="flex flex-col items-center gap-3 md:gap-4 mb-4">
+              <Trash2 size={20} className="md:size-[24px] text-red-500" />
+              <h3 className="text-lg md:text-xl font-semibold text-gray-800">Delete Memory?</h3>
+            </div>
+            <p className="text-gray-600 mb-4 md:mb-6 text-sm md:text-base">This memory will be permanently deleted.</p>
 
-              {deleteConfirm.title && (
-                <div className="bg-gray-50 rounded-lg p-3 mb-6">
-                  <p className="font-medium text-gray-800">"{deleteConfirm.title}"</p>
-                  <p className="text-sm text-gray-500 mt-1">{formatDate(deleteConfirm.date).fullDate}</p>
-                </div>
-              )}
-
-              <div className="flex gap-3">
-                <button
-                  onClick={cancelDelete}
-                  className="flex-1 px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={confirmDelete}
-                  className="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium"
-                >
-                  Delete
-                </button>
+            {deleteConfirm.title && (
+              <div className="bg-black/5 p-3 md:p-4 rounded-xl mb-4 md:mb-6 text-left">
+                <strong className="block text-gray-800 mb-1 text-sm md:text-base">"{deleteConfirm.title}"</strong>
+                <span className="text-xs text-gray-500">{formatDate(deleteConfirm.date).fullDate}</span>
               </div>
+            )}
+
+            <div className="flex gap-3 md:gap-4">
+              <button
+                onClick={cancelDelete}
+                className="flex-1 py-2.5 md:py-3 bg-black/5 border border-black/10 rounded-xl cursor-pointer transition-all duration-200 hover:bg-black/10 text-sm md:text-base"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 py-2.5 md:py-3 bg-red-500 text-white border border-red-500 rounded-xl cursor-pointer transition-all duration-200 hover:bg-red-600 text-sm md:text-base"
+              >
+                Delete
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Bottom Navigation Component */}
       <BottomNavigation />
-
-      {/* Clean Styling */}
-      <style>{`
-        body {
-          background: ${
-            selectedTheme?.url ? `url(${selectedTheme.url})` : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
-          } !important;
-          background-size: cover !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
-          background-attachment: fixed !important;
-          min-height: 100vh !important;
-        }
-        html {
-          background: ${
-            selectedTheme?.url ? `url(${selectedTheme.url})` : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
-          } !important;
-          background-size: cover !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
-          background-attachment: fixed !important;
-        }
-        
-        /* Smooth prose styling */
-        .prose p {
-          margin-bottom: 1em;
-          text-align: justify;
-        }
-        .prose p:last-child {
-          margin-bottom: 0;
-        }
-        
-        /* Hover effects */
-        .group:hover {
-          transform: translateY(-2px);
-        }
-        
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-          width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-          background: #fef3c7;
-        }
-        ::-webkit-scrollbar-thumb {
-          background: #f59e0b;
-          border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-          background: #d97706;
-        }
-      `}</style>
     </div>
   )
 }
 
-export default DiaryPage
+export default DiaryPage 

@@ -21,6 +21,7 @@ import {
   Edit3,
   Trash2,
   ChevronDown,
+  BookOpenCheck,
 } from "lucide-react"
 import apiService from "../services/api"
 import BottomNavigation from "../components/BottomNav"
@@ -515,22 +516,41 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-6 bg-white/90 backdrop-blur-sm p-8 rounded-2xl shadow-lg border border-gray-200 max-w-sm mx-4">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-gray-600 mx-auto"></div>
-            <BookOpen className="w-6 h-6 text-gray-600 absolute top-5 left-1/2 transform -translate-x-1/2" />
+if (loading) {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+      <div className="text-center space-y-6">
+        {/* Calendar icon with subtle animation */}
+        <div className="relative w-16 h-16 mx-auto">
+          <div className="w-16 h-16 bg-white rounded-lg shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+            {/* Calendar header */}
+            <div className="h-3 bg-gradient-to-r from-blue-500 to-indigo-500" />
+            {/* Calendar grid - subtle pulse */}
+            <div className="flex-1 p-2 grid grid-cols-3 gap-1">
+              {[...Array(6)].map((_, i) => (
+                <div 
+                  key={i}
+                  className="bg-gray-100 rounded-sm animate-pulse"
+                  style={{ animationDelay: `${i * 0.1}s` }}
+                />
+              ))}
+            </div>
           </div>
-          <div className="space-y-2">
-            <p className="text-gray-800 text-xl font-medium">Opening your diary...</p>
-            <p className="text-gray-600 text-sm">Gathering your memories</p>
+        </div>
+
+        {/* Simple text */}
+        <div className="space-y-2">
+          <p className="text-gray-700 text-lg font-medium">Loading calendar</p>
+          <div className="flex justify-center gap-1">
+            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
+            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
+            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
           </div>
         </div>
       </div>
-    )
-  }
+    </div>
+  )
+}
 
   const calendarDays = getCalendarData()
   const selectedDateEntries = entries[selectedDate.toDateString()] || []
@@ -538,7 +558,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
   return (
     <div className="min-h-screen pb-20">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-amber-200/50 shadow-sm">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
         <div className="flex items-center justify-between p-3 px-4">
           <button
             onClick={handleBack}
@@ -547,7 +567,10 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <h1 className="text-lg font-semibold text-gray-800">My Diary</h1>
+          <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+                        <BookOpenCheck className="w-5 h-5 text-sky-600" />
+                        <h1 className="text-lg md:text-xl font-semibold text-sky-600 tracking-tight">Memory Diary</h1>
+                      </div>
 
           <button
             onClick={() => setShowEntryModal(true)}
@@ -558,15 +581,11 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <div className="px-4 py-4 space-y-4">
-        {/* Calendar Card */}
-        <div className="rounded-2xl shadow-md border border-gray-200 overflow-hidden">
-          {/* Calendar Header */}
-          <div className="p-4 border-b border-gray-200">
+<div className="px-4 py-4 flex flex-col lg:flex-row gap-6 lg:gap-10 lg:justify-center max-w-7xl mx-auto">
+       <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden">
+          <div className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {/* Month Selector */}
                 <div className="relative">
                   <button
                     onClick={() => {
@@ -612,7 +631,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
                   </button>
                   
                   {showYearDropdown && (
-                    <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                    <div className="absolute top-full left-0 mt-1 bg-white z-50 max-h-60 overflow-y-auto">
                       {getAvailableYears().reverse().map((year) => (
                         <button
                           key={year}
@@ -635,7 +654,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
           </div>
 
           {/* Days of Week */}
-          <div className="grid grid-cols-7 border-b border-gray-200 ">
+          <div className="grid grid-cols-7">
             {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
               <div key={index} className="p-2 text-center text-xs font-medium text-gray-600">
                 {day}
@@ -668,7 +687,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
                     }
                     ${
                       day.isSelected && !day.isToday
-                        ? "bg-pink-100 text-gray-800 ring-2 ring-pink-300 scale-105"
+                        ? "bg-pink-100 text-gray-800 ring-2 ring-sky-600 scale-105"
                         : ""
                     }
                     ${hasEntries && !day.isSelected && !day.isToday ? "bg-gray-100" : ""}
@@ -697,7 +716,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
         </div>
 
         {/* Selected Date Entries */}
-       <div className="rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+<div className="w-full lg:w-1/2 rounded-2xl shadow-md border border-gray-200 overflow-hidden">
   {/* Date and Entry in a single row */}
   <div className="flex flex-col">
     {/* Entries List - Now on the right */}
@@ -725,14 +744,14 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
       </div>
 
       {/* Entries Section */}
-      <div className="flex-1 p-4 space-y-4 max-h-96 overflow-y-auto custom-scrollbar">
+      <div className="flex-1 p-4 space-y-4 max-h-96 overflow-y-auto">
         {selectedDateEntries.map((entry, index) => {
           const isExpanded = expandedEntry === (entry._id || entry.id);
 
           return (
             <div
               key={entry._id || entry.id || index}
-              className="p-4 rounded-xl border border-gray-200 shadow hover:shadow-md transition cursor-pointer group"
+              className="p-4 rounded-xl transition cursor-pointer group"
               onClick={() => handleEntryClick(entry)}
             >
               {/* Title & Actions */}
@@ -822,15 +841,15 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
 
       {showEntryModal && (
   <div className="fixed inset-0 bg-amber-50/80 backdrop-blur-sm flex items-center justify-center p-4 z-60 font-serif">
-    <div className="bg-[#faf6eb] rounded-xl w-full max-w-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border-2 border-amber-200">
+    <div className="bg-[#faf6eb] rounded-xl w-full max-w-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border-2 border-sky-300">
       {/* Diary-style header with date and controls */}
-      <div className="flex items-start justify-between mb-6 border-b-2 border-amber-300 pb-4">
+      <div className="flex items-start justify-between mb-6 border-b-2 border-sky-300 pb-4">
         <div className="flex-1">
           <h5 className="text-2xl font-semibold text-amber-900 mb-2">
             {editingEntry ? "Edit Memory" : "New Memory"}
           </h5>
           <div className="flex items-center gap-4">
-            <div className="bg-amber-100 px-4 py-2 rounded-lg border border-amber-200">
+            <div className="bg-slate-100 px-4 py-2 rounded-lg border border-sky-300">
               <p className="text-lg font-medium text-amber-800">
                 {selectedDate.toLocaleDateString("en-US", {
                   weekday: "long",
@@ -851,7 +870,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               <select
                 value={entryType}
                 onChange={(e) => setEntryType(e.target.value)}
-                className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1 text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="bg-amber-50 border border-sky-300 rounded-lg px-3 py-1 text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
               >
                 <option value="memory">Memory</option>
                 <option value="mood">Mood</option>
@@ -895,7 +914,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               value={newEntry}
               onChange={(e) => setNewEntry(e.target.value)}
               placeholder={`Dear Diary, today I want to remember...`}
-              className="w-full p-4 bg-amber-50 border border-amber-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-amber-300 min-h-[200px] text-amber-900 placeholder-amber-400 leading-relaxed"
+              className="w-full p-4 bg-amber-50 border border-sky-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[200px] text-amber-900 placeholder-sky-500 leading-relaxed"
               rows={8}
               autoFocus
             />
@@ -954,7 +973,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
                   priority: e.target.value,
                 }))
               }
-              className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+              className="w-full p-3 bg-amber-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -973,7 +992,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
                   color: e.target.value,
                 }))
               }
-              className="w-full h-12 border border-amber-200 rounded-lg cursor-pointer"
+              className="w-full h-12 border border-sky-300 rounded-lg cursor-pointer"
             />
           </div>
 
@@ -1006,7 +1025,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
                     reminderTime: e.target.value,
                   }))
                 }
-                className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                className="w-full p-3 bg-amber-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
               />
             </div>
           )}
@@ -1014,7 +1033,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-3 mt-8 pt-4 border-t-2 border-amber-200">
+      <div className="flex gap-3 mt-8 pt-4 border-t-2 border-sky-300">
         <button
           onClick={() => {
             setShowEntryModal(false)
@@ -1031,14 +1050,14 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
               color: "#D97706",
             })
           }}
-          className="flex-1 py-3 px-4 border border-amber-300 rounded-xl text-amber-700 hover:bg-amber-50 transition-colors font-medium"
+          className="flex-1 py-3 px-4 border border-sky-400 rounded-xl text-amber-700 hover:bg-amber-50 transition-colors font-medium"
         >
           Cancel
         </button>
         <button
           onClick={editingEntry ? updateEntry : addEntry}
           disabled={!newEntry.trim() || saving}
-          className="flex-1 py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl hover:shadow-md transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="flex-1 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl hover:shadow-md transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {saving ? (
             <>
@@ -1100,7 +1119,7 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
       <BottomNavigation />
 
       {/* Custom Styles */}
-      <style jsx>{`
+      <style>{`
        body {
           background: ${
             appliedTheme?.url 
@@ -1126,10 +1145,6 @@ const CalendarComponent = ({ onClose, selectedTheme }) => {
           background-attachment: fixed !important;
         }
       
-        /* Custom scrollbar */
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
 
         .custom-scrollbar::-webkit-scrollbar-track {
           background: #f1f5f9;
