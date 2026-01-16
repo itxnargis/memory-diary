@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import apiService from "../services/api"
 import BottomNavigation from "../components/BottomNav"
 import LoadingScreen from "../components/LoadingScreen"
+import banner from "../assets/empty.png"
 
 const DiaryPage = () => {
   const { user, logout } = useAuth()
@@ -594,8 +595,8 @@ const DiaryPage = () => {
           <div className="flex items-center justify-between">
             <button
               onClick={handleBack}
-              className="flex items-center justify-center w-18 h-9 rounded-lg text-xs md:text-sm font-medium border border-slate-200 hover:bg-slate-800 hover:text-slate-50 transition-all duration-200"
-            >
+              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
+          >
               <ArrowLeft className="w-4 h-4" />
               Back
             </button>
@@ -607,10 +608,8 @@ const DiaryPage = () => {
 
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 px-3 py-2 rounded-full border border-slate-200 
-             text-slate-600 hover:text-red-600 
-             hover:bg-red-50 transition"
-            >
+              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-red-600 transition-colors duration-200 shadow-sm"
+          >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline text-sm">Logout</span>
             </button>
@@ -664,32 +663,66 @@ const DiaryPage = () => {
         </div>
       </header>
 
-      <main className="max-w-full mx-auto p-2 md:p-4 overflow-y-auto h-[calc(100vh-180px)] md:h-[calc(100vh-200px)]">
-        {entries.length === 0 ? (
-          <div className="flex justify-center items-center min-h-[60vh]">
-            <div className="text-center bg-white/90 backdrop-blur-sm p-6 md:p-12 rounded-2xl shadow-2xl border border-white/20 max-w-[350px] md:max-w-[400px]">
-              <Camera size={40} className="md:size-[48px] text-gray-400 mb-4 md:mb-6 mx-auto" />
-              <h3 className="text-xl md:text-2xl font-semibold text-gray-800 mb-2 md:mb-3">Create Your First Memory</h3>
-              <p className="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
-                Every journey begins with a single moment. Capture yours today.
-              </p>
-              <button
-                onClick={() => navigate("/add-entry")}
-                className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-2.5 md:px-8 md:py-3 rounded-full text-sm md:text-base font-semibold cursor-pointer transition-all duration-300 shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
-              >
-                Start Writing
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            {viewMode === 'slides' && renderSlidesView()}
-            {viewMode === 'polaroid' && renderPolaroidView()}
-            {viewMode === 'timeline' && renderTimelineView()}
-            {viewMode === 'grid' && renderGridView()}
-          </>
-        )}
-      </main>
+<main
+  className="
+    px-3 md:px-6
+    overflow-y-auto md:overflow-hidden
+    h-[calc(100vh-160px)]
+    md:h-[calc(100vh-120px)]
+  "
+>
+  {entries.length === 0 ? (
+    <div className="flex items-center justify-center h-full">
+
+      <div className="relative w-full max-w-[360px] md:max-w-[420px]">
+
+        <img
+          src={banner}
+          alt="memory diary"
+          className="w-full rounded-3xl object-cover max-h-[320px] md:max-h-[420px]"
+        />
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-3 leading-snug">
+            This is your space.
+          </h2>
+
+          <p className="text-gray-700 text-sm md:text-base leading-relaxed mb-6">
+            A quiet place to write your thoughts, moments, feelings — just for you.
+          </p>
+
+          <button
+            onClick={() => navigate("/add-entry")}
+            className="rounded-xl bg-black/90 text-white px-6 py-3 text-sm md:text-base font-medium tracking-wide active:scale-95 transition"
+          >
+            Write your first memory
+          </button>
+        </div>
+
+        {/* BOTTOM TEXT */}
+        <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
+          <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
+            No likes.  
+            No pressure.  
+            Just you.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  ) : (
+    <>
+      {viewMode === "slides" && renderSlidesView()}
+      {viewMode === "polaroid" && renderPolaroidView()}
+      {viewMode === "timeline" && renderTimelineView()}
+      {viewMode === "grid" && renderGridView()}
+    </>
+  )}
+</main>
+
+
+
+
 
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-sm">

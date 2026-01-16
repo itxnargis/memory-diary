@@ -67,7 +67,7 @@ const WelcomeHero = ({ onStart }) => {
         <div className="flex-shrink-0 text-center pb-4 sm:pb-8">
           <button
             onClick={handleStartClick}
-            className="group bg-gradient-to-r from-sky-700 to-blue-700 text-white px-10 py-4 rounded-full text-base sm:text-lg font-light tracking-wide hover:from-amber-800 hover:to-orange-800 transition-all duration-300 shadow-lg hover:shadow-xl active:scale-95 mb-4"
+            className="group bg-gradient-to-r from-sky-700 to-blue-700 text-white px-10 py-4 rounded-full text-base sm:text-lg font-light tracking-wide hover:from-sky-800 hover:to-blue-800 transition-all duration-300 shadow-lg hover:shadow-xl active:scale-95 mb-4"
           >
             Start Writing
           </button>

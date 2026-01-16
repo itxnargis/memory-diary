@@ -78,6 +78,28 @@ export default function AddEntryPage() {
     deleteDrawing,
   } = useEntryForm(textareaRef)
 
+  const [selectedTheme, setSelectedTheme] = useState(null)
+
+  useEffect(() => {
+    loadTheme()
+  }, [])
+
+  const loadTheme = async () => {
+    try {
+      const userTheme = await apiService.getUserTheme()
+      if (userTheme) {
+        setSelectedTheme(userTheme)
+        return
+      }
+      const savedTheme = localStorage.getItem("selectedTheme")
+      if (savedTheme) {
+        setSelectedTheme(JSON.parse(savedTheme))
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   useEffect(() => {
     if (isEditMode && editEntryId) {
       loadEntryForEdit(editEntryId)
@@ -198,10 +220,10 @@ export default function AddEntryPage() {
   const isImageUrl = selectedBackground.startsWith("/")
   const backgroundStyle = isImageUrl
     ? {
-        backgroundImage: `url(${selectedBackground})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }
+      backgroundImage: `url(${selectedBackground})`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    }
     : {}
 
   const [activeInteraction, setActiveInteraction] = useState("none")
@@ -292,26 +314,52 @@ export default function AddEntryPage() {
     return <span className="text-lg">{emojiMap[emotion] || "😊"}</span>
   }
 
+  const getMainBackgroundStyle = () => {
+    if (selectedTheme?.url) {
+      return {
+        backgroundImage: `linear-gradient(rgba(250,245,255,0.7), rgba(243,232,255,0.7)), url(${selectedTheme.url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        minHeight: "100vh",
+      }
+    }
+    return {
+      background: "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)",
+      minHeight: "100vh",
+    }
+  }
+
+
   return (
     <div
-      className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`}
-      style={{ ...backgroundStyle, overflow: 'visible' }}
+      className="min-h-screen flex flex-col font-serif relative"
+      style={getMainBackgroundStyle()}
     >
-      <header className="shadow-md">
+
+      <header
+        className="relative shadow-md"
+      // style={{
+      //   backgroundColor: "rgba(255,255,255,0.25)", // translucent light overlay
+      //   backdropFilter: "blur(8px)",
+      //   WebkitBackdropFilter: "blur(8px)",
+      // }}
+      >
+
         <div className="flex items-center justify-between p-4">
           <button
             onClick={handleBack}
-            className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
           >
-            <ArrowLeft className={`w-5 h-5 ${selectedTextColor}`} />
-            <span className={selectedTextColor}>Back</span>
+            <ArrowLeft className={`w-5 h-5`} />
+            <span >Back</span>
           </button>
 
-          <h1 className={`text-xl font-semibold ${selectedTextColor}`}>{isEditMode ? "Edit Entry" : "New Entry"}</h1>
+          <h1 className={`text-xl font-semibold text-sky-700`}>{isEditMode ? "Edit Entry" : "New Entry"}</h1>
 
           <button
             onClick={handleSave}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-50 transition-all ${selectedTextColor}`}
+            className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-green-600 transition-colors duration-200 shadow-sm"
           >
             <Save className="w-4 h-4" />
             <span>{isEditMode ? "Update" : "Save"}</span>
@@ -349,8 +397,7 @@ export default function AddEntryPage() {
                 className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
               >
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-                  style={{ backgroundColor: dynamicAccentColor }}
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold bg-sky-700"
                 >
                   <CalendarIcon className="w-5 h-5" />
                 </div>
@@ -366,11 +413,7 @@ export default function AddEntryPage() {
                     {selectedDate.getFullYear()}
                     {isToday(selectedDate) && (
                       <span
-                        className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium"
-                        style={{
-                          backgroundColor: `${dynamicAccentColor}20`,
-                          color: dynamicAccentColor,
-                        }}
+                        className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-sky-600"
                       >
                         Today
                       </span>
@@ -378,8 +421,7 @@ export default function AddEntryPage() {
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform ${showCalendar ? "rotate-180" : ""}`}
-                  style={{ color: dynamicAccentColor }}
+                  className={`w-4 h-4 transition-transform text-sky-600 ${showCalendar ? "rotate-180" : ""}`}
                 />
               </button>
             </div>
@@ -413,11 +455,13 @@ export default function AddEntryPage() {
                 className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
               >
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-                  style={{ backgroundColor: selectedMood ? selectedMood.color : dynamicAccentColor }}
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold ${selectedMood ? '' : 'bg-sky-700'
+                    }`}
+                  style={selectedMood ? { backgroundColor: selectedMood.color } : {}}
                 >
                   {selectedMood ? getMoodDisplay() : <Heart className="w-5 h-5" />}
                 </div>
+
                 <div className="text-left flex-1">
                   <div className={`text-sm font-semibold ${selectedTextColor} ${selectedFont}`}>
                     {selectedMood ? selectedMood.name : "Select Mood"}
@@ -427,8 +471,7 @@ export default function AddEntryPage() {
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform ${showMoodPanel ? "rotate-180" : ""}`}
-                  style={{ color: dynamicAccentColor }}
+                  className={`w-4 h-4 transition-transform text-sky-600 ${showMoodPanel ? "rotate-180" : ""}`}
                 />
               </button>
             </div>
@@ -575,9 +618,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-              className={`p-3 rounded-xl transition-all ${
-                showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showBackgrounds ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Palette className="w-6 h-6" />
             </button>
@@ -640,9 +682,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowEmojis, showEmojis)}
-              className={`p-3 rounded-xl transition-all ${
-                showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showEmojis ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Smile className="w-6 h-6" />
             </button>
@@ -663,9 +704,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowFonts, showFonts)}
-              className={`p-3 rounded-xl transition-all ${
-                showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showFonts ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Type className="w-6 h-6" />
             </button>
@@ -686,9 +726,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowStickers, showStickers)}
-              className={`p-3 rounded-xl transition-all ${
-                showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showStickers ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Sticker className="w-6 h-6" />
             </button>
@@ -709,9 +748,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={enterDrawingMode}
-              className={`p-3 rounded-xl transition-all ${
-                isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${isDrawingMode ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <PenTool className="w-6 h-6" />
             </button>
@@ -732,9 +770,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-              className={`p-3 rounded-xl transition-all ${
-                showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showBulletPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <List className="w-6 h-6" />
             </button>
@@ -755,9 +792,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowRecordingTools, showRecordingTools)}
-              className={`p-3 rounded-xl transition-all ${
-                showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showRecordingTools || isRecording ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Mic className="w-6 h-6" />
             </button>
@@ -778,9 +814,8 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-              className={`p-3 rounded-xl transition-all ${
-                showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              className={`p-3 rounded-xl transition-all ${showHashtagPanel ? "bg-purple-100 text-purple-600" : "text-gray-600 hover:bg-gray-100"
+                }`}
             >
               <Hash className="w-6 h-6" />
             </button>
@@ -878,7 +913,7 @@ export default function AddEntryPage() {
       />
     </div>
   )
-}"use client"
+}
 
 import { useRef, useState, useEffect } from "react"
 import {
@@ -920,18 +955,18 @@ import apiService from "../services/api"
 import { MOOD_COMPONENTS } from "../components/MoodComponents"
 
 // Mobile-friendly tooltip component
-const MobileTooltip = ({ 
-  children, 
-  tooltip, 
-  className = "", 
+const MobileTooltip = ({
+  children,
+  tooltip,
+  className = "",
   tooltipClassName = "",
-  position = "top" 
+  position = "top"
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [touchStartTime, setTouchStartTime] = useState(null);
   const timeoutRef = useRef(null);
   const longPressTimeoutRef = useRef(null);
-  
+
   // Clear timeouts on unmount
   useEffect(() => {
     return () => {
@@ -942,7 +977,7 @@ const MobileTooltip = ({
 
   const handleTouchStart = (e) => {
     setTouchStartTime(Date.now());
-    
+
     // Long press detection (500ms)
     longPressTimeoutRef.current = setTimeout(() => {
       setShowTooltip(true);
@@ -955,12 +990,12 @@ const MobileTooltip = ({
 
   const handleTouchEnd = (e) => {
     const touchDuration = touchStartTime ? Date.now() - touchStartTime : 0;
-    
+
     // Clear long press timeout
     if (longPressTimeoutRef.current) {
       clearTimeout(longPressTimeoutRef.current);
     }
-    
+
     // If it was a short tap (less than 500ms), don't show tooltip
     if (touchDuration < 500) {
       // Let the normal click event proceed
@@ -1003,24 +1038,24 @@ const MobileTooltip = ({
       >
         {children}
       </div>
-      
+
       {/* Desktop hover tooltip */}
       <div className={`absolute ${getPositionClasses()} opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none hidden md:block`}
-           style={{ zIndex: 10001 }}>
+        style={{ zIndex: 10001 }}>
         <div className={`bg-white rounded-xl shadow-2xl border border-gray-200 p-3 w-56 ${tooltipClassName}`}>
           {tooltip}
         </div>
       </div>
-      
+
       {/* Mobile touch tooltip */}
       {showTooltip && (
         <div className={`fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center md:hidden`}
-             style={{ zIndex: 9999 }}
-             onClick={hideTooltip}>
+          style={{ zIndex: 9999 }}
+          onClick={hideTooltip}>
           <div className="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 mx-4 max-w-sm"
-               onClick={(e) => e.stopPropagation()}>
+            onClick={(e) => e.stopPropagation()}>
             {tooltip}
-            <button 
+            <button
               onClick={hideTooltip}
               className="mt-3 w-full px-4 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
             >
