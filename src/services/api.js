@@ -9,7 +9,7 @@ class SecureApiService {
     this.api = axios.create({
       baseURL: this.baseURL,
       withCredentials: true,
-      timeout: 10000,
+      timeout: 30000,
     })
 
     this.setupInterceptors()
