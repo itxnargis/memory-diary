@@ -13,13 +13,19 @@ const WelcomeHero = ({ onStart }) => {
     }
   }, [letterIndex]);
 
-  const handleStartClick = () => {
-    if (onStart) {
-      onStart();
+ const handleStartClick = async () => {
+  try {
+    const savedTheme = localStorage.getItem("selectedTheme")
+
+    if (savedTheme) {
+      window.location.href = "/diary"
     } else {
-      window.location.href = '/theme-selector';
+      window.location.href = "/theme-selector"
     }
-  };
+  } catch {
+    window.location.href = "/diary"
+  }
+}
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-gradient-to-br from-amber-50 via-rose-50 to-orange-50">

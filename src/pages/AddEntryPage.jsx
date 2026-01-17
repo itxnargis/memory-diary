@@ -333,8 +333,9 @@ export default function AddEntryPage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col font-serif relative"
-      style={getMainBackgroundStyle()}
+      className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`}
+
+      style={{ ...backgroundStyle, overflow: 'visible' }}
     >
 
       <header
