@@ -100,6 +100,18 @@ class SecureApiService {
     return data
   }
 
+  async googleLogin(googleToken) {
+  const data = await this.request("POST", "/auth/google", {
+    data: { googleToken },
+  })
+
+  this.setAccessToken(data.accessToken)
+  localStorage.setItem("user", JSON.stringify(data.user))
+
+  return data
+}
+
+
   async register(userData) {
     const data = await this.request("POST", "/auth/register", { data: userData })
     this.setAccessToken(data.accessToken)

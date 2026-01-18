@@ -3,6 +3,17 @@ import { Eye, EyeOff, Mail, Lock, BookOpen } from "lucide-react"
 import apiService from "../../services/api"
 import { useAuth } from "../../context/AuthContext"
 import ForgotPassword from "./ForgotPassword"
+import { GoogleLogin } from "@react-oauth/google"
+
+// Google SVG Icon Component
+const GoogleIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
+    <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
+    <path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707 0-.593.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+    <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+  </svg>
+)
 
 const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
   const { login } = useAuth()
@@ -15,6 +26,16 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
   const [error, setError] = useState("")
   const [lockoutInfo, setLockoutInfo] = useState(null)
   const [showForgot, setShowForgot] = useState(false)
+
+  const handleGoogleLogin = async () => {
+    try {
+      // Redirect to backend Google OAuth endpoint
+      window.location.href = `${apiService.baseURL}/auth/google`
+    } catch (error) {
+      console.error("Google login error:", error)
+      setError("Failed to initiate Google login. Please try again.")
+    }
+  }
 
   const handleChange = (e) => {
     setFormData({
@@ -146,6 +167,47 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
             </button>
           </form>
 
+          <div className="my-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-4 bg-white text-gray-500">Or</span>
+              </div>
+            </div>
+          </div>
+
+         <div className="mb-6">
+  <GoogleLogin
+    onSuccess={async (credentialResponse) => {
+      try {
+        const res = await apiService.googleLogin(
+          credentialResponse.credential
+        )
+        login(res.user, res.accessToken)
+      } catch (err) {
+        console.error(err)
+        setError("Google login failed")
+      }
+    }}
+    onError={() => setError("Google Sign-In failed")}
+    useOneTap={false}
+    render={(renderProps) => (
+      <button
+        type="button"
+        onClick={renderProps.onClick}
+        disabled={renderProps.disabled || loading}
+        className="w-full bg-white border-2 border-gray-200 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-50 hover:border-gray-300 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-sm"
+      >
+        <GoogleIcon />
+        <span className="text-gray-800 font-semibold">
+          Continue with Google
+        </span>
+      </button>
+    )}
+  />
+</div>
           <div className="mt-6 pt-6 border-t border-gray-100">
             <p className="text-center text-gray-600 text-sm">
               Don't have an account?{" "}
