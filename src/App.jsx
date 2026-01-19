@@ -11,6 +11,7 @@ import SecureRegister from "./components/auth/SecureRegistration"
 import ImagesPage from "./pages/ImagesPage"
 import MoodAnalysis from "./pages/MoodAnalysis"
 import MoodPage from "./pages/MoodPage"
+import ResetPassword from "./components/auth/ResetPassword"
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth()
@@ -61,7 +62,7 @@ function App() {
         <Routes>
           <Route path="/login" element={<AuthWrapper />} />
           <Route path="/register" element={<AuthWrapper />} />
-          <Route path="/reset-password" element={<AuthWrapper />} />
+           <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-password" element={<AuthWrapper />} />
           <Route path="/forgot-password" element={<AuthWrapper />} />
           <Route path="/" element={<MemoryDiary />} />
