@@ -1,12 +1,14 @@
 import { useState } from "react"
 import { Mail, ArrowLeft, CheckCircle, AlertTriangle, BookOpen } from "lucide-react"
 import apiService from "../../services/api"
+import { useNavigate } from "react-router-dom"
 
-const ForgotPassword = ({ onBack }) => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState("")
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
+  const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -44,7 +46,7 @@ const ForgotPassword = ({ onBack }) => {
               </div>
 
               <button
-                onClick={onBack}
+                onClick={() => navigate("/login")}
                 className="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all flex items-center justify-center gap-2"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -108,7 +110,7 @@ const ForgotPassword = ({ onBack }) => {
           <div className="mt-6 pt-6 border-t border-gray-100">
             <div className="text-center">
               <button
-                onClick={onBack}
+                onClick={() => navigate("/login")}
                 className="text-gray-600 hover:text-gray-700 font-medium transition-colors flex items-center justify-center gap-2 mx-auto text-sm"
               >
                 <ArrowLeft className="w-4 h-4" />

@@ -3,8 +3,7 @@ import { Eye, EyeOff, Mail, Lock, User, BookOpen } from "lucide-react"
 import apiService from "../../services/api"
 import { useAuth } from "../../context/AuthContext"
 import { GoogleLogin } from "@react-oauth/google"
-
-
+import { useNavigate } from "react-router-dom"
 
 // Google SVG Icon Component
 const GoogleIcon = () => (
@@ -30,6 +29,7 @@ const SecureRegister = ({ onSwitchToLogin }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const navigate = useNavigate()
   const [passwordStrength, setPasswordStrength] = useState({
     score: 0,
     feedback: [],
@@ -118,6 +118,7 @@ const SecureRegister = ({ onSwitchToLogin }) => {
       localStorage.setItem("user", JSON.stringify(response.user))
 
       login(response.user, response.accessToken)
+      navigate("/diary")
     } catch (error) {
       console.error("Registration error:", error)
       setError(error.message || "Registration failed")
@@ -152,6 +153,7 @@ const SecureRegister = ({ onSwitchToLogin }) => {
           credentialResponse.credential
         )
         login(res.user, res.accessToken)
+        navigate("/diary")
       } catch (err) {
         console.error(err)
         setError("Google login failed")
@@ -338,7 +340,7 @@ const SecureRegister = ({ onSwitchToLogin }) => {
             <p className="text-center text-gray-600 text-sm">
               Already have an account?{" "}
               <button
-                onClick={onSwitchToLogin}
+                onClick={() => navigate("/login")}
                 className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
               >
                 Sign in

@@ -2,8 +2,9 @@ import { useState } from "react"
 import { Eye, EyeOff, Mail, Lock, BookOpen } from "lucide-react"
 import apiService from "../../services/api"
 import { useAuth } from "../../context/AuthContext"
-import ForgotPassword from "./ForgotPassword"
 import { GoogleLogin } from "@react-oauth/google"
+import { useNavigate } from "react-router-dom"
+
 
 // Google SVG Icon Component
 const GoogleIcon = () => (
@@ -25,7 +26,8 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [lockoutInfo, setLockoutInfo] = useState(null)
-  const [showForgot, setShowForgot] = useState(false)
+  const navigate = useNavigate()
+
 
   const handleGoogleLogin = async () => {
     try {
@@ -46,10 +48,6 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
     setLockoutInfo(null)
   }
 
-  if (showForgot) {
-    return <ForgotPassword onBack={() => setShowForgot(false)} />
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
@@ -59,6 +57,7 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
     try {
       const response = await apiService.login(formData.email, formData.password)
       login(response.user, response.accessToken)
+      navigate("/diary")
     } catch (error) {
       console.error("Login error:", error)
 
@@ -145,7 +144,7 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
             <div className="text-right">
               <button
                 type="button"
-                onClick={() => setShowForgot(true)}
+                onClick={() => navigate("/forgot-password")}
                 className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
               >
                 Forgot password?
@@ -186,6 +185,7 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
           credentialResponse.credential
         )
         login(res.user, res.accessToken)
+        navigate("/diary")
       } catch (err) {
         console.error(err)
         setError("Google login failed")
@@ -212,7 +212,7 @@ const EnhancedSecureLogin = ({ onSwitchToRegister }) => {
             <p className="text-center text-gray-600 text-sm">
               Don't have an account?{" "}
               <button
-                onClick={onSwitchToRegister}
+               onClick={() => navigate("/register")}
                 className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
               >
                 Create one
