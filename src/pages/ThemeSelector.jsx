@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight, Check, ArrowLeft, BookOpen } from "lucide-react"
 import { useNavigate } from "react-router-dom"
@@ -106,7 +106,7 @@ const ThemeSelector = () => {
             <span className="text-sm font-medium hidden sm:inline">Back to Diary</span>
             <span className="text-sm font-medium sm:hidden">Back</span>
           </button>
-          
+
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-white" />
             <h1 className="text-lg md:text-xl font-semibold text-white">
@@ -114,7 +114,7 @@ const ThemeSelector = () => {
               <span className="sm:hidden">Select Theme</span>
             </h1>
           </div>
-          
+
           <div className="w-24"></div>
         </div>
 
@@ -163,8 +163,8 @@ const ThemeSelector = () => {
                         setSelectedTheme(themes[index])
                       }}
                       className={`w-2 h-2 rounded-full transition-all duration-200 flex-shrink-0 ${
-                        index === currentIndex 
-                          ? "bg-sky-600 w-8" 
+                        index === currentIndex
+                          ? "bg-sky-600 w-8"
                           : "bg-neutral-300 hover:bg-neutral-400"
                       }`}
                     />
