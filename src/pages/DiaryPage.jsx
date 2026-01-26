@@ -295,13 +295,13 @@ const DiaryPage = () => {
 
                 <div className="px-6 h-[calc(100%-140px)] flex flex-col overflow-hidden">
                   {entry.title && entry.title !== "Untitled Entry" && (
-                    <h3 className="text-xl font-semibold text-gray-800 mb-4 text-center border-b border-dashed border-black/10 pb-2">
+                    <h3 className="text-xl font-semibold text-sky-800 mb-4 text-center border-b border-dashed border-black/10 pb-2">
                       {entry.title}
                     </h3>
                   )}
 
                   <div className="flex-grow mb-4 overflow-y-auto max-h-[200px]">
-                    <div className="text-gray-600 leading-relaxed text-base text-justify hyphens-auto m-0">
+                    <div className="text-sky-600 leading-relaxed text-base text-justify hyphens-auto m-0">
                       {isActive && isExpanded ? (
                         <div className="max-h-none overflow-y-auto">
                           {entry.content}
@@ -361,7 +361,7 @@ const DiaryPage = () => {
 
                 {isActive && (
                   <>
-                    <div className="absolute w-16 h-7 bg-white/80 border border-black/10 z-40 top-5 left-8 -rotate-[15deg] shadow-sm origin-center"></div>
+                    {/* <div className="absolute w-16 h-7 bg-white/80 border border-black/10 z-40 top-5 left-8 -rotate-[15deg] shadow-sm origin-center"></div> */}
                     <div className="absolute w-16 h-7 bg-white/80 border border-black/10 z-40 bottom-7 right-10 rotate-[12deg] shadow-sm origin-center"></div>
                   </>
                 )}
@@ -450,7 +450,7 @@ const DiaryPage = () => {
                 <div className="text-xs text-gray-500 mb-1">
                   {month} {day}, {year}
                 </div>
-                <div className="text-sm font-semibold text-gray-800 mb-3">
+                <div className="text-sm font-semibold text-sky-800 mb-3">
                   {entry.title || 'Untitled'}
                 </div>
 
@@ -498,7 +498,7 @@ const DiaryPage = () => {
                 }}
               >
                 <div className="flex justify-between items-center mb-3 md:mb-4">
-                  <span className="text-xs md:text-sm font-semibold text-indigo-500">
+                  <span className="text-xs md:text-sm font-semibold text-sky-700">
                     {month} {day}, {year}
                   </span>
                   {entry.mood && (
@@ -508,7 +508,7 @@ const DiaryPage = () => {
                     ></div>
                   )}
                 </div>
-                <h3 className="text-base md:text-lg font-semibold text-blue-100 mb-2 md:mb-3">
+                <h3 className="text-base md:text-lg font-semibold text-sky-600 mb-2 md:mb-3">
                   {entry.title || 'Untitled Memory'}
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm md:text-base mb-3 md:mb-4">
@@ -549,7 +549,7 @@ const DiaryPage = () => {
               onClick={() => handleEntryClick(entry)}
             >
               <div className="flex justify-between items-center mb-3 md:mb-4">
-                <div className="text-base md:text-lg font-semibold text-indigo-500">
+                <div className="text-base md:text-lg font-semibold text-sky-700">
                   {month} {day}
                 </div>
                 {entry.mood && (
@@ -621,8 +621,8 @@ const DiaryPage = () => {
               <button
                 onClick={() => handleViewModeChange('slides')}
                 className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'slides'
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'bg-sky-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
                   }`}
               >
                 <BookOpen size={14} className="md:size-[16px]" />
@@ -631,8 +631,8 @@ const DiaryPage = () => {
               <button
                 onClick={() => handleViewModeChange('polaroid')}
                 className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'polaroid'
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'bg-sky-860 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
                   }`}
               >
                 <Camera size={14} className="md:size-[16px]" />
@@ -641,8 +641,8 @@ const DiaryPage = () => {
               <button
                 onClick={() => handleViewModeChange('timeline')}
                 className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'timeline'
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'bg-sky-860 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
                   }`}
               >
                 <List size={14} className="md:size-[16px]" />
@@ -651,8 +651,8 @@ const DiaryPage = () => {
               <button
                 onClick={() => handleViewModeChange('grid')}
                 className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'grid'
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'bg-sky-800 text-white'
+                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
                   }`}
               >
                 <Grid3X3 size={14} className="md:size-[16px]" />
@@ -702,8 +702,8 @@ const DiaryPage = () => {
         {/* BOTTOM TEXT */}
         <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
           <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
-            No likes.  
-            No pressure.  
+            No likes.
+            No pressure.
             Just you.
           </p>
         </div>
@@ -763,4 +763,4 @@ const DiaryPage = () => {
   )
 }
 
-export default DiaryPage 
+export default DiaryPage

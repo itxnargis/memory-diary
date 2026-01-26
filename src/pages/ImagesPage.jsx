@@ -167,6 +167,10 @@ const ImageGallery = () => {
     });
   };
 
+   const handleBack = () => {
+    window.history.back()
+  }
+
   if (loading) {
     return (
       <div
@@ -194,26 +198,25 @@ const ImageGallery = () => {
   return (
     <div className="min-h-screen">
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-sky-300/30 rounded-full blur-3xl animate-float"></div>
-        <div className="absolute bottom-20 right-10 w-40 h-40 bg-sky-300/25 rounded-full blur-3xl animate-float-delayed"></div>
-        <div className="absolute top-1/2 left-1/2 w-36 h-36 bg-sky-300/20 rounded-full blur-3xl animate-float-slow"></div>
+        <div className="absolute top-20 left-10 w-32 h-32 bg-sky-600 rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-20 right-10 w-40 h-40 bg-sky-600 rounded-full blur-3xl animate-float-delayed"></div>
+        <div className="absolute top-1/2 left-1/2 w-36 h-36 bg-sky-600 rounded-full blur-3xl animate-float-slow"></div>
       </div>
 
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/75 border-b border-sky-200/60 shadow-sm">
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/75 border-b border-sky-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <button
-              onClick={() => navigate('/diary')}
-              className="group flex items-center gap-2 text-sky-700 hover:text-sky-900 transition-colors"
-            >
-              <div className="p-2 rounded-full bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                <ArrowLeft className="w-4 h-4" />
-              </div>
-              <span className="font-medium text-sm hidden sm:inline">Back</span>
+              onClick={handleBack}
+              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
+          >
+              <ArrowLeft className="w-4 h-4" />
+              Back
             </button>
 
+
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center shadow-sm">
+              <div className="h-8 w-8 rounded-full bg-sky-600 flex items-center justify-center shadow-sm">
                 <Image className="w-4 h-4 text-white" />
               </div>
               <div>
@@ -223,12 +226,12 @@ const ImageGallery = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="text-xs text-sky-800 bg-sky-50 px-3 py-2 rounded-full font-medium border border-sky-200">
+              <div className="text-xs text-sky-800 bg-sky-50 px-3 py-2 rounded-full font-medium border border-sky-600">
                 {filteredMedia.length}
               </div>
               <button
                 onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-                className="p-2 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 transition-colors border border-sky-200"
+                className="p-2 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 transition-colors border border-sky-600"
                 title={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
               >
                 {viewMode === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
@@ -242,14 +245,14 @@ const ImageGallery = () => {
         <div className="mb-8 space-y-6">
           <div className="relative max-w-md mx-auto">
             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-              <Search className="w-5 h-5 text-sky-400" />
+              <Search className="w-5 h-5 text-sky-600" />
             </div>
             <input
               type="text"
               placeholder="Search memories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-white/90 backdrop-blur-sm border border-sky-200 rounded-2xl text-sky-900 placeholder-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-300/50 focus:border-sky-300 transition-all shadow-sm"
+              className="w-full pl-12 pr-4 py-3 bg-white/90 backdrop-blur-sm border border-sky-600 rounded-2xl text-sky-700 placeholder-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-300/50 focus:border-sky-300 transition-all shadow-sm"
             />
           </div>
 
@@ -260,8 +263,8 @@ const ImageGallery = () => {
                 onClick={() => setSelectedCategory(category.key)}
                 className={`group flex items-center gap-2 px-4 py-2 rounded-full border transition-all ${
                   selectedCategory === category.key
-                    ? 'bg-gradient-to-r from-sky-400 to-sky-600 text-white border-transparent shadow-lg shadow-sky-300/25'
-                    : 'bg-white/70 backdrop-blur-sm text-sky-800 hover:bg-white/90 border-sky-200'
+                    ? 'bg-sky-600 text-white border-transparent shadow-lg'
+                    : 'bg-white/70 backdrop-blur-sm text-sky-800 hover:bg-white/90 border-sky-600'
                 }`}
               >
                 {getCategoryIcon(category.key)}
@@ -295,7 +298,7 @@ const ImageGallery = () => {
               </p>
               <button
                 onClick={() => navigate("/add-entry")}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-400 to-sky-600 text-white px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="inline-flex items-center gap-2 bg-sky-600 text-white px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <Sparkles className="w-4 h-4" />
                 Create Entry
@@ -308,14 +311,14 @@ const ImageGallery = () => {
             : "space-y-3"
           }>
             {filteredMedia.map((mediaItem, index) => (
-              <div 
-                key={mediaItem.id || index} 
+              <div
+                key={mediaItem.id || index}
                 className={`group transition-all duration-300 ${
-                  viewMode === 'list' ? 'bg-white/70 backdrop-blur-sm rounded-2xl p-4 border border-sky-200/60 hover:bg-white/80 hover:shadow-lg' : ''
+                  viewMode === 'list' ? 'bg-white/70 backdrop-blur-sm rounded-2xl p-4 border border-sky-600/60 hover:bg-white/80 hover:shadow-lg' : ''
                 }`}
               >
                 <div className={`${viewMode === 'grid'
-                  ? 'bg-white/70 backdrop-blur-sm rounded-2xl shadow-md hover:shadow-xl border border-sky-200/60 overflow-hidden transition-all duration-300 hover:scale-105'
+                  ? 'bg-white/70 backdrop-blur-sm rounded-2xl shadow-md hover:shadow-xl border border-sky-600/60 overflow-hidden transition-all duration-300 hover:scale-105'
                   : 'flex items-center gap-4'
                 }`}>
                   {mediaItem.type === 'audio' ? (
@@ -452,8 +455,8 @@ const ImageGallery = () => {
       <style>{`
         body {
           background: ${
-            selectedTheme?.url 
-              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})` 
+            selectedTheme?.url
+              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})`
               : "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #bae6fd 60%, #7dd3fc 100%)"
           } !important;
           background-size: cover !important;
@@ -464,8 +467,8 @@ const ImageGallery = () => {
         }
         html {
           background: ${
-            selectedTheme?.url 
-              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})` 
+            selectedTheme?.url
+              ? `linear-gradient(rgba(224, 242, 254, 0.88), rgba(186, 230, 253, 0.92)), url(${selectedTheme.url})`
               : "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #bae6fd 60%, #7dd3fc 100%)"
           } !important;
           background-size: cover !important;

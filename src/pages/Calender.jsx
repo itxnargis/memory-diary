@@ -528,7 +528,7 @@ if (loading) {
             {/* Calendar grid - subtle pulse */}
             <div className="flex-1 p-2 grid grid-cols-3 gap-1">
               {[...Array(6)].map((_, i) => (
-                <div 
+                <div
                   key={i}
                   className="bg-gray-100 rounded-sm animate-pulse"
                   style={{ animationDelay: `${i * 0.1}s` }}
@@ -561,11 +561,12 @@ if (loading) {
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
         <div className="flex items-center justify-between p-3 px-4">
           <button
-            onClick={handleBack}
-            className="p-2 hover:bg-gray-100 rounded-full text-gray-700 transition-colors"
+              onClick={handleBack}
+              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
           >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
 
           <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
                         <BookOpenCheck className="w-5 h-5 text-sky-600" />
@@ -574,7 +575,7 @@ if (loading) {
 
           <button
             onClick={() => setShowEntryModal(true)}
-            className="p-2 bg-gray-800 hover:bg-gray-900 text-white rounded-full hover:scale-105 transition-transform shadow-md"
+            className="p-2 bg-sky-800 hover:bg-sky-900 text-white rounded-full hover:scale-105 transition-transform shadow-md"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -597,7 +598,7 @@ if (loading) {
                     {monthNames[currentDate.getMonth()]}
                     <ChevronDown className="w-4 h-4" />
                   </button>
-                  
+
                   {showMonthDropdown && (
                     <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
                       {monthNames.map((month, index) => (
@@ -605,8 +606,8 @@ if (loading) {
                           key={month}
                           onClick={() => handleMonthChange(index)}
                           className={`w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors text-sm ${
-                            index === currentDate.getMonth() 
-                              ? 'bg-gray-100 text-gray-900 font-medium' 
+                            index === currentDate.getMonth()
+                              ? 'bg-gray-100 text-gray-900 font-medium'
                               : 'text-gray-700'
                           }`}
                         >
@@ -629,7 +630,7 @@ if (loading) {
                     {currentDate.getFullYear()}
                     <ChevronDown className="w-4 h-4" />
                   </button>
-                  
+
                   {showYearDropdown && (
                     <div className="absolute top-full left-0 mt-1 bg-white z-50 max-h-60 overflow-y-auto">
                       {getAvailableYears().reverse().map((year) => (
@@ -637,8 +638,8 @@ if (loading) {
                           key={year}
                           onClick={() => handleYearChange(year)}
                           className={`w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors text-sm ${
-                            year === currentDate.getFullYear() 
-                              ? 'bg-gray-100 text-gray-900 font-medium' 
+                            year === currentDate.getFullYear()
+                              ? 'bg-gray-100 text-gray-900 font-medium'
                               : 'text-gray-700'
                           }`}
                         >
@@ -682,7 +683,7 @@ if (loading) {
                     }
                     ${
                       day.isToday
-                        ? "bg-gray-800 text-white shadow-md scale-110"
+                        ? "bg-sky-800 text-white shadow-md scale-110"
                         : ""
                     }
                     ${
@@ -716,22 +717,22 @@ if (loading) {
         </div>
 
         {/* Selected Date Entries */}
-<div className="w-full lg:w-1/2 rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+<div className="w-full lg:w-1/2 bg-white/70 backdrop-blur-sm rounded-3xl p-12 shadow-xl border border-sky-200/60 overflow-hidden my-16">
   {/* Date and Entry in a single row */}
   <div className="flex flex-col">
     {/* Entries List - Now on the right */}
-    <div className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="rounded-2xloverflow-hidden">
   {selectedDateEntries.length > 0 ? (
     <div className="flex flex-row">
       {/* Date Sidebar */}
-      <div className="w-20 sm:w-24 md:w-28 flex flex-col items-center justify-center border-r border-gray-200 p-3">
-        <div className="text-4xl font-bold text-gray-800 leading-none">
+      <div className="w-20 sm:w-24 md:w-28 flex flex-col items-center justify-center border-r border-sky-700 p-3">
+        <div className="text-4xl font-bold text-sky-800 leading-none">
           {selectedDate.getDate()}
         </div>
-        <div className="text-sm text-gray-600 mt-1">
+        <div className="text-sm text-sky-600 mt-1">
           {selectedDate.toLocaleDateString("en-US", { weekday: "short" })}
         </div>
-        <div className="text-[11px] text-gray-500">
+        <div className="text-[11px] text-sky-500">
           {selectedDate.toLocaleDateString("en-US", {
             month: "short",
             year: "numeric",
@@ -756,7 +757,7 @@ if (loading) {
             >
               {/* Title & Actions */}
               <div className="flex justify-between items-start mb-2">
-                <h4 className="text-lg font-semibold text-gray-800">
+                <h4 className="text-lg font-semibold text-sky-800">
                   {entry.title && entry.title !== "Untitled Entry"
                     ? entry.title
                     : "Untitled"}
@@ -778,7 +779,7 @@ if (loading) {
               </div>
 
               {/* Content */}
-              <p className="text-md font-normal text-gray-700 leading-relaxed">
+              <p className="text-md font-normal text-sky-700 leading-relaxed">
                 {isExpanded
                   ? entry.text || entry.content
                   : (entry.text || entry.content || "").length > 100
@@ -818,8 +819,8 @@ if (loading) {
   ) : (
     // Empty state
     <div className="text-center py-12">
-      <h4 className="text-lg font-medium text-gray-800">No memories yet</h4>
-      <p className="text-gray-600 text-sm">This day is waiting for your story ✨</p>
+      <h4 className="text-lg font-medium text-sky-800">No memories yet</h4>
+      <p className="text-sky-600 text-sm">This day is waiting for your story ✨</p>
     </div>
   )}
 </div>
@@ -830,8 +831,8 @@ if (loading) {
 
       {/* Click outside to close dropdowns */}
       {(showMonthDropdown || showYearDropdown) && (
-        <div 
-          className="fixed inset-0 z-40" 
+        <div
+          className="fixed inset-0 z-40"
           onClick={() => {
             setShowMonthDropdown(false)
             setShowYearDropdown(false)
@@ -845,32 +846,32 @@ if (loading) {
       {/* Diary-style header with date and controls */}
       <div className="flex items-start justify-between mb-6 border-b-2 border-sky-300 pb-4">
         <div className="flex-1">
-          <h5 className="text-2xl font-semibold text-amber-900 mb-2">
+          <h5 className="text-2xl font-semibold text-sky-900 mb-2">
             {editingEntry ? "Edit Memory" : "New Memory"}
           </h5>
           <div className="flex items-center gap-4">
             <div className="bg-slate-100 px-4 py-2 rounded-lg border border-sky-300">
-              <p className="text-lg font-medium text-amber-800">
+              <p className="text-lg font-medium text-sky-800">
                 {selectedDate.toLocaleDateString("en-US", {
                   weekday: "long",
                   month: "long",
                   day: "numeric",
                 })}
               </p>
-              <p className="text-sm text-amber-600">
+              <p className="text-sm text-sky-600">
                 {selectedDate.toLocaleDateString("en-US", {
                   year: "numeric",
                 })}
               </p>
             </div>
-            
+
             {/* Entry Type Selection */}
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-amber-800">Type:</span>
+              <span className="text-sm font-medium text-sky-800">Type:</span>
               <select
                 value={entryType}
                 onChange={(e) => setEntryType(e.target.value)}
-                className="bg-amber-50 border border-sky-300 rounded-lg px-3 py-1 text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="bg-sky-50 border border-sky-300 rounded-lg px-3 py-1 text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-400"
               >
                 <option value="memory">Memory</option>
                 <option value="mood">Mood</option>
@@ -882,7 +883,7 @@ if (loading) {
             </div>
           </div>
         </div>
-        
+
         <button
           onClick={() => {
             setShowEntryModal(false)
@@ -899,9 +900,9 @@ if (loading) {
               color: "#D97706",
             })
           }}
-          className="p-2 hover:bg-amber-100 rounded-full transition-colors"
+          className="p-2 hover:bg-sky-100 rounded-full transition-colors"
         >
-          <X className="w-6 h-6 text-amber-700" />
+          <X className="w-6 h-6 text-sky-700" />
         </button>
       </div>
 
@@ -914,7 +915,7 @@ if (loading) {
               value={newEntry}
               onChange={(e) => setNewEntry(e.target.value)}
               placeholder={`Dear Diary, today I want to remember...`}
-              className="w-full p-4 bg-amber-50 border border-sky-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[200px] text-amber-900 placeholder-sky-500 leading-relaxed"
+              className="w-full p-4 bg-sky-50 border border-sky-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[200px] text-sky-900 placeholder-sky-500 leading-relaxed"
               rows={8}
               autoFocus
             />
@@ -924,7 +925,7 @@ if (loading) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             {(entryType === "birthday" || entryType === "event") && (
               <div>
-                <label className="block text-sm font-medium text-amber-800 mb-2">
+                <label className="block text-sm font-medium text-sky-800 mb-2">
                   {entryType === "birthday" ? "Person's Name" : "Location"}
                 </label>
                 <input
@@ -936,7 +937,7 @@ if (loading) {
                       [entryType === "birthday" ? "personName" : "location"]: e.target.value,
                     }))
                   }
-                  className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                  className="w-full p-3 bg-sky-50 border border-sky-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-300 text-sky-900"
                   placeholder={entryType === "birthday" ? "Enter person's name" : "Enter location"}
                 />
               </div>
@@ -944,7 +945,7 @@ if (loading) {
 
             {entryType === "countdown" && (
               <div>
-                <label className="block text-sm font-medium text-amber-800 mb-2">Target Date</label>
+                <label className="block text-sm font-medium text-sky-800 mb-2">Target Date</label>
                 <input
                   type="date"
                   value={entryDetails.targetDate}
@@ -954,7 +955,7 @@ if (loading) {
                       targetDate: e.target.value,
                     }))
                   }
-                  className="w-full p-3 bg-amber-50 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                  className="w-full p-3 bg-sky-50 border border-sky-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-300 text-sky-900"
                 />
               </div>
             )}
@@ -964,7 +965,7 @@ if (loading) {
         {/* Right column - metadata */}
         <div className="w-full md:w-64 flex-shrink-0 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-amber-800 mb-2">Priority</label>
+            <label className="block text-sm font-medium text-sky-800 mb-2">Priority</label>
             <select
               value={entryDetails.priority}
               onChange={(e) =>
@@ -973,7 +974,7 @@ if (loading) {
                   priority: e.target.value,
                 }))
               }
-              className="w-full p-3 bg-amber-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+              className="w-full p-3 bg-sky-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-300 text-sky-900"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -982,7 +983,7 @@ if (loading) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-amber-800 mb-2">Mood Color</label>
+            <label className="block text-sm font-medium text-sky-800 mb-2">Mood Color</label>
             <input
               type="color"
               value={entryDetails.color}
@@ -1007,15 +1008,15 @@ if (loading) {
                     reminder: e.target.checked,
                   }))
                 }
-                className="rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                className="rounded border-sky-300 text-sky-600 focus:ring-sky-500"
               />
-              <span className="text-sm font-medium text-amber-800">Set Reminder</span>
+              <span className="text-sm font-medium text-sky-800">Set Reminder</span>
             </label>
           </div>
 
           {entryDetails.reminder && (
             <div>
-              <label className="block text-sm font-medium text-amber-800 mb-2">Reminder Time</label>
+              <label className="block text-sm font-medium text-sky-800 mb-2">Reminder Time</label>
               <input
                 type="datetime-local"
                 value={entryDetails.reminderTime}
@@ -1025,7 +1026,7 @@ if (loading) {
                     reminderTime: e.target.value,
                   }))
                 }
-                className="w-full p-3 bg-amber-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
+                className="w-full p-3 bg-sky-50 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300 text-amber-900"
               />
             </div>
           )}
@@ -1122,8 +1123,8 @@ if (loading) {
       <style>{`
        body {
           background: ${
-            appliedTheme?.url 
-              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})` 
+            appliedTheme?.url
+              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
               : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
           } !important;
           background-size: cover !important;
@@ -1132,11 +1133,11 @@ if (loading) {
           background-attachment: fixed !important;
           min-height: 100vh !important;
         }
-        
+
         html {
           background: ${
-            appliedTheme?.url 
-              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})` 
+            appliedTheme?.url
+              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
               : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
           } !important;
           background-size: cover !important;
@@ -1144,7 +1145,7 @@ if (loading) {
           background-repeat: no-repeat !important;
           background-attachment: fixed !important;
         }
-      
+
 
         .custom-scrollbar::-webkit-scrollbar-track {
           background: #f1f5f9;
