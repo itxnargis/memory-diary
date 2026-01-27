@@ -1,10 +1,9 @@
 "use client"
-import { Heart, Sparkles, Plus, X } from "lucide-react"
-import { useState } from "react"
+import { Heart, ChevronDown, ChevronUp } from "lucide-react"
+import { useState, useEffect } from "react"
 
 // Core emotion types
 const EMOTIONS = ["happy", "sad", "super_happy", "heart_happy", "mood_off", "worried", "angry", "shocked"]
-const STYLES = ["regular", "ghost", "square", "penguin", "rabbit", "only_eyes", "heart"]
 
 // Regular Style Components
 function RegularHappy({ size = 64, isSelected = false }) {
@@ -128,7 +127,6 @@ function RegularShocked({ size = 64, isSelected = false }) {
 function RegularMixed({ size = 64, isSelected = false }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className="drop-shadow-sm">
-      {/* Placeholder for RegularMixed SVG */}
     </svg>
   )
 }
@@ -981,12 +979,12 @@ const MOOD_COMPONENTS = {
     happy: SquareHappy,
     sad: SquareSad,
     super_happy: SquareSuperHappy,
-    heart_happy: RegularHeartHappy, // Placeholder - would need full implementation
-    mood_off: RegularMoodOff, // Placeholder
-    worried: RegularWorried, // Placeholder
-    angry: RegularAngry, // Placeholder
-    shocked: RegularShocked, // Placeholder
-    mixed: RegularMixed, // Placeholder
+    heart_happy: RegularHeartHappy,
+    mood_off: RegularMoodOff,
+    worried: RegularWorried,
+    angry: RegularAngry,
+    shocked: RegularShocked,
+    mixed: RegularMixed,
   },
   penguin: {
     happy: PenguinHappy,
@@ -1035,15 +1033,15 @@ const MOOD_COMPONENTS = {
 }
 
 const MOOD_COLORS = {
-  happy: { color: "#FFE066", bgColor: "#FFF9C4" },
-  sad: { color: "#FFE066", bgColor: "#FFF9C4" },
-  super_happy: { color: "#FFD93D", bgColor: "#FFF8DC" },
-  heart_happy: { color: "#FFB3E6", bgColor: "#FFE4E6" },
-  mood_off: { color: "#D3D3D3", bgColor: "#F5F5F5" },
-  worried: { color: "#F4E4BC", bgColor: "#FFF8E7" },
-  angry: { color: "#FF6B6B", bgColor: "#FFE4E4" },
-  shocked: { color: "#FFA07A", bgColor: "#FFF4E6" },
-  mixed: { color: "#DDA0DD", bgColor: "#F8F0FF" },
+  happy: { color: "#FFE066", bgColor: "#FFFBF0", gradientFrom: "#FFF9E6", gradientTo: "#FFEDD5" },
+  sad: { color: "#A8DADC", bgColor: "#F0F9FA", gradientFrom: "#E0F2F7", gradientTo: "#DBEAFE" },
+  super_happy: { color: "#FFD93D", bgColor: "#FFFDF0", gradientFrom: "#FEF9C3", gradientTo: "#FDE68A" },
+  heart_happy: { color: "#FFB3E6", bgColor: "#FFF5FB", gradientFrom: "#FCE7F3", gradientTo: "#FBCFE8" },
+  mood_off: { color: "#D3D3D3", bgColor: "#F9FAFB", gradientFrom: "#F3F4F6", gradientTo: "#E5E7EB" },
+  worried: { color: "#F4E4BC", bgColor: "#FFFDF7", gradientFrom: "#FEF3C7", gradientTo: "#FDE68A" },
+  angry: { color: "#FF6B6B", bgColor: "#FFF5F5", gradientFrom: "#FEE2E2", gradientTo: "#FECACA" },
+  shocked: { color: "#FFA07A", bgColor: "#FFF8F5", gradientFrom: "#FFEDD5", gradientTo: "#FED7AA" },
+  mixed: { color: "#DDA0DD", bgColor: "#FBF8FF", gradientFrom: "#F3E8FF", gradientTo: "#E9D5FF" },
 }
 
 const EMOTION_NAMES = {
@@ -1058,16 +1056,6 @@ const EMOTION_NAMES = {
   mixed: "Mixed Mood",
 }
 
-const STYLE_NAMES = {
-  regular: "Regular",
-  ghost: "Ghost",
-  square: "Square",
-  penguin: "Penguin",
-  rabbit: "Rabbit",
-  only_eyes: "Only Eyes",
-  heart: "Heart",
-}
-
 function CustomMoodSticker({ emotion, style, isSelected, onClick }) {
   const MoodComponent = MOOD_COMPONENTS[style][emotion]
   const colors = MOOD_COLORS[emotion]
@@ -1075,214 +1063,73 @@ function CustomMoodSticker({ emotion, style, isSelected, onClick }) {
   return (
     <button
       onClick={() =>
-        onClick({ emotion, style, name: EMOTION_NAMES[emotion], color: colors.color, bgColor: colors.bgColor })
+        onClick({
+          emotion,
+          style,
+          name: EMOTION_NAMES[emotion],
+          color: colors.color,
+          bgColor: colors.bgColor,
+        })
       }
-      className={`relative rounded-3xl border-4 transition-all duration-300 transform hover:scale-110 hover:animate-bounce w-16 h-16 ${isSelected ? "ring-4 ring-offset-4 shadow-2xl scale-110 border-white" : "border-gray-200 hover:border-white hover:shadow-xl"} p-2 flex items-center justify-center`}
+      className={`group relative rounded-2xl transition-all duration-300 ease-out ${
+        isSelected
+          ? "scale-105 shadow-xl"
+          : "hover:scale-105 hover:shadow-lg active:scale-95"
+      }`}
       style={{
-        backgroundColor: isSelected ? colors.color : colors.bgColor,
-        borderColor: isSelected ? colors.color : "#e5e7eb",
-        ringColor: isSelected ? colors.color : "transparent",
+        background: isSelected
+          ? `linear-gradient(135deg, ${colors.gradientFrom} 0%, ${colors.gradientTo} 100%)`
+          : `linear-gradient(135deg, ${colors.bgColor} 0%, white 100%)`,
       }}
     >
-      <div className="absolute inset-0 rounded-3xl opacity-10">
-        <div className="absolute top-2 left-2 w-2 h-2 bg-white rounded-full"></div>
-        <div className="absolute bottom-2 right-2 w-1 h-1 bg-white rounded-full"></div>
-        <div className="absolute top-2 right-3 w-1.5 h-1.5 bg-white rounded-full"></div>
-      </div>
-
-      <div className="relative z-10">
-        <MoodComponent size={64} isSelected={isSelected} />
-      </div>
-
-      {isSelected && (
-        <div className="absolute -top-2 -right-2 animate-spin">
-          <Sparkles className="w-6 h-6 text-yellow-400 drop-shadow-lg" />
+      <div className="relative p-1">
+        <div
+          className={`relative rounded-xl overflow-hidden transition-all duration-300 ${
+            isSelected ? "ring-2 ring-offset-2" : ""
+          }`}
+          style={{
+            ringColor: isSelected ? colors.color : "transparent",
+          }}
+        >
+          <MoodComponent size={56} isSelected={isSelected} />
         </div>
-      )}
+
+        {isSelected && (
+          <div className="absolute -top-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: colors.color }}></div>
+          </div>
+        )}
+      </div>
     </button>
   )
 }
 
-// Custom Mixed Mood Creator component
-function CustomMixedMoodCreator({ onCreateMixed, selectedStyle }) {
-  const [selectedMoods, setSelectedMoods] = useState([])
-  const [isOpen, setIsOpen] = useState(false)
-
-  const toggleMood = (emotion) => {
-    if (selectedMoods.includes(emotion)) {
-      setSelectedMoods(selectedMoods.filter((m) => m !== emotion))
-    } else if (selectedMoods.length < 3) {
-      setSelectedMoods([...selectedMoods, emotion])
-    }
-  }
-
-  const createMixed = () => {
-    if (selectedMoods.length >= 2) {
-      onCreateMixed({ emotions: selectedMoods, style: selectedStyle })
-      setSelectedMoods([])
-      setIsOpen(false)
-    }
-  }
-
-  if (!isOpen) {
-    return (
-      <button
-        onClick={() => setIsOpen(true)}
-        className="flex flex-col items-center gap-2 p-3 rounded-2xl border-2 border-dashed border-purple-300 bg-purple-50 hover:bg-purple-100 transition-all duration-200"
-      >
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-200 to-pink-200 flex items-center justify-center">
-          <Plus className="w-8 h-8 text-purple-600" />
-        </div>
-        <span className="text-xs font-bold text-purple-600">Create Mixed</span>
-      </button>
-    )
-  }
-
-  return (
-    <div className="col-span-3 p-4 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl border-2 border-purple-200">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="font-bold text-purple-800">Create Mixed Mood</h3>
-        <button onClick={() => setIsOpen(false)} className="text-purple-600 hover:text-purple-800">
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      <p className="text-sm text-purple-700 mb-3">Select 2-3 emotions to combine:</p>
-
-      <div className="grid grid-cols-4 gap-2 mb-4">
-        {EMOTIONS.map((emotion) => (
-          <button
-            key={emotion}
-            onClick={() => toggleMood(emotion)}
-            className={`p-2 rounded-lg text-xs font-bold transition-all ${
-              selectedMoods.includes(emotion)
-                ? "bg-purple-500 text-white"
-                : "bg-white text-purple-600 hover:bg-purple-200"
-            }`}
-          >
-            {EMOTION_NAMES[emotion]}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-purple-600">Selected: {selectedMoods.length}/3</span>
-        <button
-          onClick={createMixed}
-          disabled={selectedMoods.length < 2}
-          className={`px-4 py-2 rounded-lg font-bold transition-all ${
-            selectedMoods.length >= 2
-              ? "bg-purple-500 text-white hover:bg-purple-600"
-              : "bg-gray-300 text-gray-500 cursor-not-allowed"
-          }`}
-        >
-          Create Mixed
-        </button>
-      </div>
-    </div>
-  )
-}
-
 export function MoodPanel({ selectedMood, onSelectMood }) {
-  const [showAllStyles, setShowAllStyles] = useState(false)
   const [selectedStyle, setSelectedStyle] = useState("regular")
 
-  if (!showAllStyles) {
-    return (
-      <div className="bg-white border-t border-gray-200 shadow-2xl max-h-96 overflow-y-auto">
-        <div className="p-6">
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <Heart className="w-6 h-6 text-pink-500 animate-pulse" />
-            <p className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              How are you feeling today?
-            </p>
-            <Sparkles className="w-5 h-5 text-yellow-500 animate-bounce" />
-          </div>
-
-          {/* Regular Style Moods */}
-          <div className="grid grid-cols-4 gap-4 place-items-center mb-6">
-            {EMOTIONS.map((emotion) => (
-              <div key={`regular-${emotion}`} className="flex flex-col items-center gap-2">
-                <CustomMoodSticker
-                  emotion={emotion}
-                  style="regular"
-                  isSelected={selectedMood?.emotion === emotion && selectedMood?.style === "regular"}
-                  onClick={onSelectMood}
-                />
-                {/* <span
-                  className="text-xs font-bold text-center leading-tight"
-                  style={{ color: MOOD_COLORS[emotion].color }}
-                >
-                  {EMOTION_NAMES[emotion]}
-                </span> */}
-              </div>
-            ))}
-          </div>
-
-          {/* More Styles Button */}
-          <div className="text-center mb-4">
-            <button
-              onClick={() => setShowAllStyles(true)}
-              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              ✨ Want other styles? Choose here! ✨
-            </button>
-          </div>
-
-          <div className="p-4 bg-gradient-to-r from-purple-100 via-pink-100 to-blue-100 rounded-2xl border-2 border-purple-200 shadow-lg">
-            <div className="flex items-center gap-3">
-              <div className="text-2xl animate-spin">✨</div>
-              <p className="text-sm font-bold text-purple-800 flex-1">
-                Choose your mood! Regular style with all 8 emotions available! 📝💕
-              </p>
-              <div className="text-2xl animate-bounce">🎨</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // Load saved mood style from localStorage
+  useEffect(() => {
+    const savedStyle = localStorage.getItem("selectedMoodStyle")
+    if (savedStyle) {
+      setSelectedStyle(savedStyle)
+    }
+  }, [])
 
   return (
-    <div className="bg-white border-t border-gray-200 shadow-2xl max-h-96 overflow-y-auto">
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Heart className="w-6 h-6 text-pink-500 animate-pulse" />
-            <p className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              Choose Your Style!
-            </p>
-            <Sparkles className="w-5 h-5 text-yellow-500 animate-bounce" />
+    <div className="bg-gradient-to-br from-white via-purple-50/30 to-pink-50/30 border-t border-gray-100 shadow-xl">
+      <div className="max-w-3xl mx-auto px-4 py-6">
+        {/* Header */}
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-sky-700 text-white backdrop-blur-sm rounded-full shadow-sm mb-2">
+            <Heart className="w-4 h-4" />
+            <span className="text-sm font-medium">How are you feeling?</span>
           </div>
-          <button
-            onClick={() => setShowAllStyles(false)}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-all"
-          >
-            ← Back to Regular
-          </button>
         </div>
 
-        {/* Style Selector */}
-        <div className="flex flex-wrap justify-center gap-2 mb-4">
-          {STYLES.map((style) => (
-            <button
-              key={style}
-              onClick={() => setSelectedStyle(style)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-all duration-200 ${
-                selectedStyle === style
-                  ? "bg-purple-500 text-white shadow-lg"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              {STYLE_NAMES[style]}
-            </button>
-          ))}
-        </div>
-
-        {/* Selected Style Moods */}
-        <div className="grid grid-cols-4 gap-4 place-items-center mb-6">
+        {/* Mood Grid */}
+        <div className="grid grid-cols-4 gap-3 mb-4">
           {EMOTIONS.map((emotion) => (
-            <div key={`${selectedStyle}-${emotion}`} className="flex flex-col items-center gap-2">
+            <div key={`${selectedStyle}-${emotion}`} className="flex flex-col items-center gap-1.5">
               <CustomMoodSticker
                 emotion={emotion}
                 style={selectedStyle}
@@ -1290,23 +1137,16 @@ export function MoodPanel({ selectedMood, onSelectMood }) {
                 onClick={onSelectMood}
               />
               <span
-                className="text-xs font-bold text-center leading-tight"
-                style={{ color: MOOD_COLORS[emotion].color }}
+                className={`text-xs font-medium transition-colors ${
+                  selectedMood?.emotion === emotion && selectedMood?.style === selectedStyle
+                    ? "text-gray-900"
+                    : "text-gray-500"
+                }`}
               >
                 {EMOTION_NAMES[emotion]}
               </span>
             </div>
           ))}
-        </div>
-
-        <div className="p-4 bg-gradient-to-r from-purple-100 via-pink-100 to-blue-100 rounded-2xl border-2 border-purple-200 shadow-lg">
-          <div className="flex items-center gap-3">
-            <div className="text-2xl animate-spin">✨</div>
-            <p className="text-sm font-bold text-purple-800 flex-1">
-              All 8 emotions available in {STYLE_NAMES[selectedStyle]} style! Perfect for your diary! 📝💕
-            </p>
-            <div className="text-2xl animate-bounce">🎨</div>
-          </div>
         </div>
       </div>
     </div>

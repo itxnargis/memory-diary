@@ -1,3 +1,45 @@
+
+
+import { useRef, useState, useEffect } from "react"
+import {
+  ArrowLeft,
+  CalendarIcon,
+  ChevronDown,
+  ImageIcon,
+  Camera,
+  Smile,
+  Type,
+  Palette,
+  Save,
+  Sticker,
+  PenTool,
+  List,
+  Mic,
+  Hash,
+  Heart,
+  X,
+  Calendar,
+} from "lucide-react"
+import { CalendarPanel } from "../components/panels/CalendarPanel"
+import { BackgroundPanel } from "../components/panels/BackgroundPanel"
+import { TextStylingPanel } from "../components/panels/TextStylingPanel"
+import { EmojiPanel } from "../components/panels/EmojiPanel"
+import { StickerPanel } from "../components/panels/StickerPanel"
+import { RecordingToolsPanel } from "../components/panels/RecordingToolPanel"
+import { BulletPanel } from "../components/panels/BulletPanel"
+import { HashtagPanel } from "../components/panels/HashtagPanel"
+import { MoodPanel } from "../components/panels/MoodPanel"
+import { DrawingCanvas } from "../components/DrawingCanvas"
+import { CameraCapture } from "../components/CameraCapture"
+import { AudioPlayer } from "../components/AudioPlayer"
+import { isToday } from "../lib/utils"
+import { useEntryForm } from "../hooks/useEntryForm"
+import { textColors } from "../lib/constants"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import apiService from "../services/api"
+import { MOOD_COMPONENTS } from "../components/MoodComponents"
+import MobileTooltip from "../components/MobileTooltip"
+
 export default function AddEntryPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -604,7 +646,6 @@ export default function AddEntryPage() {
       <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg pointer-events-auto" style={{ zIndex: 9998 }}>
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
         <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-visible relative">
-          {/* Backgrounds Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -626,7 +667,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Images Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -647,7 +687,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Camera Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -668,7 +707,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Emojis Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -690,7 +728,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Typography Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -712,7 +749,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Stickers Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -734,7 +770,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Drawing Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -756,7 +791,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Lists Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -778,7 +812,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Voice Notes Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -800,7 +833,6 @@ export default function AddEntryPage() {
             </button>
           </MobileTooltip>
 
-          {/* Hashtags Button */}
           <MobileTooltip
             tooltip={
               <div>
@@ -823,7 +855,6 @@ export default function AddEntryPage() {
           </MobileTooltip>
         </div>
 
-        {/* Panel Components */}
         {showBackgrounds && (
           <BackgroundPanel
             selectedBackground={selectedBackground}
@@ -902,7 +933,6 @@ export default function AddEntryPage() {
         )}
       </div>
 
-      {/* Hidden File Inputs */}
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
       <input
         ref={cameraInputRef}
@@ -915,156 +945,3 @@ export default function AddEntryPage() {
     </div>
   )
 }
-
-import { useRef, useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  CalendarIcon,
-  ChevronDown,
-  ImageIcon,
-  Camera,
-  Smile,
-  Type,
-  Palette,
-  Save,
-  Sticker,
-  PenTool,
-  List,
-  Mic,
-  Hash,
-  Heart,
-  X,
-  Calendar,
-} from "lucide-react"
-import { CalendarPanel } from "../components/panels/CalendarPanel"
-import { BackgroundPanel } from "../components/panels/BackgroundPanel"
-import { TextStylingPanel } from "../components/panels/TextStylingPanel"
-import { EmojiPanel } from "../components/panels/EmojiPanel"
-import { StickerPanel } from "../components/panels/StickerPanel"
-import { RecordingToolsPanel } from "../components/panels/RecordingToolPanel"
-import { BulletPanel } from "../components/panels/BulletPanel"
-import { HashtagPanel } from "../components/panels/HashtagPanel"
-import { MoodPanel } from "../components/panels/MoodPanel"
-import { DrawingCanvas } from "../components/DrawingCanvas"
-import { CameraCapture } from "../components/CameraCapture"
-import { AudioPlayer } from "../components/AudioPlayer"
-import { isToday } from "../lib/utils"
-import { useEntryForm } from "../hooks/useEntryForm"
-import { textColors } from "../lib/constants"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import apiService from "../services/api"
-import { MOOD_COMPONENTS } from "../components/MoodComponents"
-
-// Mobile-friendly tooltip component
-const MobileTooltip = ({
-  children,
-  tooltip,
-  className = "",
-  tooltipClassName = "",
-  position = "top"
-}) => {
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [touchStartTime, setTouchStartTime] = useState(null);
-  const timeoutRef = useRef(null);
-  const longPressTimeoutRef = useRef(null);
-
-  // Clear timeouts on unmount
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (longPressTimeoutRef.current) clearTimeout(longPressTimeoutRef.current);
-    };
-  }, []);
-
-  const handleTouchStart = (e) => {
-    setTouchStartTime(Date.now());
-
-    // Long press detection (500ms)
-    longPressTimeoutRef.current = setTimeout(() => {
-      setShowTooltip(true);
-      // Auto-hide after 4 seconds
-      timeoutRef.current = setTimeout(() => {
-        setShowTooltip(false);
-      }, 4000);
-    }, 500);
-  };
-
-  const handleTouchEnd = (e) => {
-    const touchDuration = touchStartTime ? Date.now() - touchStartTime : 0;
-
-    // Clear long press timeout
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current);
-    }
-
-    // If it was a short tap (less than 500ms), don't show tooltip
-    if (touchDuration < 500) {
-      // Let the normal click event proceed
-    }
-  };
-
-  const handleTouchMove = () => {
-    // Cancel long press if user moves finger
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current);
-    }
-  };
-
-  const hideTooltip = () => {
-    setShowTooltip(false);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-  };
-
-  const getPositionClasses = () => {
-    switch (position) {
-      case 'top':
-        return 'bottom-full left-1/2 transform -translate-x-1/2 mb-3';
-      case 'bottom':
-        return 'top-full left-1/2 transform -translate-x-1/2 mt-3';
-      case 'left':
-        return 'right-full top-1/2 transform -translate-y-1/2 mr-3';
-      case 'right':
-        return 'left-full top-1/2 transform -translate-y-1/2 ml-3';
-      default:
-        return 'bottom-full left-1/2 transform -translate-x-1/2 mb-3';
-    }
-  };
-
-  return (
-    <div className={`relative group ${className}`} style={{ zIndex: 10000 }}>
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onTouchMove={handleTouchMove}
-      >
-        {children}
-      </div>
-
-      {/* Desktop hover tooltip */}
-      <div className={`absolute ${getPositionClasses()} opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none hidden md:block`}
-        style={{ zIndex: 10001 }}>
-        <div className={`bg-white rounded-xl shadow-2xl border border-gray-200 p-3 w-56 ${tooltipClassName}`}>
-          {tooltip}
-        </div>
-      </div>
-
-      {/* Mobile touch tooltip */}
-      {showTooltip && (
-        <div className={`fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center md:hidden`}
-          style={{ zIndex: 9999 }}
-          onClick={hideTooltip}>
-          <div className="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 mx-4 max-w-sm"
-            onClick={(e) => e.stopPropagation()}>
-            {tooltip}
-            <button
-              onClick={hideTooltip}
-              className="mt-3 w-full px-4 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
-            >
-              Got it!
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
