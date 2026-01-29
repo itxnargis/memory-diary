@@ -33,6 +33,8 @@ export const useEntryForm = (textareaRef) => {
   const [showBulletPanel, setShowBulletPanel] = useState(false)
   const [showHashtagPanel, setShowHashtagPanel] = useState(false)
   const [bulletCounter, setBulletCounter] = useState(0)
+  const [activeBullet, setActiveBullet] = useState(null)
+
 
   const [showMoodPanel, setShowMoodPanel] = useState(false)
   const [selectedMood, setSelectedMood] = useState(null)
@@ -454,21 +456,29 @@ export const useEntryForm = (textareaRef) => {
   const handleDrawSticker = () => {
     enterDrawingMode()
   }
-
   const insertBulletPoint = (bulletDesign = bulletDesigns[0]) => {
     const textarea = textareaRef.current
     if (!textarea) return
 
     const start = textarea.selectionStart
-    const bulletText = `\n${bulletDesign.symbol} `
-    const newContent = content.substring(0, start) + bulletText + content.substring(start)
-    setContent(newContent)
+    const end = textarea.selectionEnd
 
-    setTimeout(() => {
+    const bulletText = `${bulletDesign.symbol} `
+    const newContent =
+      content.substring(0, start) + bulletText + content.substring(end)
+
+    setContent(newContent)
+    setActiveBullet(bulletDesign)
+
+    requestAnimationFrame(() => {
       textarea.focus()
-      textarea.setSelectionRange(start + bulletText.length, start + bulletText.length)
-    }, 0)
+      textarea.setSelectionRange(
+        start + bulletText.length,
+        start + bulletText.length
+      )
+    })
   }
+
 
   const insertNumberedBullet = (numberedBullet) => {
     const textarea = textareaRef.current
@@ -633,12 +643,12 @@ export const useEntryForm = (textareaRef) => {
       prevDrawings.map((drawing) =>
         drawing.id === id
           ? {
-              ...drawing,
-              x: newX !== undefined ? newX : drawing.x,
-              y: newY !== undefined ? newY : drawing.y,
-              width: newWidth !== undefined ? newWidth : drawing.width,
-              height: newHeight !== undefined ? newHeight : drawing.height,
-            }
+            ...drawing,
+            x: newX !== undefined ? newX : drawing.x,
+            y: newY !== undefined ? newY : drawing.y,
+            width: newWidth !== undefined ? newWidth : drawing.width,
+            height: newHeight !== undefined ? newHeight : drawing.height,
+          }
           : drawing,
       ),
     )
@@ -706,6 +716,8 @@ export const useEntryForm = (textareaRef) => {
     insertSticker,
     handleDrawSticker,
     insertBulletPoint,
+    activeBullet,
+    setActiveBullet,
     insertNumberedBullet,
     handleRecordToggle,
     insertHashtag,

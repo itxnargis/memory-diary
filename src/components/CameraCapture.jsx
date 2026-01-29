@@ -27,7 +27,7 @@ export function CameraCapture({ stream, onCapture, onClose }) {
           <span>Close</span>
         </button>
         <h2 className="text-lg font-semibold">Camera</h2>
-        <div className="w-20"></div> 
+        <div className="w-20"></div>
       </div>
 
       <div className="flex-1 flex items-center justify-center bg-black">
@@ -43,7 +43,7 @@ export function CameraCapture({ stream, onCapture, onClose }) {
         </div>
       </div>
 
-      <div className="p-6 bg-black/80 flex items-center justify-center">
+      <div className="p-22 bg-black/80 flex items-center justify-center">
         <button
           onClick={handleCapture}
           className="w-16 h-16 bg-white rounded-full flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg"

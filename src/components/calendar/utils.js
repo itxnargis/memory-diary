@@ -32,7 +32,7 @@ export function formatDate(dateString) {
   };
 }
 
-export function getCalendarData(currentDate) {
+export function getCalendarData(currentDate, selectedDate) {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
@@ -49,7 +49,7 @@ export function getCalendarData(currentDate) {
       date: new Date(current),
       isCurrentMonth: current.getMonth() === month,
       isToday: current.toDateString() === new Date().toDateString(),
-      isSelected: current.toDateString() === currentDate.toDateString(),
+      isSelected: current.toDateString() === selectedDate.toDateString(),
     });
     current.setDate(current.getDate() + 1);
   }

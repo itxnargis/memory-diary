@@ -118,6 +118,8 @@ export default function AddEntryPage() {
     dailyMoods,
     handleMoodSelect,
     deleteDrawing,
+     activeBullet,
+  setActiveBullet,
   } = useEntryForm(textareaRef)
 
   const [selectedTheme, setSelectedTheme] = useState(null)
@@ -557,14 +559,60 @@ export default function AddEntryPage() {
             className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-current mb-6 ${selectedFont} ${selectedTextColor} ${selectedTextSize}`}
           />
 
-          <textarea
-            id="content-textarea"
-            ref={textareaRef}
-            placeholder="Start typing here..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className={`w-full h-96 bg-transparent border-none outline-none placeholder-current resize-none ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
-          />
+         <textarea
+  id="content-textarea"
+  ref={textareaRef}
+  placeholder="Start typing here..."
+  value={content}
+  onChange={(e) => setContent(e.target.value)}
+ onKeyDown={(e) => {
+  if (e.key === "Enter" && activeBullet) {
+    const textarea = textareaRef.current
+    const cursorPos = textarea.selectionStart
+
+    // Get text before cursor
+    const beforeCursor = content.slice(0, cursorPos)
+    const lines = beforeCursor.split("\n")
+    const currentLine = lines[lines.length - 1]
+
+    // 🛑 STOP BULLET: if current line is only bullet or empty
+    if (currentLine.trim() === activeBullet.symbol) {
+      e.preventDefault()
+
+      const updatedContent =
+        content.slice(0, cursorPos) + "\n" + content.slice(cursorPos)
+
+      setContent(updatedContent)
+      setActiveBullet(null) // ✅ stop bullet mode
+
+      requestAnimationFrame(() => {
+        textarea.selectionStart = textarea.selectionEnd = cursorPos + 1
+      })
+
+      return
+    }
+
+    // ➕ CONTINUE BULLET
+    e.preventDefault()
+
+    const bulletText = `\n${activeBullet.symbol} `
+    const updatedContent =
+      content.slice(0, cursorPos) +
+      bulletText +
+      content.slice(cursorPos)
+
+    setContent(updatedContent)
+
+    requestAnimationFrame(() => {
+      textarea.selectionStart = textarea.selectionEnd =
+        cursorPos + bulletText.length
+    })
+  }
+}}
+
+  className={`w-full h-96 bg-transparent border-none outline-none placeholder-current resize-none ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
+/>
+
         </div>
 
         {drawings.map((drawing) => (
@@ -645,7 +693,7 @@ export default function AddEntryPage() {
       {/* Bottom Toolbar with Fixed Position and High Z-Index */}
       <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg pointer-events-auto" style={{ zIndex: 9998 }}>
         <div className="h-0.5 w-full" style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }} />
-        <div className="flex items-center justify-around p-4 max-w-2xl mx-auto overflow-visible relative">
+      <div className="flex items-center gap-3 px-4 py-3 max-w-2xl mx-auto overflow-x-auto no-scrollbar relative">
           <MobileTooltip
             tooltip={
               <div>
@@ -894,7 +942,7 @@ export default function AddEntryPage() {
         {showStickers && (
           <StickerPanel
             onInsertSticker={(stickerPath) => {
-              addDrawing(stickerPath, 50, 50, 100, 100)
+              addDrawing(stickerPath, 50, 50, 100, 100, "sticker")
               setShowStickers(false)
             }}
           />
@@ -904,6 +952,7 @@ export default function AddEntryPage() {
           <BulletPanel
             onInsertBullet={(bullet) => {
               insertBulletPoint(bullet)
+              setActiveBullet(bullet)
               setShowBulletPanel(false)
             }}
             onInsertNumberedBullet={(bullet) => {

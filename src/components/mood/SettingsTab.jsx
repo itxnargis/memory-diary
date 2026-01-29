@@ -1,24 +1,53 @@
 // src/components/mood/SettingsTab.jsx
 import { useState, useEffect } from "react"
 import {
-  User,
   Sparkles,
   Bell,
   Calendar,
-  Lock,
-  Activity,
-  Download,
-  Trash2,
   Check,
+  Clock,
+  AlertCircle,
 } from "lucide-react"
 import { STYLES, STYLE_NAMES } from "./constants"
 
-const SettingsTab = ({ settings, onSettingChange, selectedMoodStyle, onMoodStyleChange }) => {
+const SettingsTab = ({
+  settings,
+  onSettingChange,
+  selectedMoodStyle,
+  onMoodStyleChange,
+  dailyReminderTime,
+  onDailyReminderTimeChange,
+  reminderEnabled,
+  onReminderEnabledChange,
+  startOfWeek = "monday",
+  onStartOfWeekChange
+}) => {
   const [localSettings, setLocalSettings] = useState(settings)
+  const [localReminderTime, setLocalReminderTime] = useState(dailyReminderTime || "21:00")
+  const [localReminderEnabled, setLocalReminderEnabled] = useState(reminderEnabled || false)
+  const [notificationPermission, setNotificationPermission] = useState(
+    typeof Notification !== "undefined" ? Notification.permission : "default"
+  )
+  const [showSuccess, setShowSuccess] = useState(false)
+  const [successMessage, setSuccessMessage] = useState("")
+
+  const WEEK_START_OPTIONS = [
+    { value: "sunday", label: "Sunday" },
+    { value: "monday", label: "Monday" },
+    { value: "saturday", label: "Saturday" },
+  ]
 
   useEffect(() => {
     setLocalSettings(settings)
   }, [settings])
+
+  useEffect(() => {
+    setLocalReminderTime(dailyReminderTime || "21:00")
+  }, [dailyReminderTime])
+
+  useEffect(() => {
+    setLocalReminderEnabled(reminderEnabled || false)
+  }, [reminderEnabled])
 
   const handleToggle = (key) => {
     const newSettings = { ...localSettings, [key]: !localSettings[key] }
@@ -28,38 +57,100 @@ const SettingsTab = ({ settings, onSettingChange, selectedMoodStyle, onMoodStyle
 
   const handleMoodStyle = (style) => {
     onMoodStyleChange(style)
+    showSuccessNotification(`Mood style changed to ${STYLE_NAMES[style]}`)
+  }
+
+  const handleStartOfWeekChange = (value) => {
+    if (onStartOfWeekChange) {
+      onStartOfWeekChange(value)
+      showSuccessNotification(`Week now starts on ${value.charAt(0).toUpperCase() + value.slice(1)}`)
+    }
+  }
+
+  const showSuccessNotification = (message) => {
+    setSuccessMessage(message)
+    setShowSuccess(true)
+    setTimeout(() => setShowSuccess(false), 3000)
+  }
+
+  const requestNotificationPermission = async () => {
+    if (!("Notification" in window)) {
+      alert("This browser does not support notifications")
+      return false
+    }
+
+    if (Notification.permission === "granted") {
+      return true
+    }
+
+    if (Notification.permission !== "denied") {
+      const permission = await Notification.requestPermission()
+      setNotificationPermission(permission)
+      return permission === "granted"
+    }
+
+    alert("Please enable notifications in your browser settings to use reminders")
+    return false
+  }
+
+  const handleReminderTimeChange = async (time) => {
+    setLocalReminderTime(time)
+    if (onDailyReminderTimeChange) {
+      onDailyReminderTimeChange(time)
+    }
+
+    // If reminder is enabled, request permission if needed
+    if (localReminderEnabled) {
+      await requestNotificationPermission()
+    }
+
+    showSuccessNotification(`Daily reminder set for ${formatTime(time)}`)
+  }
+
+  const handleReminderToggle = async () => {
+    const newEnabled = !localReminderEnabled
+
+    // If enabling, request permission first
+    if (newEnabled) {
+      const hasPermission = await requestNotificationPermission()
+      if (!hasPermission) {
+        return
+      }
+    }
+
+    setLocalReminderEnabled(newEnabled)
+    if (onReminderEnabledChange) {
+      onReminderEnabledChange(newEnabled)
+    }
+
+    showSuccessNotification(
+      newEnabled
+        ? `Daily reminder enabled for ${formatTime(localReminderTime)}`
+        : "Daily reminder disabled"
+    )
+  }
+
+  const formatTime = (time24) => {
+    const [hours, minutes] = time24.split(':')
+    const hour = parseInt(hours, 10)
+    const ampm = hour >= 12 ? 'PM' : 'AM'
+    const hour12 = hour % 12 || 12
+    return `${hour12}:${minutes} ${ampm}`
   }
 
   return (
     <div className="space-y-6">
-      {/* Account Settings */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
-        <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <User className="w-5 h-5 text-white" />
-          </div>
-          Account Settings
-        </h3>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between p-4 bg-sky-50 rounded-xl hover:bg-sky-100 transition-colors">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center">
-                <User className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <p className="font-semibold text-gray-900">Profile Information</p>
-                <p className="text-sm text-gray-600">Update your personal details</p>
-              </div>
-            </div>
-            <button className="px-4 py-2 bg-sky-600 text-white rounded-xl font-medium hover:bg-sky-700 transition-colors">
-              Edit
-            </button>
+      {/* Success Notification */}
+      {showSuccess && (
+        <div className="fixed top-4 right-4 z-50 animate-slide-in-right">
+          <div className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
+            <Check className="w-6 h-6" />
+            <span className="font-semibold">{successMessage}</span>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Mood Style Selection */}
+      {/* Mood Style Preference Section */}
       <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
         <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
@@ -120,162 +211,153 @@ const SettingsTab = ({ settings, onSettingChange, selectedMoodStyle, onMoodStyle
         </div>
       </div>
 
-      {/* Notification Settings */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
-        <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <Bell className="w-5 h-5 text-white" />
+      {/* Daily Reminder Section */}
+      {onDailyReminderTimeChange && onReminderEnabledChange && (
+        <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
+          <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
+              <Bell className="w-5 h-5 text-white" />
+            </div>
+            Daily Diary Reminder
+          </h3>
+
+          <p className="text-gray-600 mb-6">Get a daily reminder to write in your diary</p>
+
+          {/* Notification Permission Warning */}
+          {notificationPermission !== "granted" && localReminderEnabled && (
+            <div className="mb-6 p-4 bg-amber-50 border-2 border-amber-200 rounded-xl flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-amber-900 mb-1">
+                  Notifications Not Enabled
+                </p>
+                <p className="text-sm text-amber-700">
+                  {notificationPermission === "denied"
+                    ? "You have blocked notifications. Please enable them in your browser settings."
+                    : "Please allow notifications when prompted."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Reminder Card */}
+          <div className={`p-6 rounded-xl border-2 transition-all duration-300 ${
+            localReminderEnabled
+              ? "bg-gradient-to-r from-sky-50 to-blue-50 border-sky-300"
+              : "bg-gray-50 border-gray-200"
+          }`}>
+
+            {/* Time Selector */}
+            <div className="mb-6">
+              <label className="block text-sm font-semibold text-gray-700 mb-3">
+                Reminder Time
+              </label>
+              <div className="flex items-center gap-4">
+                <div className="flex-1 relative">
+                  <Clock className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-sky-600" />
+                  <input
+                    type="time"
+                    value={localReminderTime}
+                    onChange={(e) => handleReminderTimeChange(e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none transition-all duration-300 text-lg font-semibold"
+                  />
+                </div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {formatTime(localReminderTime)}
+                </div>
+              </div>
+            </div>
+
+            {/* Enable/Disable Toggle */}
+            <div className="flex items-center justify-between p-4 bg-white rounded-xl border-2 border-sky-200">
+              <div className="flex items-center gap-3">
+                <Bell className={`w-6 h-6 ${localReminderEnabled ? 'text-sky-600' : 'text-gray-400'}`} />
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {localReminderEnabled ? "Reminder Active" : "Reminder Inactive"}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    {localReminderEnabled
+                      ? `You'll get a notification at ${formatTime(localReminderTime)} every day`
+                      : "Enable to receive daily reminders"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleReminderToggle}
+                className={`px-6 py-3 rounded-xl font-bold transition-all duration-300 ${
+                  localReminderEnabled
+                    ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:shadow-lg"
+                    : "bg-gray-200 text-gray-600 hover:bg-gray-300"
+                }`}
+              >
+                {localReminderEnabled ? "Enabled" : "Disabled"}
+              </button>
+            </div>
           </div>
-          Notifications
-        </h3>
 
-        <div className="space-y-4">
-          <ToggleSetting
-            icon={Bell}
-            title="Push Notifications"
-            description="Receive app notifications"
-            value={localSettings.notifications}
-            onChange={() => handleToggle("notifications")}
-          />
-          <ToggleSetting
-            icon={Calendar}
-            title="Daily Reminder"
-            description="Get reminded to log your mood"
-            value={localSettings.dailyReminder}
-            onChange={() => handleToggle("dailyReminder")}
-          />
-        </div>
-      </div>
-
-      {/* Privacy Settings */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
-        <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <Lock className="w-5 h-5 text-white" />
+          {/* Info Box */}
+          <div className="mt-6 p-4 bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl border border-sky-200">
+            <p className="text-sm text-gray-700 flex items-start gap-2">
+              <Bell className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
+              <span>
+                You'll receive a browser notification every day at your selected time to remind you to write in your diary. Make sure notifications are enabled in your browser settings.
+              </span>
+            </p>
           </div>
-          Privacy & Security
-        </h3>
-
-        <div className="space-y-4">
-          <ToggleSetting
-            icon={Lock}
-            title="Private Mode"
-            description="Hide sensitive information"
-            value={localSettings.privateMode}
-            onChange={() => handleToggle("privateMode")}
-          />
-          <ToggleSetting
-            icon={Activity}
-            title="Share Analytics"
-            description="Allow anonymous data sharing"
-            value={localSettings.shareAnalytics}
-            onChange={() => handleToggle("shareAnalytics")}
-          />
         </div>
-      </div>
+      )}
 
-      {/* Data Management */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
-        <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <Download className="w-5 h-5 text-white" />
+      {/* Start of Week Section */}
+      {onStartOfWeekChange && (
+        <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
+          <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
+              <Calendar className="w-5 h-5 text-white" />
+            </div>
+            Week Start Preference
+          </h3>
+
+          <p className="text-gray-600 mb-6">Choose which day your week starts on</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {WEEK_START_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                onClick={() => handleStartOfWeekChange(option.value)}
+                className={`p-6 rounded-xl transition-all duration-300 relative ${
+                  startOfWeek === option.value
+                    ? "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg scale-105 ring-4 ring-sky-200"
+                    : "bg-sky-50 text-gray-700 hover:bg-sky-100 hover:shadow-md hover:scale-105"
+                }`}
+              >
+                <div className="flex flex-col items-center gap-3">
+                  <Calendar className={`w-8 h-8 ${startOfWeek === option.value ? "text-white" : "text-sky-600"}`} />
+                  <span className={`text-lg font-bold ${startOfWeek === option.value ? "text-white" : "text-gray-900"}`}>
+                    {option.label}
+                  </span>
+                </div>
+                {startOfWeek === option.value && (
+                  <div className="absolute top-3 right-3 w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4 text-sky-600" />
+                  </div>
+                )}
+              </button>
+            ))}
           </div>
-          Data Management
-        </h3>
 
-        <div className="space-y-4">
-          <ActionButton
-            icon={Download}
-            title="Export Data"
-            description="Download all your mood entries"
-            actionText="Download"
-            onClick={() => console.log("Export data")}
-            variant="primary"
-          />
-          <ActionButton
-            icon={Trash2}
-            title="Clear All Data"
-            description="Permanently delete all entries"
-            actionText="Delete"
-            onClick={() => console.log("Clear data")}
-            variant="danger"
-          />
+          <div className="mt-6 p-4 bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl border border-sky-200">
+            <p className="text-sm text-gray-700 flex items-start gap-2">
+              <Calendar className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
+              <span>
+                This setting affects calendar views, weekly statistics, and streak calculations throughout the app
+              </span>
+            </p>
+          </div>
         </div>
-      </div>
-
-      {/* App Information */}
-      <div className="bg-gradient-to-r from-sky-50 to-blue-50 rounded-2xl p-8 border border-sky-200">
-        <h3 className="text-xl font-bold text-gray-900 mb-5 flex items-center gap-3">
-          <Activity className="w-6 h-6 text-sky-600" />
-          App Information
-        </h3>
-        <div className="space-y-3 text-gray-700">
-          <InfoRow label="Version" value="1.0.0" />
-          <InfoRow label="Last Updated" value="January 27, 2026" />
-          <InfoRow label="Privacy Policy" value="View" isLink />
-          <InfoRow label="Terms of Service" value="View" isLink />
-        </div>
-      </div>
+      )}
     </div>
   )
 }
-
-// Sub-components for SettingsTab
-const ToggleSetting = ({ icon: Icon, title, description, value, onChange }) => (
-  <div className="flex items-center justify-between p-5 bg-sky-50 rounded-xl">
-    <div className="flex items-center gap-4">
-      <Icon className="w-6 h-6 text-sky-600" />
-      <div>
-        <p className="font-semibold text-gray-900">{title}</p>
-        <p className="text-sm text-gray-600">{description}</p>
-      </div>
-    </div>
-    <button
-      onClick={onChange}
-      className={`w-14 h-8 rounded-full transition-all duration-300 relative ${
-        value ? "bg-sky-600" : "bg-gray-300"
-      }`}
-    >
-      <div
-        className={`w-6 h-6 bg-white rounded-full shadow-md absolute top-1 transition-transform duration-300 ${
-          value ? "translate-x-7" : "translate-x-1"
-        }`}
-      ></div>
-    </button>
-  </div>
-)
-
-const ActionButton = ({ icon: Icon, title, description, actionText, onClick, variant = "primary" }) => (
-  <button
-    onClick={onClick}
-    className={`w-full flex items-center justify-between p-5 rounded-xl transition-colors ${
-      variant === "danger"
-        ? "bg-red-50 hover:bg-red-100"
-        : "bg-sky-50 hover:bg-sky-100"
-    }`}
-  >
-    <div className="flex items-center gap-4">
-      <Icon className={`w-6 h-6 ${variant === "danger" ? "text-red-600" : "text-sky-600"}`} />
-      <div className="text-left">
-        <p className="font-semibold text-gray-900">{title}</p>
-        <p className="text-sm text-gray-600">{description}</p>
-      </div>
-    </div>
-    <span className={`font-medium ${variant === "danger" ? "text-red-600" : "text-sky-600"}`}>
-      {actionText}
-    </span>
-  </button>
-)
-
-const InfoRow = ({ label, value, isLink = false }) => (
-  <div className="flex justify-between">
-    <span className="font-medium">{label}</span>
-    {isLink ? (
-      <button className="text-sky-600 font-medium hover:underline">{value}</button>
-    ) : (
-      <span className="text-gray-600">{value}</span>
-    )}
-  </div>
-)
 
 export default SettingsTab

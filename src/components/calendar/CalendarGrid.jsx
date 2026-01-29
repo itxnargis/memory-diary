@@ -17,7 +17,7 @@ export default function CalendarGrid({
   onToggleYearDropdown,
   onCloseDropdowns,
 }) {
-  const calendarDays = getCalendarData(currentDate);
+  const calendarDays = getCalendarData(currentDate, selectedDate);
   const currentYear = currentDate.getFullYear();
 
   return (
@@ -31,7 +31,7 @@ export default function CalendarGrid({
   <button
     onClick={() => {
       onToggleMonthDropdown()
-      onCloseDropdowns("month")
+onCloseDropdowns("year")
     }}
     className="flex items-center gap-1 px-3 py-2 text-lg font-medium text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
   >
@@ -63,7 +63,7 @@ export default function CalendarGrid({
   <button
     onClick={() => {
       onToggleYearDropdown()
-      onCloseDropdowns("year")
+      onCloseDropdowns("month")
     }}
     className="flex items-center gap-1 px-3 py-2 text-lg font-medium text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
   >

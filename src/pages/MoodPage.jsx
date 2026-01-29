@@ -32,13 +32,30 @@ const MoodPage = () => {
     shareAnalytics: false
   })
   const [selectedMoodStyle, setSelectedMoodStyle] = useState("regular")
+  const [dailyReminderTime, setDailyReminderTime] = useState("21:00") // 9 PM default
+  const [reminderEnabled, setReminderEnabled] = useState(false)
+  const [startOfWeek, setStartOfWeek] = useState("monday")
 
   useEffect(() => {
     loadMoodStatistics()
     loadCurrentTheme()
     loadSettings()
     loadMoodStyle()
+    loadReminderSettings()
+    loadStartOfWeek()
   }, [selectedPeriod])
+
+  useEffect(() => {
+    // Schedule the daily reminder when settings change
+    if (reminderEnabled && dailyReminderTime) {
+      scheduleDailyReminder()
+    } else {
+      clearDailyReminder()
+    }
+
+    // Cleanup on unmount
+    return () => clearDailyReminder()
+  }, [reminderEnabled, dailyReminderTime])
 
   const loadCurrentTheme = () => {
     const savedTheme = localStorage.getItem("selectedTheme")
@@ -61,6 +78,65 @@ const MoodPage = () => {
     const savedStyle = localStorage.getItem("selectedMoodStyle")
     if (savedStyle) {
       setSelectedMoodStyle(savedStyle)
+    }
+  }
+
+  const loadReminderSettings = () => {
+    const savedTime = localStorage.getItem("dailyReminderTime")
+    const savedEnabled = localStorage.getItem("reminderEnabled")
+
+    if (savedTime) {
+      setDailyReminderTime(savedTime)
+    }
+
+    if (savedEnabled !== null) {
+      setReminderEnabled(savedEnabled === "true")
+    }
+  }
+
+  const loadStartOfWeek = () => {
+    const savedStartOfWeek = localStorage.getItem("startOfWeek")
+    if (savedStartOfWeek) {
+      setStartOfWeek(savedStartOfWeek)
+    }
+  }
+
+  const scheduleDailyReminder = () => {
+    // Clear any existing reminder
+    clearDailyReminder()
+
+    // Check notification permission
+    if ("Notification" in window && Notification.permission === "granted") {
+      // Function to check if it's time for reminder
+      const checkReminder = () => {
+        const now = new Date()
+        const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+
+        if (currentTime === dailyReminderTime) {
+          // Show notification
+          new Notification("Time to Write Your Diary! 📝", {
+            body: "Take a moment to reflect on your day and record your mood.",
+            icon: "/diary-icon.png",
+            badge: "/badge-icon.png",
+            tag: "daily-diary-reminder",
+            requireInteraction: false,
+            silent: false,
+          })
+        }
+      }
+
+      // Check every minute
+      window.dailyReminderInterval = setInterval(checkReminder, 60000)
+
+      // Also check immediately in case we're already at reminder time
+      checkReminder()
+    }
+  }
+
+  const clearDailyReminder = () => {
+    if (window.dailyReminderInterval) {
+      clearInterval(window.dailyReminderInterval)
+      window.dailyReminderInterval = null
     }
   }
 
@@ -100,6 +176,21 @@ const MoodPage = () => {
     localStorage.setItem("moodSettings", JSON.stringify(newSettings))
   }
 
+  const handleDailyReminderTimeChange = (time) => {
+    setDailyReminderTime(time)
+    localStorage.setItem("dailyReminderTime", time)
+  }
+
+  const handleReminderEnabledChange = (enabled) => {
+    setReminderEnabled(enabled)
+    localStorage.setItem("reminderEnabled", String(enabled))
+  }
+
+  const handleStartOfWeekChange = (newStartOfWeek) => {
+    setStartOfWeek(newStartOfWeek)
+    localStorage.setItem("startOfWeek", newStartOfWeek)
+  }
+
   if (loading) return <LoadingState />
 
   return (
@@ -126,7 +217,12 @@ const MoodPage = () => {
         )}
 
         {selectedView === "calendar" && (
-          <CalendarTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} />
+          <CalendarTab
+            moodStats={moodStats}
+            moodIcons={MOOD_ICONS}
+            moodColors={MOOD_COLORS}
+            startOfWeek={startOfWeek}
+          />
         )}
 
         {selectedView === "themes" && (
@@ -143,6 +239,12 @@ const MoodPage = () => {
             onSettingChange={handleSettingChange}
             selectedMoodStyle={selectedMoodStyle}
             onMoodStyleChange={handleMoodStyleChange}
+            dailyReminderTime={dailyReminderTime}
+            onDailyReminderTimeChange={handleDailyReminderTimeChange}
+            reminderEnabled={reminderEnabled}
+            onReminderEnabledChange={handleReminderEnabledChange}
+            startOfWeek={startOfWeek}
+            onStartOfWeekChange={handleStartOfWeekChange}
           />
         )}
       </main>

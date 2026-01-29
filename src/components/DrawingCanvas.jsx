@@ -195,7 +195,7 @@ export function DrawingCanvas({ onSave, onCancel }) {
           <h3 className="text-xl font-semibold text-gray-800 text-center">Enhanced Drawing Canvas</h3>
         </div>
 
-        <div className="p-6">
+        <div className="p-16">
           <div ref={containerRef} className="flex justify-center mb-6">
             <div className="border-2 border-gray-300 rounded-lg overflow-hidden shadow-lg bg-white">
               <canvas
