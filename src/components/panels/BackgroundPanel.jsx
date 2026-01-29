@@ -7,15 +7,18 @@ import { Check, Palette } from "lucide-react";
 
 export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
   const [viewMode, setViewMode] = useState("colors");
-  const [selectedCategory, setSelectedCategory] = useState(
-    imageBackgroundCategories[0]?.category || null,
-  );
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
   const [customColor, setCustomColor] = useState("#0369a1");
 
-  const currentImages = selectedCategory
-    ? imageBackgroundCategories.find((cat) => cat.category === selectedCategory)
-        ?.images || []
-    : [];
+  const allImages = imageBackgroundCategories.flatMap((cat) => cat.images);
+
+  const currentImages =
+    selectedCategory === "All"
+      ? allImages
+      : imageBackgroundCategories.find(
+          (cat) => cat.category === selectedCategory,
+        )?.images || [];
 
   const handleCustomColorSelect = (color) => {
     setCustomColor(color);
@@ -49,7 +52,7 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
         <button
           onClick={() => {
             setViewMode("images");
-            setSelectedCategory(imageBackgroundCategories[0]?.category || null);
+            setSelectedCategory("All");
           }}
           className={`flex-1 py-2 rounded-full text-sm font-semibold transition-all
             ${
@@ -147,6 +150,18 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
           <p className="text-sm font-semibold text-gray-700 mb-3">Categories</p>
 
           <div className="flex gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
+            <button
+              onClick={() => setSelectedCategory("All")}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
+    ${
+      selectedCategory === "All"
+        ? "bg-purple-600 text-white"
+        : "bg-white shadow text-gray-600"
+    }`}
+            >
+              All
+            </button>
+
             {imageBackgroundCategories.map((cat) => (
               <button
                 key={cat.category}
