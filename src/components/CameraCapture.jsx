@@ -99,7 +99,7 @@ export function CameraCapture({
         </div>
       </div>
 
-      <div className="p-6 bg-black/90 flex items-center justify-center">
+      <div className="p-22 bg-black/90 flex items-center justify-center">
         <div className="flex items-center gap-6">
           <button
             onClick={onClose}

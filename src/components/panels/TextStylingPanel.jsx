@@ -1,7 +1,6 @@
-import { fonts, textColors, textSizes } from '../../lib/constants' 
-import { useState } from 'react'
-import { Check } from 'lucide-react'
-
+import { fonts, textColors, textSizes } from "../../lib/constants";
+import { useState } from "react";
+import { Check } from "lucide-react";
 
 export function TextStylingPanel({
   selectedFont,
@@ -11,90 +10,107 @@ export function TextStylingPanel({
   selectedTextSize,
   onSelectTextSize,
 }) {
-  const [activeTab, setActiveTab] = useState('fonts')
+  const [activeTab, setActiveTab] = useState("fonts");
 
   return (
-    <div className="border-t border-gray-200 p-4">
-      <div className="flex justify-center gap-4 mb-4">
-        <button
-          onClick={() => setActiveTab('fonts')}
-          className={`px-4 py-2 rounded-lg font-medium transition-all ${activeTab === 'fonts' ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-        >
-          Fonts
-        </button>
-        <button
-          onClick={() => setActiveTab('colors')}
-          className={`px-4 py-2 rounded-lg font-medium transition-all ${activeTab === 'colors' ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-        >
-          Colors
-        </button>
-        <button
-          onClick={() => setActiveTab('sizes')}
-          className={`px-4 py-2 rounded-lg font-medium transition-all ${activeTab === 'sizes' ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-        >
-          Sizes
-        </button>
+    <div className="border-t border-gray-200 bg-white p-4 rounded-t-2xl">
+      <div className="flex items-center justify-center mb-5">
+        <div className="flex bg-sky-50 p-1 rounded-full">
+          {["fonts", "colors", "sizes"].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all
+                ${
+                  activeTab === tab
+                    ? "bg-sky-600 text-white shadow"
+                    : "text-sky-700 hover:bg-sky-100"
+                }`}
+            >
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {activeTab === 'fonts' && (
-        <>
-          <p className="text-sm font-medium text-gray-700 mb-3">Font Styles</p>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
+      {activeTab === "fonts" && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide px-8">
+            Font Style
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4 space-y-2 max-h-52 overflow-y-auto px-6 no-scrollbar">
             {fonts.map((font) => (
               <button
                 key={font.class}
                 onClick={() => onSelectFont(font.class)}
-                className={`w-full text-left p-3 rounded-lg border transition-all ${selectedFont === font.class
-                  ? 'border-purple-600 bg-purple-50 text-purple-600'
-                  : 'border-gray-200 hover:bg-gray-50'} ${font.class}`}
+                className={`w-full p-3 rounded-xl border transition-all text-left
+                  ${
+                    selectedFont === font.class
+                      ? "border-sky-600 bg-sky-50 text-sky-700"
+                      : "border-gray-200 hover:bg-gray-50"
+                  } ${font.class}`}
               >
                 {font.name}
               </button>
             ))}
           </div>
-        </>
+        </div>
       )}
 
-      {activeTab === 'colors' && (
-        <>
-          <p className="text-sm font-medium text-gray-700 mb-3">Text Colors</p>
-          <div className="grid grid-cols-5 gap-3 max-h-48 overflow-y-auto">
+      {activeTab === "colors" && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide px-24">
+            Text Color
+          </p>
+
+          <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-3 max-h-52 overflow-y-auto no-scrollbar px-2 sm:px-4 md:px-16">
             {textColors.map((color) => (
               <button
                 key={color.class}
                 onClick={() => onSelectTextColor(color.class)}
-                className={`relative w-full aspect-square rounded-full border-2 transition-all flex items-center justify-center ${selectedTextColor === color.class ? 'border-purple-600' : 'border-gray-200 hover:border-purple-300'}`}
+                className={`relative w-full aspect-square rounded-full border-2 transition-all
+                  ${
+                    selectedTextColor === color.class
+                      ? "border-sky-600 scale-105"
+                      : "border-gray-200 hover:border-sky-300"
+                  }`}
                 style={{ backgroundColor: color.hex }}
                 title={color.name}
               >
                 {selectedTextColor === color.class && (
-                  <Check className="w-5 h-5 text-white drop-shadow-sm" />
+                  <Check className="w-4 h-4 text-white absolute inset-0 m-auto drop-shadow" />
                 )}
-                <span className="sr-only">{color.name}</span>
               </button>
             ))}
           </div>
-        </>
+        </div>
       )}
 
-      {activeTab === 'sizes' && (
-        <>
-          <p className="text-sm font-medium text-gray-700 mb-3">Text Sizes</p>
-          <div className="grid grid-cols-3 gap-3">
+      {activeTab === "sizes" && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wide px-2 sm:px-4 md:px-16">
+            Text Size
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 px-2 sm:px-4 md:px-16 pb-12">
             {textSizes.map((size) => (
               <button
                 key={size.class}
                 onClick={() => onSelectTextSize(size.class)}
-                className={`p-3 rounded-lg border transition-all ${selectedTextSize === size.class
-                  ? 'border-purple-600 bg-purple-50 text-purple-600'
-                  : 'border-gray-200 hover:bg-gray-50'} ${size.class}`}
+                className={`p-3 rounded-xl border transition-all text-center
+                  ${
+                    selectedTextSize === size.class
+                      ? "border-sky-600 bg-sky-50 text-sky-700"
+                      : "border-gray-200 hover:bg-gray-50"
+                  }`}
               >
-                {size.name}
+                <span className={`${size.class}`}>{size.name}</span>
               </button>
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
-  )
+  );
 }

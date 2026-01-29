@@ -439,7 +439,7 @@ export default function AddEntryPage() {
         <div className="flex items-center justify-between p-4">
           <button
             onClick={handleBack}
-            className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-700 transition-colors duration-200 shadow-sm"
           >
             <ArrowLeft className={`w-5 h-5`} />
             <span>Back</span>
@@ -511,14 +511,14 @@ export default function AddEntryPage() {
                   <div className={`text-xs text-gray-500 ${selectedFont}`}>
                     {selectedDate.getFullYear()}
                     {isToday(selectedDate) && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-sky-600">
+                      <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-sky-700">
                         Today
                       </span>
                     )}
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform text-sky-600 ${showCalendar ? "rotate-180" : ""}`}
+                  className={`w-4 h-4 transition-transform text-sky-700 ${showCalendar ? "rotate-180" : ""}`}
                 />
               </button>
             </div>
@@ -582,7 +582,7 @@ export default function AddEntryPage() {
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform text-sky-600 ${showMoodPanel ? "rotate-180" : ""}`}
+                  className={`w-4 h-4 transition-transform text-sky-700 ${showMoodPanel ? "rotate-180" : ""}`}
                 />
               </button>
             </div>
@@ -739,7 +739,7 @@ export default function AddEntryPage() {
 
             <div
               data-handle="br"
-              className="absolute bottom-1 right-1 w-6 h-6 bg-purple-600 rounded-full cursor-nwse-resize opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center"
+              className="absolute bottom-1 right-1 w-6 h-6 bg-sky-600 rounded-full cursor-nwse-resize opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center"
               style={{
                 pointerEvents:
                   activeInteraction === "dragging" ? "none" : "auto",
@@ -785,7 +785,7 @@ export default function AddEntryPage() {
             tooltip={
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <Palette className="w-4 h-4 text-purple-600" />
+                  <Palette className="w-4 h-4 text-sky-700" />
                   <h4 className="font-semibold text-gray-800 text-sm">
                     Backgrounds
                   </h4>
@@ -793,7 +793,7 @@ export default function AddEntryPage() {
                 <p className="text-xs text-gray-600 mb-1">
                   Set the perfect backdrop for your thoughts
                 </p>
-                <div className="text-xs italic text-purple-600">
+                <div className="text-xs italic text-sky-700">
                   "Color your world" ✨
                 </div>
               </div>
@@ -803,7 +803,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
               className={`p-3 rounded-xl transition-all ${
                 showBackgrounds
-                  ? "bg-purple-100 text-purple-600"
+                 ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -885,7 +885,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowEmojis, showEmojis)}
               className={`p-3 rounded-xl transition-all ${
                 showEmojis
-                  ? "bg-purple-100 text-purple-600"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -915,7 +915,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowFonts, showFonts)}
               className={`p-3 rounded-xl transition-all ${
                 showFonts
-                  ? "bg-purple-100 text-purple-600"
+                 ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -945,7 +945,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowStickers, showStickers)}
               className={`p-3 rounded-xl transition-all ${
                 showStickers
-                  ? "bg-purple-100 text-purple-600"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -957,7 +957,7 @@ export default function AddEntryPage() {
             tooltip={
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <PenTool className="w-4 h-4 text-purple-600" />
+                  <PenTool className="w-4 h-4 text-sky-700" />
                   <h4 className="font-semibold text-gray-800 text-sm">
                     Drawing
                   </h4>
@@ -965,7 +965,7 @@ export default function AddEntryPage() {
                 <p className="text-xs text-gray-600 mb-1">
                   Sketch, doodle, and illustrate your thoughts
                 </p>
-                <div className="text-xs italic text-purple-600">
+                <div className="text-xs italic text-sky-700">
                   "Every artist was first an amateur" 🎨
                 </div>
               </div>
@@ -975,7 +975,7 @@ export default function AddEntryPage() {
               onClick={enterDrawingMode}
               className={`p-3 rounded-xl transition-all ${
                 isDrawingMode
-                  ? "bg-purple-100 text-purple-600"
+                 ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -1003,7 +1003,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
               className={`p-3 rounded-xl transition-all ${
                 showBulletPanel
-                  ? "bg-purple-100 text-purple-600"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -1035,7 +1035,7 @@ export default function AddEntryPage() {
               }
               className={`p-3 rounded-xl transition-all ${
                 showRecordingTools || isRecording
-                  ? "bg-purple-100 text-purple-600"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -1065,11 +1065,11 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
               className={`p-3 rounded-xl transition-all ${
                 showHashtagPanel
-                  ? "bg-purple-100 text-purple-600"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
-              <Hash className="w-6 h-6" />
+              <Hash className="w-6 h-6 " />
             </button>
           </MobileTooltip>
         </div>
