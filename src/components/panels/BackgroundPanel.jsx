@@ -2,7 +2,6 @@ import { solidBackgrounds, imageBackgroundCategories } from '../../lib/constants
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 
-
 export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
   const [viewMode, setViewMode] = useState('colors')
   const [selectedCategory, setSelectedCategory] = useState(imageBackgroundCategories[0]?.category || null)
@@ -36,10 +35,20 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
               <button
                 key={bg.class}
                 onClick={() => onSelectBackground(bg.class)}
-                className={`p-3 rounded-xl border-2 transition-all ${selectedBackground === bg.class ? 'border-purple-600' : 'border-gray-200'}`}
+                className={`relative p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${selectedBackground === bg.class ? 'border-purple-600 ring-2 ring-purple-500 ring-opacity-50' : 'border-gray-200 hover:border-purple-300'}`}
                 style={{ backgroundColor: bg.color }}
+                title={bg.name}
               >
-                <span className="text-xs font-medium text-gray-700">{bg.name}</span>
+                <div
+                  className="w-full h-16 rounded-lg mb-2"
+                  style={{ backgroundColor: bg.color }}
+                />
+                <span className="text-xs font-medium text-gray-700 truncate w-full text-center">{bg.name}</span>
+                {selectedBackground === bg.class && (
+                  <div className="absolute -top-1 -right-1 w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center">
+                    <Check className="w-4 h-4 text-white" />
+                  </div>
+                )}
               </button>
             ))}
           </div>
@@ -54,7 +63,7 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
               <button
                 key={cat.category}
                 onClick={() => setSelectedCategory(cat.category)}
-                className={`px-3 py-1 rounded-full text-sm font-medium transition-all whitespace-nowrap ${selectedCategory === cat.category ? 'bg-purple-100 text-purple-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${selectedCategory === cat.category ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
               >
                 {cat.category}
               </button>
@@ -69,7 +78,7 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
                   <button
                     key={img.path}
                     onClick={() => onSelectBackground(img.path)}
-                    className={`relative w-full aspect-video rounded-lg overflow-hidden border-2 transition-all group ${selectedBackground === img.path ? 'border-purple-600' : 'border-gray-200 hover:border-purple-300'}`}
+                    className={`relative w-full aspect-video rounded-lg overflow-hidden border-2 transition-all group ${selectedBackground === img.path ? 'border-purple-600 ring-2 ring-purple-500 ring-opacity-50' : 'border-gray-200 hover:border-purple-300'}`}
                   >
                     <img
                       src={img.path || "/placeholder.svg"}
@@ -80,7 +89,7 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
                       <span className="text-white text-xs font-medium text-center p-1">{img.name}</span>
                     </div>
                     {selectedBackground === img.path && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-purple-600 bg-opacity-50 rounded-lg">
+                      <div className="absolute inset-0 flex items-center justify-center bg-purple-600 bg-opacity-50">
                         <Check className="w-8 h-8 text-white" />
                       </div>
                     )}

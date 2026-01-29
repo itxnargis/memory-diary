@@ -376,9 +376,8 @@ export default function AddEntryPage() {
 
 
   return (
-    <div
-      className={`min-h-screen flex flex-col bg-pink-700 ${isImageUrl ? "" : selectedBackground}`}
-
+   <div
+  className={`min-h-screen flex flex-col ${selectedBackground.startsWith('/') ? '' : selectedBackground}`}
       style={{ ...backgroundStyle, overflow: 'visible' }}
     >
 
@@ -583,7 +582,7 @@ export default function AddEntryPage() {
         content.slice(0, cursorPos) + "\n" + content.slice(cursorPos)
 
       setContent(updatedContent)
-      setActiveBullet(null) // ✅ stop bullet mode
+      setActiveBullet(null) 
 
       requestAnimationFrame(() => {
         textarea.selectionStart = textarea.selectionEnd = cursorPos + 1
