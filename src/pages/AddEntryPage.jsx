@@ -118,6 +118,8 @@ export default function AddEntryPage() {
     deleteDrawing,
     activeBullet,
     setActiveBullet,
+    cameraMode,
+    toggleCameraMode
   } = useEntryForm(textareaRef);
 
   const [selectedTheme, setSelectedTheme] = useState(null);
