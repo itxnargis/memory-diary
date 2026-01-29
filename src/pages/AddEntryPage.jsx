@@ -294,6 +294,13 @@ export default function AddEntryPage() {
 
   const handleDrawingPointerDown = (e, drawing) => {
     e.stopPropagation();
+    e.preventDefault(); // Prevent default for touch events
+
+    // Don't start interaction if clicking the delete button
+    if (e.target.closest('button[title="Delete"]')) {
+      return;
+    }
+
     activeDrawingId.current = drawing.id;
     initialPointerPos.current = { x: e.clientX, y: e.clientY };
     initialDrawingState.current = {
@@ -303,7 +310,11 @@ export default function AddEntryPage() {
       height: drawing.height,
     };
 
-    if (e.target.dataset.handle === "br") {
+    // Check if we clicked on the resize handle
+    if (
+      e.target.dataset.handle === "br" ||
+      e.target.closest('[data-handle="br"]')
+    ) {
       setActiveInteraction("resizing");
     } else {
       setActiveInteraction("dragging");
@@ -311,7 +322,6 @@ export default function AddEntryPage() {
 
     e.currentTarget.setPointerCapture(e.pointerId);
   };
-
   const handleContentAreaPointerMove = (e) => {
     if (activeInteraction === "none" || activeDrawingId.current === null)
       return;
@@ -325,8 +335,8 @@ export default function AddEntryPage() {
     const deltaY = e.clientY - initialPointerPos.current.y;
 
     if (activeInteraction === "dragging") {
-      const newX = initialDrawingState.current.x + deltaX;
-      const newY = initialDrawingState.current.y + deltaY;
+      const newX = Math.max(0, initialDrawingState.current.x + deltaX);
+      const newY = Math.max(0, initialDrawingState.current.y + deltaY);
       updateDrawingTransform(activeDrawingId.current, newX, newY);
     } else if (activeInteraction === "resizing") {
       const newWidth = Math.max(50, initialDrawingState.current.width + deltaX);
@@ -342,6 +352,15 @@ export default function AddEntryPage() {
         newHeight,
       );
     }
+
+    // Update pointer position for continuous movement
+    initialPointerPos.current = { x: e.clientX, y: e.clientY };
+    initialDrawingState.current = {
+      x: currentDrawing.x,
+      y: currentDrawing.y,
+      width: currentDrawing.width,
+      height: currentDrawing.height,
+    };
   };
 
   const handleContentAreaPointerUp = () => {
@@ -676,11 +695,12 @@ export default function AddEntryPage() {
           >
             <button
               onClick={(e) => {
+                e.preventDefault();
                 e.stopPropagation();
                 deleteDrawing(drawing.id);
               }}
-              className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-30 flex items-center justify-center hover:bg-red-600"
-              title="Delete image"
+              className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-30 flex items-center justify-center hover:bg-red-600 active:bg-red-700"
+              title="Delete"
             >
               <X className="w-3 h-3" />
             </button>
@@ -714,14 +734,17 @@ export default function AddEntryPage() {
                 }}
               />
             )}
+
             <div
               data-handle="br"
-              className="absolute -bottom-2 -right-2 w-4 h-4 bg-purple-600 rounded-full cursor-nwse-resize opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute bottom-1 right-1 w-6 h-6 bg-purple-600 rounded-full cursor-nwse-resize opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center"
               style={{
                 pointerEvents:
                   activeInteraction === "dragging" ? "none" : "auto",
               }}
-            />
+            >
+              <div className="w-3 h-3 border-2 border-white rounded-sm transform rotate-45"></div>
+            </div>
           </div>
         ))}
 
