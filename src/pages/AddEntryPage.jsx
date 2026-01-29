@@ -747,12 +747,13 @@ export default function AddEntryPage() {
             </div>
           </div>
         ))}
-
         {showCamera && cameraStream && (
           <CameraCapture
             stream={cameraStream}
             onCapture={capturePhoto}
             onClose={closeCameraStream}
+            onToggleCamera={toggleCameraMode}
+            cameraMode={cameraMode}
           />
         )}
 
@@ -840,14 +841,14 @@ export default function AddEntryPage() {
                 <div className="flex items-center gap-2 mb-1">
                   <Camera className="w-4 h-4 text-green-600" />
                   <h4 className="font-semibold text-gray-800 text-sm">
-                    Camera
+                    Camera (Switchable)
                   </h4>
                 </div>
                 <p className="text-xs text-gray-600 mb-1">
-                  Capture moments as they happen
+                  Capture moments with front or back camera
                 </p>
                 <div className="text-xs italic text-green-600">
-                  "Life is like a camera" 📷
+                  "Capture from any angle" 📷
                 </div>
               </div>
             }

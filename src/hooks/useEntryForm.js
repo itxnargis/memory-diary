@@ -46,6 +46,7 @@ export const useEntryForm = (textareaRef) => {
   const recordingStartTime = useRef(null)
 
   const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [cameraMode, setCameraMode] = useState("environment")
 
   const loadMoodsForMonth = async (month) => {
     try {
@@ -293,30 +294,51 @@ export const useEntryForm = (textareaRef) => {
     fileInputRef.current?.click()
   }
 
-  const handleCameraCapture = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-        audio: false,
-      })
-      setCameraStream(stream)
-      setShowCamera(true)
-      setShowCalendar(false)
-      setShowBackgrounds(false)
-      setShowEmojis(false)
-      setShowFonts(false)
-      setShowStickers(false)
-      setShowDrawingTools(false)
-      setShowRecordingTools(false)
-      setShowBulletPanel(false)
-      setShowHashtagPanel(false)
-      setShowMoodPanel(false)
-      setIsDrawingMode(false)
-    } catch (error) {
-      console.error("Error accessing camera:", error)
-      alert("Unable to access camera. Please check your permissions or try uploading an image instead.")
+  const handleCameraCapture = async (mode = null) => {
+    // Stop existing stream if any
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      setCameraStream(null);
     }
-  }
+
+    try {
+      const facingMode = mode || cameraMode;
+      const constraints = {
+        video: { facingMode }
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      setCameraStream(stream);
+      setShowCamera(true);
+
+      // Hide other panels...
+      setShowCalendar(false);
+      setShowBackgrounds(false);
+      setShowEmojis(false);
+      setShowFonts(false);
+      setShowStickers(false);
+      setShowDrawingTools(false);
+      setShowRecordingTools(false);
+      setShowBulletPanel(false);
+      setShowHashtagPanel(false);
+      setShowMoodPanel(false);
+      setIsDrawingMode(false);
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      alert("Unable to access camera. Please check your permissions or try uploading an image instead.");
+    }
+  };
+
+  const toggleCameraMode = async () => {
+    const newMode = cameraMode === "environment" ? "user" : "environment";
+    setCameraMode(newMode);
+
+    // If camera is currently active, switch to new mode
+    if (cameraStream && showCamera) {
+      await handleCameraCapture(newMode);
+    }
+  };
+
 
   const capturePhoto = (videoElement) => {
     const canvas = document.createElement("canvas")
@@ -757,5 +779,8 @@ export const useEntryForm = (textareaRef) => {
     handleMoodSelect,
     loadMoodsForMonth,
     loadMoodForDate,
+    cameraMode,
+    setCameraMode,
+    toggleCameraMode,
   }
 }
