@@ -1,4 +1,3 @@
-// Regular Style Components
 export const RegularHappy = ({ size = 64, isSelected }) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
     <circle cx="50" cy="50" r="45" fill="#FFE066" stroke="#FFA500" strokeWidth="3" />
@@ -186,7 +185,41 @@ export const HeartSad = ({ size = 64, isSelected }) => <RegularSad size={size} i
 
 export const RegularMixed = ({ size = 64, isSelected }) => <RegularHappy size={size} isSelected={isSelected} />
 
-// Export the mood components mapping
+export const MOOD_COLORS = {
+  happy: { color: "#FFE066", bgColor: "#FFF9C4" },
+  sad: { color: "#FFE066", bgColor: "#FFF9C4" },
+  super_happy: { color: "#FFD93D", bgColor: "#FFF8DC" },
+  heart_happy: { color: "#FFB3E6", bgColor: "#FFE4E6" },
+  mood_off: { color: "#D3D3D3", bgColor: "#F5F5F5" },
+  worried: { color: "#F4E4BC", bgColor: "#FFF8E7" },
+  angry: { color: "#FF6B6B", bgColor: "#FFE4E4" },
+  shocked: { color: "#FFA07A", bgColor: "#FFF4E6" },
+  mixed: { color: "#DDA0DD", bgColor: "#F8F0FF" },
+}
+
+export const EMOTION_NAMES = {
+  happy: "Happy",
+  sad: "Sad",
+  super_happy: "Super Happy",
+  heart_happy: "Heart-Happy",
+  mood_off: "Mood Off",
+  worried: "Worried",
+  angry: "Angry",
+  shocked: "Shocked",
+  mixed: "Mixed Mood",
+}
+
+export const STYLE_NAMES = {
+  regular: "Regular",
+  ghost: "Ghost",
+  square: "Square",
+  penguin: "Penguin",
+  rabbit: "Rabbit",
+  only_eyes: "Only Eyes",
+  heart: "Heart",
+}
+
+
 export const MOOD_COMPONENTS = {
   regular: {
     happy: RegularHappy,
@@ -265,38 +298,4 @@ export const MOOD_COMPONENTS = {
     shocked: HeartHappy,
     mixed: RegularMixed,
   },
-}
-
-export const MOOD_COLORS = {
-  happy: { color: "#FFE066", bgColor: "#FFF9C4" },
-  sad: { color: "#FFE066", bgColor: "#FFF9C4" },
-  super_happy: { color: "#FFD93D", bgColor: "#FFF8DC" },
-  heart_happy: { color: "#FFB3E6", bgColor: "#FFE4E6" },
-  mood_off: { color: "#D3D3D3", bgColor: "#F5F5F5" },
-  worried: { color: "#F4E4BC", bgColor: "#FFF8E7" },
-  angry: { color: "#FF6B6B", bgColor: "#FFE4E4" },
-  shocked: { color: "#FFA07A", bgColor: "#FFF4E6" },
-  mixed: { color: "#DDA0DD", bgColor: "#F8F0FF" },
-}
-
-export const EMOTION_NAMES = {
-  happy: "Happy",
-  sad: "Sad",
-  super_happy: "Super Happy",
-  heart_happy: "Heart-Happy",
-  mood_off: "Mood Off",
-  worried: "Worried",
-  angry: "Angry",
-  shocked: "Shocked",
-  mixed: "Mixed Mood",
-}
-
-export const STYLE_NAMES = {
-  regular: "Regular",
-  ghost: "Ghost",
-  square: "Square",
-  penguin: "Penguin",
-  rabbit: "Rabbit",
-  only_eyes: "Only Eyes",
-  heart: "Heart",
 }

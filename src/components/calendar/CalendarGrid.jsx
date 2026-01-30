@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { monthNames, getAvailableYears, getCalendarData } from "./utils";
-import { getMiniMoodComponent } from "./MiniFaceComponents";
+import { getMoodComponent } from "../../utils/moodHelpers";
 
 export default function CalendarGrid({
   currentDate,
@@ -19,6 +19,7 @@ export default function CalendarGrid({
 }) {
   const calendarDays = getCalendarData(currentDate, selectedDate);
   const currentYear = currentDate.getFullYear();
+
 
   return (
     <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden">
@@ -108,8 +109,7 @@ onCloseDropdowns("year")
         {calendarDays.map((day, index) => {
           const hasEntries = entries[day.date.toDateString()]?.length > 0;
           const dayEntries = entries[day.date.toDateString()] || [];
-          const moodEntry = dayEntries.find((entry) => entry.mood && entry.mood.id);
-
+        const moodEntry = dayEntries.find(entry => entry.mood);
           return (
             <button
               key={index}
@@ -137,16 +137,13 @@ onCloseDropdowns("year")
               <span>{day.date.getDate()}</span>
 
               {/* Mood indicator */}
-              {moodEntry && moodEntry.mood && (
+            {moodEntry && moodEntry.mood && (
                 <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center border-2 border-white">
-                  {(() => {
-                    const MoodComponent = getMiniMoodComponent(moodEntry.mood.id);
-                    return MoodComponent ? <MoodComponent size={16} /> : null;
-                  })()}
+                  {getMoodComponent(moodEntry.mood, 16, false)}
                 </div>
               )}
 
-              {/* Entry indicator dot */}
+              {/* Entry indicator dot if no mood but has entries */}
               {hasEntries && !moodEntry && (
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-gray-600 rounded-full border-2 border-white"></div>
               )}

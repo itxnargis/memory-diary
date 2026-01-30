@@ -48,6 +48,31 @@ export const useEntryForm = (textareaRef) => {
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [cameraMode, setCameraMode] = useState("environment")
 
+  // Add these near the top of your Add Entry page file
+const EMOTION_NAMES = {
+  happy: "Happy",
+  sad: "Sad",
+  super_happy: "Super Happy",
+  heart_happy: "Heart-Happy",
+  mood_off: "Mood Off",
+  worried: "Worried",
+  angry: "Angry",
+  shocked: "Shocked",
+  mixed: "Mixed Mood",
+};
+
+const MOOD_COLORS = {
+  happy: { color: "#FFE066", bgColor: "#FFFBF0" },
+  sad: { color: "#A8DADC", bgColor: "#F0F9FA" },
+  super_happy: { color: "#FFD93D", bgColor: "#FFFDF0" },
+  heart_happy: { color: "#FFB3E6", bgColor: "#FFF5FB" },
+  mood_off: { color: "#D3D3D3", bgColor: "#F9FAFB" },
+  worried: { color: "#F4E4BC", bgColor: "#FFFDF7" },
+  angry: { color: "#FF6B6B", bgColor: "#FFF5F5" },
+  shocked: { color: "#FFA07A", bgColor: "#FFF8F5" },
+  mixed: { color: "#DDA0DD", bgColor: "#FBF8FF" },
+};
+
   const loadMoodsForMonth = async (month) => {
     try {
       const year = month.getFullYear()
@@ -169,61 +194,79 @@ export const useEntryForm = (textareaRef) => {
     loadMoodsForMonth(newMonth)
   }
 
-  const handleMoodSelect = async (mood) => {
-    setSelectedMood(mood)
+const handleMoodSelect = async (mood) => {
+  // Ensure mood has all required fields
+  const completeMood = {
+    emotion: mood.emotion,
+    style: mood.style || "regular", // Default to regular if style is missing
+    name: mood.name || EMOTION_NAMES[mood.emotion] || mood.emotion,
+    color: mood.color || MOOD_COLORS[mood.emotion]?.color || "#FFE066",
+    bgColor: mood.bgColor || MOOD_COLORS[mood.emotion]?.bgColor || "#FFFBF0"
+  };
 
-    const dateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
-    setDailyMoods((prev) => ({
-      ...prev,
-      [dateKey]: mood,
-    }))
+  setSelectedMood(completeMood);
 
-    try {
-      const entryData = {
-        date: selectedDate.toISOString().split("T")[0],
-        title: title.trim() || "Mood Entry",
-        content: content.trim() || `Feeling ${mood.name.toLowerCase()} today!`,
-        mood: mood,
-        styling: {
-          font: selectedFont,
-          textColor: selectedTextColor,
-          textSize: selectedTextSize,
-          background: selectedBackground,
+  const dateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
+  setDailyMoods((prev) => ({
+    ...prev,
+    [dateKey]: completeMood,
+  }));
+
+  try {
+    const entryData = {
+      date: selectedDate.toISOString().split("T")[0],
+      title: title.trim() || "Mood Entry",
+      content: content.trim() || `Feeling ${completeMood.name.toLowerCase()} today!`,
+      mood: completeMood, // Use the complete mood object
+      styling: {
+        font: selectedFont,
+        textColor: selectedTextColor,
+        textSize: selectedTextSize,
+        background: selectedBackground,
+      },
+      media: drawings.map((d) => ({
+        type: d.type || "image",
+        url: d.url,
+        position: {
+          x: d.x,
+          y: d.y,
+          width: d.width,
+          height: d.height,
         },
-        media: drawings.map((d) => ({
-          type: d.type || "image",
-          url: d.url,
-          position: {
-            x: d.x,
-            y: d.y,
-            width: d.width,
-            height: d.height,
-          },
-          metadata: d.metadata,
-        })),
-        tags: [],
-      }
+        metadata: d.metadata,
+      })),
+      tags: [],
+    };
 
-      // Check if entry exists for this date
-      const existingEntries = await apiService.getEntries({
-        startDate: entryData.date,
-        endDate: entryData.date,
-      })
+    // Debug: log what's being saved
+    console.log("Saving mood entry:", {
+      mood: completeMood,
+      hasEmotion: !!completeMood.emotion,
+      hasStyle: !!completeMood.style,
+      emotion: completeMood.emotion,
+      style: completeMood.style
+    });
 
-      if (existingEntries.entries.length > 0) {
-        // Update existing entry
-        await apiService.updateEntry(existingEntries.entries[0]._id, entryData)
-      } else {
-        // Create new entry
-        await apiService.createEntry(entryData)
-      }
-    } catch (error) {
-      console.error("Failed to save mood:", error)
-      // Don't show alert for mood-only saves, just log the error
+    // Check if entry exists for this date
+    const existingEntries = await apiService.getEntries({
+      startDate: entryData.date,
+      endDate: entryData.date,
+    });
+
+    if (existingEntries.entries.length > 0) {
+      // Update existing entry
+      await apiService.updateEntry(existingEntries.entries[0]._id, entryData);
+    } else {
+      // Create new entry
+      await apiService.createEntry(entryData);
     }
-
-    setShowMoodPanel(false)
+  } catch (error) {
+    console.error("Failed to save mood:", error);
+    // Don't show alert for mood-only saves, just log the error
   }
+
+  setShowMoodPanel(false);
+};
 
   const handleSave = async () => {
     if (

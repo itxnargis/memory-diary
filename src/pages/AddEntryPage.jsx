@@ -121,6 +121,7 @@ export default function AddEntryPage() {
     cameraMode,
     toggleCameraMode
   } = useEntryForm(textareaRef);
+  
 
   const [selectedTheme, setSelectedTheme] = useState(null);
 

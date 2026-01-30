@@ -1,5 +1,6 @@
 import { Edit3, Trash2, Gift, MapPin } from "lucide-react";
-import { getMiniMoodComponent } from "./MiniFaceComponents";
+import { getMoodComponent, getMoodName } from "../../utils/moodHelpers";
+import { getMoodByEmoji } from "../../lib/constants";
 
 export default function DateEntries({
   selectedDate,
@@ -9,6 +10,7 @@ export default function DateEntries({
   onEditEntry,
   onDeleteEntry,
 }) {
+
   return (
     <div className="w-full lg:w-1/2 bg-white/70 backdrop-blur-sm rounded-3xl p-12 shadow-xl border border-sky-200/60 overflow-hidden my-16">
       <div className="flex flex-col">
@@ -29,6 +31,20 @@ export default function DateEntries({
                     year: "numeric",
                   })}
                 </div>
+                 {(() => {
+                  const moodEntry = selectedDateEntries.find(entry => entry.mood);
+                  if (moodEntry?.mood) {
+                    const moodComponent = getMoodComponent(moodEntry.mood, 24, false);
+                    if (moodComponent) {
+                      return (
+                        <div className="mt-2">
+                          {moodComponent}
+                        </div>
+                      );
+                    }
+                  }
+                  return null;
+                })()}
                 <div className="mt-2 text-[10px] font-large text-gray-700 px-2 py-0.5 rounded-full">
                   {selectedDateEntries.length}{" "}
                   {selectedDateEntries.length === 1 ? "note" : "notes"}
@@ -39,6 +55,9 @@ export default function DateEntries({
               <div className="flex-1 p-4 space-y-4 max-h-96 overflow-y-auto">
                 {selectedDateEntries.map((entry, index) => {
                   const isExpanded = expandedEntry === (entry._id || entry.id);
+                 const moodComponent = entry.mood
+    ? getMoodComponent(entry.mood, 18, false)
+    : null;
 
                   return (
                     <div
@@ -78,10 +97,20 @@ export default function DateEntries({
                           : entry.text || entry.content}
                       </p>
 
+                                          {moodComponent && (
+                        <div className="mt-3 flex items-center gap-2">
+                          {moodComponent}
+                          <span className="text-sm text-gray-600">
+                            {entry.mood?.name || getMoodName(entry.mood)}
+                          </span>
+                        </div>
+                      )}
+
+
                       {/* Extras (Mood, Location, Person) */}
                       <div className="mt-3 flex flex-wrap gap-2 text-xs">
                         {entry.mood?.name && (() => {
-                          const MoodComponent = getMiniMoodComponent(entry.mood.id);
+                          const MoodComponent = getMoodComponent(entry.mood.id);
                           return MoodComponent ? (
                             <span className="flex items-center gap-1 px-2 py-1 rounded-full border border-gray-200 shadow-sm bg-white">
                               <MoodComponent size={16} />
