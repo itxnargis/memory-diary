@@ -56,3 +56,16 @@ export function getCalendarData(currentDate, selectedDate) {
 
   return days;
 }
+
+export function normalizeDate(dateString) {
+  if (!dateString) return new Date();
+
+  if (typeof dateString === 'string' && dateString.includes('T')) {
+    return new Date(dateString);
+  } else if (typeof dateString === 'string') {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  return new Date(dateString);
+}

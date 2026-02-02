@@ -53,34 +53,58 @@ export function useCalendarData(selectedTheme) {
   const loadAllEntries = async () => {
     setLoading(true);
     try {
-      // Load calendar entries
-      const calendarResponse = await apiService.getCalendarEntries();
-      const calendarEntries = calendarResponse.entries || {};
-
-      // Load diary entries
       const diaryResponse = await apiService.getEntries();
       const diaryEntries = diaryResponse.entries || [];
 
-      // Combine both types of entries by date
-      const combinedEntries = { ...calendarEntries };
+      const combinedEntries = {};
 
       diaryEntries.forEach((entry) => {
-        const dateKey = new Date(entry.date).toDateString();
+        if (!entry || !entry.date) return;
+
+        let entryDate;
+        if (typeof entry.date === "string") {
+          if (entry.date.includes("T")) {
+            entryDate = new Date(entry.date);
+          } else {
+            const [year, month, day] = entry.date.split("-").map(Number);
+            entryDate = new Date(year, month - 1, day);
+          }
+        } else if (entry.date instanceof Date) {
+          entryDate = new Date(entry.date);
+        } else {
+          entryDate = new Date(entry.date);
+        }
+
+        const dateKey = entryDate.toDateString();
+
         if (!combinedEntries[dateKey]) {
           combinedEntries[dateKey] = [];
         }
-        // Add diary entries with a type identifier
+
         combinedEntries[dateKey].push({
           ...entry,
-          type: "diary",
-          text: entry.content,
-          timestamp: new Date(entry.date).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+          _id: entry._id,
+          content: entry.content || "",
+          text: entry.content || "",
+          mood: entry.mood || null,
+          title: entry.title || "",
+          timestamp: new Date(entry.createdAt || entry.date).toLocaleTimeString(
+            [],
+            {
+              hour: "2-digit",
+              minute: "2-digit",
+            },
+          ),
         });
       });
 
+      console.log(
+        "Loaded entries for dates:",
+        Object.keys(combinedEntries).map((date) => {
+          const d = new Date(date);
+          return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+        }),
+      );
       setEntries(combinedEntries);
     } catch (error) {
       console.error("Failed to load entries:", error);
@@ -112,18 +136,19 @@ export function useCalendarData(selectedTheme) {
     setCurrentDate(newDate);
     setShowYearDropdown(false);
   };
-
-  const toggleMonthDropdown = () => {
-    setShowMonthDropdown(!showMonthDropdown);
-  };
-
-  const toggleYearDropdown = () => {
-    setShowYearDropdown(!showYearDropdown);
-  };
-
   const closeDropdowns = (except = null) => {
     if (except !== "month") setShowMonthDropdown(false);
     if (except !== "year") setShowYearDropdown(false);
+  };
+
+  const toggleMonthDropdown = () => {
+    setShowMonthDropdown((prev) => !prev);
+    setShowYearDropdown(false);
+  };
+
+  const toggleYearDropdown = () => {
+    setShowYearDropdown((prev) => !prev);
+    setShowMonthDropdown(false);
   };
 
   return {
@@ -214,7 +239,9 @@ export function useEntryManagement(selectedDate, entries, setEntries) {
         const dateKey = selectedDate.toDateString();
         setEntries((prev) => ({
           ...prev,
-          [dateKey]: prev[dateKey].map((entry) => (entry.id === editingEntry.id ? savedEntry : entry)),
+          [dateKey]: prev[dateKey].map((entry) =>
+            entry.id === editingEntry.id ? savedEntry : entry,
+          ),
         }));
 
         resetForm();
@@ -260,7 +287,12 @@ export function useEntryManagement(selectedDate, entries, setEntries) {
       const dateKey = selectedDate.toDateString();
       setEntries((prev) => ({
         ...prev,
-        [dateKey]: prev[dateKey]?.filter((entry) => (entry._id || entry.id) !== (deleteConfirm._id || deleteConfirm.id)) || [],
+        [dateKey]:
+          prev[dateKey]?.filter(
+            (entry) =>
+              (entry._id || entry.id) !==
+              (deleteConfirm._id || deleteConfirm.id),
+          ) || [],
       }));
       setDeleteConfirm(null);
     } catch (error) {
@@ -270,7 +302,9 @@ export function useEntryManagement(selectedDate, entries, setEntries) {
   };
 
   const handleEntryClick = (entry) => {
-    setExpandedEntry(expandedEntry === (entry._id || entry.id) ? null : (entry._id || entry.id));
+    setExpandedEntry(
+      expandedEntry === (entry._id || entry.id) ? null : entry._id || entry.id,
+    );
   };
 
   const resetForm = () => {

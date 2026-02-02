@@ -119,9 +119,8 @@ export default function AddEntryPage() {
     activeBullet,
     setActiveBullet,
     cameraMode,
-    toggleCameraMode
+    toggleCameraMode,
   } = useEntryForm(textareaRef);
-  
 
   const [selectedTheme, setSelectedTheme] = useState(null);
 
@@ -251,10 +250,8 @@ export default function AddEntryPage() {
 
       if (isEditMode && editEntryId) {
         await apiService.updateEntry(editEntryId, entryData);
-        alert("Entry updated successfully!");
       } else {
         await apiService.createEntry(entryData);
-        alert("Entry saved successfully!");
       }
 
       navigate("/diary");
@@ -297,9 +294,8 @@ export default function AddEntryPage() {
 
   const handleDrawingPointerDown = (e, drawing) => {
     e.stopPropagation();
-    e.preventDefault(); // Prevent default for touch events
+    e.preventDefault();
 
-    // Don't start interaction if clicking the delete button
     if (e.target.closest('button[title="Delete"]')) {
       return;
     }
@@ -313,7 +309,6 @@ export default function AddEntryPage() {
       height: drawing.height,
     };
 
-    // Check if we clicked on the resize handle
     if (
       e.target.dataset.handle === "br" ||
       e.target.closest('[data-handle="br"]')
@@ -356,7 +351,6 @@ export default function AddEntryPage() {
       );
     }
 
-    // Update pointer position for continuous movement
     initialPointerPos.current = { x: e.clientX, y: e.clientY };
     initialDrawingState.current = {
       x: currentDrawing.x,
@@ -804,7 +798,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
               className={`p-3 rounded-xl transition-all ${
                 showBackgrounds
-                 ? "bg-sky-100 text-sky-700"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -916,7 +910,7 @@ export default function AddEntryPage() {
               onClick={() => togglePanel(setShowFonts, showFonts)}
               className={`p-3 rounded-xl transition-all ${
                 showFonts
-                 ? "bg-sky-100 text-sky-700"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -976,7 +970,7 @@ export default function AddEntryPage() {
               onClick={enterDrawingMode}
               className={`p-3 rounded-xl transition-all ${
                 isDrawingMode
-                 ? "bg-sky-100 text-sky-700"
+                  ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
             >

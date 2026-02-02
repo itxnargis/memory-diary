@@ -1,6 +1,7 @@
-"use client"
-
-import { useCalendarData, useEntryManagement } from "../components/calendar/CustomHooks";
+import {
+  useCalendarData,
+  useEntryManagement,
+} from "../components/calendar/CustomHooks";
 import CalendarHeader from "../components/calendar/CalendarHeader";
 import CalendarGrid from "../components/calendar/CalendarGrid";
 import DateEntries from "../components/calendar/DataEntries";
@@ -62,14 +63,12 @@ function CalendarComponent({ onClose, selectedTheme }) {
 
   return (
     <div className="min-h-screen pb-20">
-      {/* Header */}
       <CalendarHeader
         onClose={onClose}
         onAddEntry={() => setShowEntryModal(true)}
       />
 
       <div className="px-4 py-4 flex flex-col lg:flex-row gap-6 lg:gap-10 lg:justify-center max-w-7xl mx-auto">
-        {/* Calendar Grid */}
         <CalendarGrid
           currentDate={currentDate}
           selectedDate={selectedDate}
@@ -86,7 +85,6 @@ function CalendarComponent({ onClose, selectedTheme }) {
           onCloseDropdowns={closeDropdowns}
         />
 
-        {/* Selected Date Entries */}
         <DateEntries
           selectedDate={selectedDate}
           selectedDateEntries={selectedDateEntries}
@@ -97,11 +95,12 @@ function CalendarComponent({ onClose, selectedTheme }) {
         />
       </div>
 
-      {/* Click outside to close dropdowns */}
       {(showMonthDropdown || showYearDropdown) && (
         <div
           className="fixed inset-0 z-40"
-          onClick={() => closeDropdowns()}
+          onClick={() => {
+            closeDropdowns();
+          }}
         />
       )}
 
@@ -116,7 +115,9 @@ function CalendarComponent({ onClose, selectedTheme }) {
         onClose={closeEntryModal}
         onNewEntryChange={setNewEntry}
         onEntryTypeChange={setEntryType}
-        onEntryDetailsChange={(updates) => setEntryDetails(prev => ({ ...prev, ...updates }))}
+        onEntryDetailsChange={(updates) =>
+          setEntryDetails((prev) => ({ ...prev, ...updates }))
+        }
         onSave={editingEntry ? updateEntry : addEntry}
       />
 
