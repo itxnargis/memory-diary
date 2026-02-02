@@ -374,9 +374,9 @@ const DiaryPage = () => {
           <button
             onClick={prevSlide}
             disabled={currentSlide === 0 || isSliding}
-            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-indigo-200 rounded-full text-indigo-500 cursor-pointer transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-110 hover:border-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
+            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-sky-200 rounded-full text-sky-500 cursor-pointer transition-all duration-300 hover:bg-sky-500 hover:text-white hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft className="text-sky-600 hover:text-white" size={20} />
           </button>
 
           <div className="flex gap-2">
@@ -384,7 +384,7 @@ const DiaryPage = () => {
               <button
                 key={index}
                 onClick={() => !isSliding && setCurrentSlide(index)}
-                className={`w-3 h-3 rounded-full border-none cursor-pointer transition-all duration-300 ${index === currentSlide ? 'bg-indigo-500 scale-125 shadow-md' : 'bg-indigo-300'}`}
+                className={`w-3 h-3 rounded-full border-none cursor-pointer transition-all duration-300 ${index === currentSlide ? 'bg-sky-700 scale-125 shadow-md' : 'bg-sky-200'}`}
               />
             ))}
           </div>
@@ -392,9 +392,9 @@ const DiaryPage = () => {
           <button
             onClick={nextSlide}
             disabled={currentSlide === entries.length - 1 || isSliding}
-            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-indigo-200 rounded-full text-indigo-500 cursor-pointer transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-110 hover:border-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
+            className="flex items-center justify-center w-11 h-11 bg-white/90 border-2 border-sky-200 rounded-full text-indigo-500 cursor-pointer transition-all duration-300 hover:bg-sky-500 hover:text-white hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/50"
           >
-            <ChevronRight size={20} />
+            <ChevronRight className="text-sky-600 hover:text-white" size={20} />
           </button>
         </div>
 

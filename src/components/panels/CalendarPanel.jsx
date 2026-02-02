@@ -129,7 +129,10 @@ export function CalendarPanel({
   const getDayMood = (day) => {
     if (!day) return null
     const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
-    return dailyMoods[dateKey] || null
+    const mood = dailyMoods[dateKey] || null
+    // Debug: uncomment to see what mood data looks like
+    // if (mood) console.log('Mood for', dateKey, ':', mood)
+    return mood
   }
 
   return (
@@ -154,7 +157,7 @@ export function CalendarPanel({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-0.5">
+      <div className="grid grid-cols-7 gap-1 place-items-center">
         {days.map((day, index) => {
           const dayMood = getDayMood(day)
           const currentDate = day ? new Date(year, month, day) : null
@@ -167,37 +170,31 @@ export function CalendarPanel({
               onClick={() => onDateSelect(day)}
               disabled={!day}
               className={`
-                relative w-8 h-8 rounded-md text-xs font-medium transition-all
+                relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-300 text-sm font-medium
                 ${!day ? "invisible" : ""}
                 ${isSelected
-                  ? "bg-purple-600 text-white shadow-sm scale-105"
+                  ? "bg-pink-100 text-gray-800 ring-2 ring-purple-600 scale-105 shadow-md"
                   : isTodayDate
-                    ? "bg-purple-100 text-purple-700 border border-purple-300"
-                    : "hover:bg-gray-100 text-gray-700"
+                    ? "bg-sky-800 text-white shadow-md scale-110"
+                    : dayMood
+                      ? "bg-gray-100 text-gray-800 hover:bg-pink-50"
+                      : "text-gray-800 hover:bg-pink-100"
                 }
               `}
             >
               {day && (
                 <>
-                  <div
-                    className={`${dayMood ? "text-xs absolute top-0 right-0 bg-white rounded-full w-3 h-3 flex items-center justify-center text-gray-700 shadow-sm border z-10" : ""}`}
-                  >
-                    {dayMood ? day : day}
-                  </div>
+                  <span className="relative z-10">{day}</span>
 
                   {dayMood && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-6 h-6 rounded-full flex items-center justify-center">
-                        {(() => {
-                          const MoodComponent = getMiniMoodComponent(dayMood.id)
-                          return MoodComponent ? <MoodComponent size={20} /> : null
-                        })()}
-                      </div>
+                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center border-2 border-white z-20">
+                      {(() => {
+                        // dayMood should be an object with an 'id' property
+                        const moodId = typeof dayMood === 'string' ? dayMood : dayMood?.id
+                        const MoodComponent = getMiniMoodComponent(moodId)
+                        return MoodComponent ? <MoodComponent size={20} /> : null
+                      })()}
                     </div>
-                  )}
-
-                  {isTodayDate && !isSelected && !dayMood && (
-                    <div className="absolute bottom-0.5 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-purple-600 rounded-full"></div>
                   )}
                 </>
               )}
@@ -213,7 +210,7 @@ export function CalendarPanel({
             <span>Selected</span>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-purple-100 border border-purple-300 rounded"></div>
+            <div className="w-2 h-2 bg-sky-800 rounded"></div>
             <span>Today</span>
           </div>
           <div className="flex items-center gap-1">
