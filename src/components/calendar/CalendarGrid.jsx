@@ -21,7 +21,7 @@ export default function CalendarGrid({
   const currentYear = currentDate.getFullYear();
 
   return (
-    <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden">
+    <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden ">
       <div className="p-4">
         <div className="flex">
           <button
@@ -44,7 +44,7 @@ export default function CalendarGrid({
               </button>
 
               {showMonthDropdown && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto no-scrollbar">
                   {monthNames.map((month, index) => (
                     <button
                       key={month}
@@ -75,7 +75,7 @@ export default function CalendarGrid({
               </button>
 
               {showYearDropdown && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto no-scrollbar">
                   {getAvailableYears().reverse().map((year) => (
                     <button
                       key={year}

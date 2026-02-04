@@ -1,105 +1,7 @@
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { months } from "../../lib/constants"
-import { isToday, isSameDay } from "../../lib/utils"
-
-function MiniHappyFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#FFE066" stroke="#FFA500" strokeWidth="6" />
-      <circle cx="35" cy="40" r="6" fill="#333" />
-      <circle cx="65" cy="40" r="6" fill="#333" />
-      <path d="M 30 60 Q 50 80 70 60" stroke="#333" strokeWidth="6" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function MiniSadFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#87CEEB" stroke="#4682B4" strokeWidth="6" />
-      <circle cx="35" cy="42" r="4" fill="#333" />
-      <circle cx="65" cy="42" r="4" fill="#333" />
-      <ellipse cx="28" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
-      <ellipse cx="72" cy="55" rx="2" ry="8" fill="#87CEEB" opacity="0.8" />
-      <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="6" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function MiniHeartEyesFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#FFB3E6" stroke="#FF69B4" strokeWidth="6" />
-      <path
-        d="M 35 35 C 30 30, 20 30, 20 40 C 20 45, 35 55, 35 55 C 35 55, 50 45, 50 40 C 50 30, 40 30, 35 35 Z"
-        fill="#FF1493"
-      />
-      <path
-        d="M 65 35 C 60 30, 50 30, 50 40 C 50 45, 65 55, 65 55 C 65 55, 80 45, 80 40 C 80 30, 70 30, 65 35 Z"
-        fill="#FF1493"
-      />
-      <path d="M 30 65 Q 50 80 70 65" stroke="#333" strokeWidth="6" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function MiniShockedFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#FFA07A" stroke="#FF6347" strokeWidth="6" />
-      <circle cx="35" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="3" />
-      <circle cx="65" cy="40" r="8" fill="#FFF" stroke="#333" strokeWidth="3" />
-      <circle cx="35" cy="40" r="5" fill="#333" />
-      <circle cx="65" cy="40" r="5" fill="#333" />
-      <ellipse cx="50" cy="70" rx="6" ry="10" fill="#333" />
-    </svg>
-  )
-}
-
-function MiniCryingFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#B0E0E6" stroke="#4682B4" strokeWidth="6" />
-      <path d="M 25 40 Q 35 35 45 40" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path d="M 55 40 Q 65 35 75 40" stroke="#333" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <ellipse cx="25" cy="50" rx="2" ry="12" fill="#87CEEB" />
-      <ellipse cx="75" cy="50" rx="2" ry="12" fill="#87CEEB" />
-      <path d="M 35 70 Q 50 55 65 70" stroke="#333" strokeWidth="6" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function MiniAngryFace({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#FF6B6B" stroke="#DC143C" strokeWidth="6" />
-      <path d="M 20 30 L 45 35" stroke="#333" strokeWidth="6" strokeLinecap="round" />
-      <path d="M 80 30 L 55 35" stroke="#333" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="35" cy="42" r="4" fill="#333" />
-      <circle cx="65" cy="42" r="4" fill="#333" />
-      <path d="M 35 70 Q 50 60 65 70" stroke="#333" strokeWidth="6" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function getMiniMoodComponent(moodId) {
-  switch (moodId) {
-    case "happy":
-      return MiniHappyFace
-    case "sad":
-      return MiniSadFace
-    case "heart_eyes":
-      return MiniHeartEyesFace
-    case "shocked":
-      return MiniShockedFace
-    case "cry":
-      return MiniCryingFace
-    case "angry":
-      return MiniAngryFace
-    default:
-      return null
-  }
-}
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { isToday, isSameDay } from "../../lib/utils";
+import { getMoodComponent } from "../../utils/moodHelpers";
+import { months } from "../../lib/constants";
 
 export function CalendarPanel({
   selectedDate,
@@ -130,8 +32,6 @@ export function CalendarPanel({
     if (!day) return null
     const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
     const mood = dailyMoods[dateKey] || null
-    // Debug: uncomment to see what mood data looks like
-    // if (mood) console.log('Mood for', dateKey, ':', mood)
     return mood
   }
 
@@ -189,10 +89,7 @@ export function CalendarPanel({
                   {dayMood && (
                     <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center border-2 border-white z-20">
                       {(() => {
-                        // dayMood should be an object with an 'id' property
-                        const moodId = typeof dayMood === 'string' ? dayMood : dayMood?.id
-                        const MoodComponent = getMiniMoodComponent(moodId)
-                        return MoodComponent ? <MoodComponent size={20} /> : null
+                        return getMoodComponent(dayMood, 16, false)
                       })()}
                     </div>
                   )}
@@ -215,7 +112,7 @@ export function CalendarPanel({
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded-full border flex items-center justify-center">
-              <MiniHappyFace size={12} />
+              {getMoodComponent("happy", 12, false)}
             </div>
             <span>Mood</span>
           </div>
