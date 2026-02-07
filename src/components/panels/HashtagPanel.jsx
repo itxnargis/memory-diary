@@ -1,5 +1,6 @@
 import { hashtagCategories } from "../../lib/constants"
 import { useState } from "react"
+import { PanelContainer } from "../PanelContainer"
 
 export function HashtagPanel({ onInsertHashtag }) {
   const [selectedCategory, setSelectedCategory] = useState(
@@ -11,7 +12,7 @@ export function HashtagPanel({ onInsertHashtag }) {
     : []
 
   return (
-    <div className="bg-white/95 backdrop-blur-xl border-t border-sky-100 shadow-xl rounded-t-2xl max-h-80 overflow-y-auto no-scrollbar">
+    <PanelContainer panelName="hashtag" className="bg-white/95 backdrop-blur-xl border-t border-sky-100 shadow-xl rounded-t-2xl max-h-80 overflow-y-auto no-scrollbar">
       <div className="p-4 sm:p-5">
 
         <div className="mb-4 px-2 sm:px-4 md:px-16">
@@ -72,6 +73,6 @@ export function HashtagPanel({ onInsertHashtag }) {
           </button>
         </div>
       </div>
-    </div>
+    </PanelContainer>
   )
 }

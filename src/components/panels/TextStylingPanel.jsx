@@ -1,6 +1,7 @@
 import { fonts, textColors, textSizes } from "../../lib/constants";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { PanelContainer } from "../PanelContainer";
 
 export function TextStylingPanel({
   selectedFont,
@@ -13,7 +14,7 @@ export function TextStylingPanel({
   const [activeTab, setActiveTab] = useState("fonts");
 
   return (
-    <div className="border-t border-gray-200 bg-white p-4 rounded-t-2xl">
+    <PanelContainer panelName="font" className="border-t border-gray-200 bg-white p-4 rounded-t-2xl">
       <div className="flex items-center justify-center mb-5">
         <div className="flex bg-sky-50 p-1 rounded-full">
           {["fonts", "colors", "sizes"].map((tab) => (
@@ -111,6 +112,6 @@ export function TextStylingPanel({
           </div>
         </div>
       )}
-    </div>
+    </PanelContainer>
   );
 }

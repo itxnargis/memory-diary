@@ -3,6 +3,7 @@
 import { useRef, useEffect, useState, useCallback } from "react"
 import { drawingColors, brushSizes, imageBackgroundCategories } from "../lib/constants"
 import { Eraser, Pencil, Check, X, Highlighter, Paintbrush, Minus, Circle } from "lucide-react"
+import { PanelContainer } from "./PanelContainer"
 
 export function DrawingCanvas({ onSave, onCancel }) {
   const canvasRef = useRef(null)
@@ -189,8 +190,8 @@ export function DrawingCanvas({ onSave, onCancel }) {
   const backgroundImages = getBackgroundImages()
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto">
+    <PanelContainer panelName="" className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto no-scrollbar">
         <div className="p-4 border-b border-gray-200">
           <h3 className="text-xl font-semibold text-gray-800 text-center">Enhanced Drawing Canvas</h3>
         </div>
@@ -361,7 +362,7 @@ export function DrawingCanvas({ onSave, onCancel }) {
 
               <div>
                 <h5 className="text-xs font-medium text-gray-600 mb-2 text-center">Images</h5>
-                <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto p-2 border rounded-lg bg-gray-50">
+                <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto p-2 border rounded-lg bg-gray-50 no-scrollbar">
                   {backgroundImages.map((image) => (
                     <button
                       key={`bg-image-${image.path}`}
@@ -414,6 +415,6 @@ export function DrawingCanvas({ onSave, onCancel }) {
           </button>
         </div>
       </div>
-    </div>
+    </PanelContainer>
   )
 }

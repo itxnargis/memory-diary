@@ -37,6 +37,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import apiService from "../services/api";
 import { MOOD_COMPONENTS } from "../components/MoodComponents";
 import MobileTooltip from "../components/MobileTooltip";
+import { usePanelClose } from "../hooks/usePanelClose";
 
 export default function AddEntryPage() {
   const navigate = useNavigate();
@@ -121,6 +122,16 @@ export default function AddEntryPage() {
     cameraMode,
     toggleCameraMode,
   } = useEntryForm(textareaRef);
+
+  usePanelClose('background', setShowBackgrounds);
+  usePanelClose('emoji', setShowEmojis);
+  usePanelClose('font', setShowFonts);
+  usePanelClose('sticker', setShowStickers);
+  usePanelClose('bullet', setShowBulletPanel);
+  usePanelClose('hashtag', setShowHashtagPanel);
+  usePanelClose('recording', setShowRecordingTools);
+  usePanelClose('mood', setShowMoodPanel);
+  usePanelClose('drawing', setIsDrawingMode)
 
   const [selectedTheme, setSelectedTheme] = useState(null);
 
@@ -425,11 +436,11 @@ export default function AddEntryPage() {
     >
       <header
         className="relative shadow-md"
-        // style={{
-        //   backgroundColor: "rgba(255,255,255,0.25)", // translucent light overlay
-        //   backdropFilter: "blur(8px)",
-        //   WebkitBackdropFilter: "blur(8px)",
-        // }}
+      // style={{
+      //   backgroundColor: "rgba(255,255,255,0.25)", // translucent light overlay
+      //   backdropFilter: "blur(8px)",
+      //   WebkitBackdropFilter: "blur(8px)",
+      // }}
       >
         <div className="flex items-center justify-between p-4">
           <button
@@ -550,9 +561,8 @@ export default function AddEntryPage() {
                 className="flex items-center gap-3 p-3 rounded-xl transition-all group flex-1"
               >
                 <div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold ${
-                    selectedMood ? "" : "bg-sky-700"
-                  }`}
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold ${selectedMood ? "" : "bg-sky-700"
+                    }`}
                   style={
                     selectedMood ? { backgroundColor: selectedMood.color } : {}
                   }
@@ -796,11 +806,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-              className={`p-3 rounded-xl transition-all ${
-                showBackgrounds
+              className={`p-3 rounded-xl transition-all ${showBackgrounds
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Palette className="w-6 h-6" />
             </button>
@@ -878,11 +887,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowEmojis, showEmojis)}
-              className={`p-3 rounded-xl transition-all ${
-                showEmojis
+              className={`p-3 rounded-xl transition-all ${showEmojis
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Smile className="w-6 h-6" />
             </button>
@@ -908,11 +916,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowFonts, showFonts)}
-              className={`p-3 rounded-xl transition-all ${
-                showFonts
+              className={`p-3 rounded-xl transition-all ${showFonts
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Type className="w-6 h-6" />
             </button>
@@ -938,11 +945,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowStickers, showStickers)}
-              className={`p-3 rounded-xl transition-all ${
-                showStickers
+              className={`p-3 rounded-xl transition-all ${showStickers
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Sticker className="w-6 h-6" />
             </button>
@@ -968,11 +974,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={enterDrawingMode}
-              className={`p-3 rounded-xl transition-all ${
-                isDrawingMode
+              className={`p-3 rounded-xl transition-all ${isDrawingMode
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <PenTool className="w-6 h-6" />
             </button>
@@ -996,11 +1001,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-              className={`p-3 rounded-xl transition-all ${
-                showBulletPanel
+              className={`p-3 rounded-xl transition-all ${showBulletPanel
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <List className="w-6 h-6" />
             </button>
@@ -1028,11 +1032,10 @@ export default function AddEntryPage() {
               onClick={() =>
                 togglePanel(setShowRecordingTools, showRecordingTools)
               }
-              className={`p-3 rounded-xl transition-all ${
-                showRecordingTools || isRecording
+              className={`p-3 rounded-xl transition-all ${showRecordingTools || isRecording
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Mic className="w-6 h-6" />
             </button>
@@ -1058,11 +1061,10 @@ export default function AddEntryPage() {
           >
             <button
               onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-              className={`p-3 rounded-xl transition-all ${
-                showHashtagPanel
+              className={`p-3 rounded-xl transition-all ${showHashtagPanel
                   ? "bg-sky-100 text-sky-700"
                   : "text-gray-600 hover:bg-gray-100"
-              }`}
+                }`}
             >
               <Hash className="w-6 h-6 " />
             </button>

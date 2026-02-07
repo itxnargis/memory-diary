@@ -1,11 +1,12 @@
 import { bulletDesigns, numberedBullets } from "../../lib/constants"
 import { useState } from "react"
+import { PanelContainer } from "../PanelContainer"
 
 export function BulletPanel({ onInsertBullet, onInsertNumberedBullet }) {
   const [activeTab, setActiveTab] = useState("symbols")
 
   return (
-    <div className="bg-white/95 backdrop-blur-xl border-t border-sky-100 shadow-xl rounded-t-2xl max-h-80 overflow-y-auto">
+    <PanelContainer panelName="bullet" className="bg-white/95 backdrop-blur-xl border-t border-sky-100 shadow-xl rounded-t-2xl max-h-80 overflow-y-auto no-scrollbar">
       <div className="p-4 sm:p-5">
 
         <div className="flex justify-center gap-2 mb-5">
@@ -91,6 +92,6 @@ export function BulletPanel({ onInsertBullet, onInsertNumberedBullet }) {
           </div>
         )}
       </div>
-    </div>
+    </PanelContainer>
   )
 }

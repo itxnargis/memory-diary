@@ -1,5 +1,6 @@
 import { Mic, MicOff, Play, Pause, Trash2, Volume2 } from "lucide-react"
 import { useState, useRef } from "react"
+import { PanelContainer } from "../PanelContainer"
 
 export function RecordingToolsPanel({
   isRecording,
@@ -97,7 +98,7 @@ export function RecordingToolsPanel({
   }
 
   return (
-    <div className="bg-white border-t border-gray-200 shadow-lg max-h-80 overflow-y-auto">
+    <PanelContainer panelName="recording" className="bg-white border-t border-gray-200 shadow-lg max-h-80 overflow-y-auto">
       <div className="p-4">
         <p className="text-sm font-medium text-gray-700 mb-4">Voice Recording</p>
 
@@ -198,6 +199,6 @@ export function RecordingToolsPanel({
           </p>
         </div>
       </div>
-    </div>
+    </PanelContainer>
   )
 }

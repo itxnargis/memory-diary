@@ -4,6 +4,7 @@ import {
 } from "../../lib/constants";
 import { useState, useEffect } from "react";
 import { Check, Palette } from "lucide-react";
+import { PanelContainer } from "../PanelContainer";
 
 export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
   const [viewMode, setViewMode] = useState("colors");
@@ -33,7 +34,7 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
   }, [selectedBackground]);
 
   return (
-    <div className="border-t border-gray-100 bg-gradient-to-b from-white to-purple-50/40 p-4 rounded-t-3xl">
+   <PanelContainer panelName="background" className="border-t border-gray-100 bg-gradient-to-b from-white to-purple-50/40 p-4 rounded-t-3xl">
       <div className="flex bg-gray-100 rounded-full p-1 mb-4 max-w-xs mx-auto">
         <button
           onClick={() => {
@@ -212,6 +213,6 @@ export function BackgroundPanel({ selectedBackground, onSelectBackground }) {
           </div>
         </>
       )}
-    </div>
+    </PanelContainer>
   );
 }
