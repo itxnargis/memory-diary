@@ -1146,6 +1146,7 @@ export default function AddEntryPage() {
             recordingTime={recordingTime}
             audioRecordings={audioRecordings}
             onDeleteRecording={deleteRecording}
+            onClose={() => setShowRecordingTools(false)}
           />
         )}
       </div>

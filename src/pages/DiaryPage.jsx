@@ -90,7 +90,6 @@ const DiaryPage = () => {
       await apiService.deleteEntry(deleteConfirm._id)
       setEntries(entries.filter((entry) => entry._id !== deleteConfirm._id))
       setDeleteConfirm(null)
-      alert("Entry deleted successfully!")
     } catch (error) {
       console.error("Failed to delete entry:", error)
       alert("Failed to delete entry. Please try again.")

@@ -18,8 +18,7 @@ export default function EntryModal({
 
   return (
     <div className="fixed inset-0 bg-amber-50/80 backdrop-blur-sm flex items-center justify-center p-4 z-60 font-serif">
-      <div className="bg-[#faf6eb] rounded-xl w-full max-w-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border-2 border-sky-300">
-        {/* Diary-style header with date and controls */}
+      <div className="bg-[#faf6eb] rounded-xl w-full max-w-3xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border-2 border-sky-300 no-scrollbar">
         <div className="flex items-start justify-between mb-6 border-b-2 border-sky-300 pb-4">
           <div className="flex-1">
             <h5 className="text-2xl font-semibold text-sky-900 mb-2">
@@ -41,7 +40,6 @@ export default function EntryModal({
                 </p>
               </div>
 
-              {/* Entry Type Selection */}
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-sky-800">Type:</span>
                 <select
@@ -68,9 +66,7 @@ export default function EntryModal({
           </button>
         </div>
 
-        {/* Diary content area */}
         <div className="flex flex-col md:flex-row gap-6">
-          {/* Left column - entry content */}
           <div className="flex-1">
             <div className="mb-6">
               <textarea
@@ -83,7 +79,6 @@ export default function EntryModal({
               />
             </div>
 
-            {/* Additional context fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {(entryType === "birthday" || entryType === "event") && (
                 <div>
@@ -122,7 +117,6 @@ export default function EntryModal({
             </div>
           </div>
 
-          {/* Right column - metadata */}
           <div className="w-full md:w-64 flex-shrink-0 space-y-4">
             <div>
               <label className="block text-sm font-medium text-sky-800 mb-2">Priority</label>
@@ -189,7 +183,6 @@ export default function EntryModal({
           </div>
         </div>
 
-        {/* Action buttons */}
         <div className="flex gap-3 mt-8 pt-4 border-t-2 border-sky-300">
           <button
             onClick={onClose}

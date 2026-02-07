@@ -8,6 +8,7 @@ export function RecordingToolsPanel({
   recordingTime,
   audioRecordings,
   onDeleteRecording,
+  onClose,
 }) {
   const [playingId, setPlayingId] = useState(null)
   const [currentTime, setCurrentTime] = useState({})
@@ -104,7 +105,12 @@ export function RecordingToolsPanel({
 
         <div className="flex items-center justify-center gap-4 mb-6">
           <button
-            onClick={onRecordToggle}
+           onClick={() => {
+  onRecordToggle();
+  if (isRecording && onClose) {
+    onClose();
+  }
+}}
             className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${isRecording ? "bg-red-500 text-white hover:bg-red-600" : "bg-purple-600 text-white hover:bg-purple-700"
               }`}
           >
