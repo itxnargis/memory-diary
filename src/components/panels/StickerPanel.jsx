@@ -35,17 +35,17 @@ export function StickerPanel({ onInsertSticker }) {
   const fetchGiphyStickers = async (category, forceNew = false) => {
     setLoading(true)
 
+    const apiKey = import.meta.env.VITE_GIPHY_API_KEY
     try {
       let url
       const searchTerm = getRandomSearchTerm(category)
-
       if (category === "trending") {
         const newOffset = forceNew ? Math.floor(Math.random() * 100) : offsetRef.current
-        url = `https://api.giphy.com/v1/stickers/trending?api_key=${import.meta.env.VITE_GIPHY_API_KEY}&limit=30&offset=${newOffset}&rating=g`
+        url = `https://api.giphy.com/v1/stickers/trending?api_key=${apiKey}&limit=30&offset=${newOffset}&rating=g`
         offsetRef.current = newOffset + 30
       } else {
         const newOffset = forceNew ? Math.floor(Math.random() * 50) : offsetRef.current
-        url = `https://api.giphy.com/v1/stickers/search?api_key=${import.meta.env.VITE_GIPHY_API_KEY}&q=${searchTerm}&limit=30&offset=${newOffset}&rating=g`
+        url = `https://api.giphy.com/v1/stickers/search?api_key=${apiKey}&q=${searchTerm}&limit=30&offset=${newOffset}&rating=g`
         offsetRef.current = newOffset + 30
       }
 
@@ -168,8 +168,8 @@ export function StickerPanel({ onInsertSticker }) {
               key={cat.id}
               onClick={() => handleCategoryClick(cat.id)}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${selectedCategory === cat.id
-                  ? "bg-sky-500 text-white shadow-sm"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                ? "bg-sky-500 text-white shadow-sm"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
             >
               {cat.name}

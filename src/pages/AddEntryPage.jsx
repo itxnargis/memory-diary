@@ -807,8 +807,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
               className={`p-3 rounded-xl transition-all ${showBackgrounds
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Palette className="w-6 h-6" />
@@ -888,8 +888,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowEmojis, showEmojis)}
               className={`p-3 rounded-xl transition-all ${showEmojis
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Smile className="w-6 h-6" />
@@ -917,8 +917,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowFonts, showFonts)}
               className={`p-3 rounded-xl transition-all ${showFonts
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Type className="w-6 h-6" />
@@ -946,8 +946,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowStickers, showStickers)}
               className={`p-3 rounded-xl transition-all ${showStickers
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Sticker className="w-6 h-6" />
@@ -975,8 +975,8 @@ export default function AddEntryPage() {
             <button
               onClick={enterDrawingMode}
               className={`p-3 rounded-xl transition-all ${isDrawingMode
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <PenTool className="w-6 h-6" />
@@ -1002,8 +1002,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
               className={`p-3 rounded-xl transition-all ${showBulletPanel
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <List className="w-6 h-6" />
@@ -1033,8 +1033,8 @@ export default function AddEntryPage() {
                 togglePanel(setShowRecordingTools, showRecordingTools)
               }
               className={`p-3 rounded-xl transition-all ${showRecordingTools || isRecording
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Mic className="w-6 h-6" />
@@ -1062,8 +1062,8 @@ export default function AddEntryPage() {
             <button
               onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
               className={`p-3 rounded-xl transition-all ${showHashtagPanel
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-gray-600 hover:bg-gray-100"
+                ? "bg-sky-100 text-sky-700"
+                : "text-gray-600 hover:bg-gray-100"
                 }`}
             >
               <Hash className="w-6 h-6 " />
@@ -1110,7 +1110,7 @@ export default function AddEntryPage() {
         {showStickers && (
           <StickerPanel
             onInsertSticker={(stickerPath) => {
-              addDrawing(stickerPath, 50, 50, 100, 100, "sticker");
+              addDrawing(stickerPath, 50, 50, 100, 100, "image");
               setShowStickers(false);
             }}
           />
