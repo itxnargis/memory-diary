@@ -299,10 +299,10 @@ const DiaryPage = () => {
                     </h3>
                   )}
 
-                  <div className="flex-grow mb-4 overflow-y-auto max-h-[200px]">
+                  <div className="flex-grow mb-4 overflow-y-auto no-scrollbar max-h-[200px]">
                     <div className="text-sky-600 leading-relaxed text-base text-justify hyphens-auto m-0">
                       {isActive && isExpanded ? (
-                        <div className="max-h-none overflow-y-auto">
+                        <div className="max-h-none overflow no-scrollbar-y-auto">
                           {entry.content}
                         </div>
                       ) : entry.content.length > 180 ? (
@@ -595,7 +595,7 @@ const DiaryPage = () => {
             <button
               onClick={handleBack}
               className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
-          >
+            >
               <ArrowLeft className="w-4 h-4" />
               Back
             </button>
@@ -608,7 +608,7 @@ const DiaryPage = () => {
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-red-600 transition-colors duration-200 shadow-sm"
-          >
+            >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline text-sm">Logout</span>
             </button>
@@ -616,7 +616,7 @@ const DiaryPage = () => {
           </div>
 
           {entries.length > 0 && (
-            <div className="flex items-center justify-center gap-1 md:gap-2 mt-3 pb-1 overflow-x-auto">
+            <div className="flex items-center justify-center gap-1 md:gap-2 mt-3 pb-1 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => handleViewModeChange('slides')}
                 className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'slides'
@@ -662,62 +662,62 @@ const DiaryPage = () => {
         </div>
       </header>
 
-<main
-  className="
+      <main
+        className="
     px-3 md:px-6
-    overflow-y-auto md:overflow-hidden
+    overflow-y-auto no-scrollbar md:overflow-hidden
     h-[calc(100vh-160px)]
     md:h-[calc(100vh-120px)]
   "
->
-  {entries.length === 0 ? (
-    <div className="flex items-center justify-center h-full">
+      >
+        {entries.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
 
-      <div className="relative w-full max-w-[360px] md:max-w-[420px]">
+            <div className="relative w-full max-w-[360px] md:max-w-[420px]">
 
-        <img
-          src={banner}
-          alt="memory diary"
-          className="w-full rounded-3xl object-cover max-h-[320px] md:max-h-[420px]"
-        />
+              <img
+                src={banner}
+                alt="memory diary"
+                className="w-full rounded-3xl object-cover max-h-[320px] md:max-h-[420px]"
+              />
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-3 leading-snug">
-            This is your space.
-          </h2>
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-3 leading-snug">
+                  This is your space.
+                </h2>
 
-          <p className="text-gray-700 text-sm md:text-base leading-relaxed mb-6">
-            A quiet place to write your thoughts, moments, feelings — just for you.
-          </p>
+                <p className="text-gray-700 text-sm md:text-base leading-relaxed mb-6">
+                  A quiet place to write your thoughts, moments, feelings — just for you.
+                </p>
 
-          <button
-            onClick={() => navigate("/add-entry")}
-            className="rounded-xl bg-black/90 text-white px-6 py-3 text-sm md:text-base font-medium tracking-wide active:scale-95 transition"
-          >
-            Write your first memory
-          </button>
-        </div>
+                <button
+                  onClick={() => navigate("/add-entry")}
+                  className="rounded-xl bg-black/90 text-white px-6 py-3 text-sm md:text-base font-medium tracking-wide active:scale-95 transition"
+                >
+                  Write your first memory
+                </button>
+              </div>
 
-        {/* BOTTOM TEXT */}
-        <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
-          <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
-            No likes.
-            No pressure.
-            Just you.
-          </p>
-        </div>
+              {/* BOTTOM TEXT */}
+              <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
+                <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
+                  No likes.
+                  No pressure.
+                  Just you.
+                </p>
+              </div>
 
-      </div>
-    </div>
-  ) : (
-    <>
-      {viewMode === "slides" && renderSlidesView()}
-      {viewMode === "polaroid" && renderPolaroidView()}
-      {viewMode === "timeline" && renderTimelineView()}
-      {viewMode === "grid" && renderGridView()}
-    </>
-  )}
-</main>
+            </div>
+          </div>
+        ) : (
+          <>
+            {viewMode === "slides" && renderSlidesView()}
+            {viewMode === "polaroid" && renderPolaroidView()}
+            {viewMode === "timeline" && renderTimelineView()}
+            {viewMode === "grid" && renderGridView()}
+          </>
+        )}
+      </main>
 
 
 

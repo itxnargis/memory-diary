@@ -431,7 +431,7 @@ export default function AddEntryPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col ${selectedBackground.startsWith("/") ? "" : selectedBackground}`}
+      className={`min-h-[90vh] lg:min-h-[80vh] flex flex-col ${selectedBackground.startsWith("/") ? "" : selectedBackground}`}
       style={{ ...backgroundStyle, overflow: "visible" }}
     >
       <header
@@ -683,7 +683,7 @@ export default function AddEntryPage() {
                 });
               }
             }}
-            className={`w-full h-96 bg-transparent border-none outline-none placeholder-current resize-none ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
+            className={`w-full h-120 lg:h-90 bg-transparent border-none outline-none placeholder-current resize-none no-scrollbar ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
           />
         </div>
 
