@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext"
 import DiaryPage from "./pages/DiaryPage"
 import AddEntryPage from "./pages/AddEntryPage"
 import MemoryDiary from "./pages/MemoryDiary"
+import MemoryDiaryLandingPage from "./pages/MemoryDiaryLandingPage"
 import ThemeSelector from "./pages/ThemeSelector"
 import Calendar from "./pages/Calender"
 import ImagesPage from "./pages/ImagesPage"
@@ -41,7 +42,8 @@ function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<MemoryDiary />} />
+        <Route path="/" element={<MemoryDiaryLandingPage />} />
+        <Route path="/memory" element={<MemoryDiary />} />
 
         <Route
           path="/login"
@@ -81,7 +83,7 @@ function App() {
         <Route
           path="/theme-selector"
           element={
-              <ThemeSelector />
+            <ThemeSelector />
           }
         />
         <Route
