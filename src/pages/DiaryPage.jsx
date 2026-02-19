@@ -6,6 +6,7 @@ import apiService from "../services/api"
 import BottomNavigation from "../components/BottomNav"
 import LoadingScreen from "../components/LoadingScreen"
 import banner from "../assets/empty.png"
+import { Helmet } from "react-helmet-async";
 
 const DiaryPage = () => {
   const { user, logout } = useAuth()
@@ -588,177 +589,190 @@ const DiaryPage = () => {
   }
 
   return (
-    <div className="min-h-screen font-serif pb-20" style={getMainBackgroundStyle()}>
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
-        <div className="max-w-6xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={handleBack}
-              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </button>
+    <>
+      <Helmet>
+        <title>My Diary | Memory Diary</title>
 
-            <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
-              <BookOpenCheck className="w-5 h-5 text-sky-600" />
-              <h1 className="text-lg md:text-xl font-semibold text-sky-600 tracking-tight">Memory Diary</h1>
+        <meta
+          name="description"
+          content="Read, manage, and revisit your personal memories in Memory Diary. View your entries in slides, timeline, grid, or photo style."
+        />
+
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+
+      <div className="min-h-screen font-serif pb-20" style={getMainBackgroundStyle()}>
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
+          <div className="max-w-6xl mx-auto px-4 py-3">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={handleBack}
+                className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-sky-600 transition-colors duration-200 shadow-sm"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+
+              <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+                <BookOpenCheck className="w-5 h-5 text-sky-600" />
+                <h1 className="text-lg md:text-xl font-semibold text-sky-600 tracking-tight">Memory Diary</h1>
+              </div>
+
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-red-600 transition-colors duration-200 shadow-sm"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline text-sm">Logout</span>
+              </button>
+
             </div>
 
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white rounded-lg text-red-600 transition-colors duration-200 shadow-sm"
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline text-sm">Logout</span>
-            </button>
-
+            {entries.length > 0 && (
+              <div className="flex items-center justify-center gap-1 md:gap-2 mt-3 pb-1 overflow-x-auto no-scrollbar">
+                <button
+                  onClick={() => handleViewModeChange('slides')}
+                  className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'slides'
+                    ? 'bg-sky-800 text-white'
+                    : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
+                    }`}
+                >
+                  <BookOpen size={14} className="md:size-[16px]" />
+                  <span className="hidden sm:inline">Slides</span>
+                </button>
+                <button
+                  onClick={() => handleViewModeChange('polaroid')}
+                  className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'polaroid'
+                    ? 'bg-sky-860 text-white'
+                    : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
+                    }`}
+                >
+                  <Camera size={14} className="md:size-[16px]" />
+                  <span className="hidden sm:inline">Photos</span>
+                </button>
+                <button
+                  onClick={() => handleViewModeChange('timeline')}
+                  className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'timeline'
+                    ? 'bg-sky-860 text-white'
+                    : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
+                    }`}
+                >
+                  <List size={14} className="md:size-[16px]" />
+                  <span className="hidden sm:inline">Timeline</span>
+                </button>
+                <button
+                  onClick={() => handleViewModeChange('grid')}
+                  className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'grid'
+                    ? 'bg-sky-800 text-white'
+                    : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
+                    }`}
+                >
+                  <Grid3X3 size={14} className="md:size-[16px]" />
+                  <span className="hidden sm:inline">Grid</span>
+                </button>
+              </div>
+            )}
           </div>
+        </header>
 
-          {entries.length > 0 && (
-            <div className="flex items-center justify-center gap-1 md:gap-2 mt-3 pb-1 overflow-x-auto no-scrollbar">
-              <button
-                onClick={() => handleViewModeChange('slides')}
-                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'slides'
-                  ? 'bg-sky-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
-                  }`}
-              >
-                <BookOpen size={14} className="md:size-[16px]" />
-                <span className="hidden sm:inline">Slides</span>
-              </button>
-              <button
-                onClick={() => handleViewModeChange('polaroid')}
-                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'polaroid'
-                  ? 'bg-sky-860 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
-                  }`}
-              >
-                <Camera size={14} className="md:size-[16px]" />
-                <span className="hidden sm:inline">Photos</span>
-              </button>
-              <button
-                onClick={() => handleViewModeChange('timeline')}
-                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'timeline'
-                  ? 'bg-sky-860 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
-                  }`}
-              >
-                <List size={14} className="md:size-[16px]" />
-                <span className="hidden sm:inline">Timeline</span>
-              </button>
-              <button
-                onClick={() => handleViewModeChange('grid')}
-                className={`flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap ${viewMode === 'grid'
-                  ? 'bg-sky-800 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-sky-600 hover:text-white'
-                  }`}
-              >
-                <Grid3X3 size={14} className="md:size-[16px]" />
-                <span className="hidden sm:inline">Grid</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-
-      <main
-        className="
+        <main
+          className="
     px-3 md:px-6
     overflow-y-auto no-scrollbar md:overflow-hidden
     h-[calc(100vh-160px)]
     md:h-[calc(100vh-120px)]
   "
-      >
-        {entries.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
+        >
+          {entries.length === 0 ? (
+            <div className="flex items-center justify-center h-full">
 
-            <div className="relative w-full max-w-[360px] md:max-w-[420px]">
+              <div className="relative w-full max-w-[360px] md:max-w-[420px]">
 
-              <img
-                src={banner}
-                alt="memory diary"
-                className="w-full rounded-3xl object-cover max-h-[320px] md:max-h-[420px]"
-              />
+                <img
+                  src={banner}
+                  alt="memory diary"
+                  className="w-full rounded-3xl object-cover max-h-[320px] md:max-h-[420px]"
+                />
 
-              <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-3 leading-snug">
-                  This is your space.
-                </h2>
+                <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                  <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-3 leading-snug">
+                    This is your space.
+                  </h2>
 
-                <p className="text-gray-700 text-sm md:text-base leading-relaxed mb-6">
-                  A quiet place to write your thoughts, moments, feelings — just for you.
-                </p>
+                  <p className="text-gray-700 text-sm md:text-base leading-relaxed mb-6">
+                    A quiet place to write your thoughts, moments, feelings — just for you.
+                  </p>
 
+                  <button
+                    onClick={() => navigate("/add-entry")}
+                    className="rounded-xl bg-black/90 text-white px-6 py-3 text-sm md:text-base font-medium tracking-wide active:scale-95 transition"
+                  >
+                    Write your first memory
+                  </button>
+                </div>
+
+                {/* BOTTOM TEXT */}
+                <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
+                  <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
+                    No likes.
+                    No pressure.
+                    Just you.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+          ) : (
+            <>
+              {viewMode === "slides" && renderSlidesView()}
+              {viewMode === "polaroid" && renderPolaroidView()}
+              {viewMode === "timeline" && renderTimelineView()}
+              {viewMode === "grid" && renderGridView()}
+            </>
+          )}
+        </main>
+
+
+
+
+
+        {deleteConfirm && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-sm">
+            <div className="bg-white p-6 md:p-8 rounded-2xl max-w-[350px] md:max-w-[400px] w-full text-center shadow-2xl">
+              <div className="flex flex-col items-center gap-3 md:gap-4 mb-4">
+                <Trash2 size={20} className="md:size-[24px] text-red-500" />
+                <h3 className="text-lg md:text-xl font-semibold text-gray-800">Delete Memory?</h3>
+              </div>
+              <p className="text-gray-600 mb-4 md:mb-6 text-sm md:text-base">This memory will be permanently deleted.</p>
+
+              {deleteConfirm.title && (
+                <div className="bg-black/5 p-3 md:p-4 rounded-xl mb-4 md:mb-6 text-left">
+                  <strong className="block text-gray-800 mb-1 text-sm md:text-base">"{deleteConfirm.title}"</strong>
+                  <span className="text-xs text-gray-500">{formatDate(deleteConfirm.date).fullDate}</span>
+                </div>
+              )}
+
+              <div className="flex gap-3 md:gap-4">
                 <button
-                  onClick={() => navigate("/add-entry")}
-                  className="rounded-xl bg-black/90 text-white px-6 py-3 text-sm md:text-base font-medium tracking-wide active:scale-95 transition"
+                  onClick={cancelDelete}
+                  className="flex-1 py-2.5 md:py-3 bg-black/5 border border-black/10 rounded-xl cursor-pointer transition-all duration-200 hover:bg-black/10 text-sm md:text-base"
                 >
-                  Write your first memory
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="flex-1 py-2.5 md:py-3 bg-red-500 text-white border border-red-500 rounded-xl cursor-pointer transition-all duration-200 hover:bg-red-600 text-sm md:text-base"
+                >
+                  Delete
                 </button>
               </div>
-
-              {/* BOTTOM TEXT */}
-              <div className="absolute bottom-4 right-4 max-w-[140px] text-right">
-                <p className="text-[11px] md:text-xs text-gray-600 italic leading-snug">
-                  No likes.
-                  No pressure.
-                  Just you.
-                </p>
-              </div>
-
             </div>
           </div>
-        ) : (
-          <>
-            {viewMode === "slides" && renderSlidesView()}
-            {viewMode === "polaroid" && renderPolaroidView()}
-            {viewMode === "timeline" && renderTimelineView()}
-            {viewMode === "grid" && renderGridView()}
-          </>
         )}
-      </main>
 
-
-
-
-
-      {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-sm">
-          <div className="bg-white p-6 md:p-8 rounded-2xl max-w-[350px] md:max-w-[400px] w-full text-center shadow-2xl">
-            <div className="flex flex-col items-center gap-3 md:gap-4 mb-4">
-              <Trash2 size={20} className="md:size-[24px] text-red-500" />
-              <h3 className="text-lg md:text-xl font-semibold text-gray-800">Delete Memory?</h3>
-            </div>
-            <p className="text-gray-600 mb-4 md:mb-6 text-sm md:text-base">This memory will be permanently deleted.</p>
-
-            {deleteConfirm.title && (
-              <div className="bg-black/5 p-3 md:p-4 rounded-xl mb-4 md:mb-6 text-left">
-                <strong className="block text-gray-800 mb-1 text-sm md:text-base">"{deleteConfirm.title}"</strong>
-                <span className="text-xs text-gray-500">{formatDate(deleteConfirm.date).fullDate}</span>
-              </div>
-            )}
-
-            <div className="flex gap-3 md:gap-4">
-              <button
-                onClick={cancelDelete}
-                className="flex-1 py-2.5 md:py-3 bg-black/5 border border-black/10 rounded-xl cursor-pointer transition-all duration-200 hover:bg-black/10 text-sm md:text-base"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="flex-1 py-2.5 md:py-3 bg-red-500 text-white border border-red-500 rounded-xl cursor-pointer transition-all duration-200 hover:bg-red-600 text-sm md:text-base"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <BottomNavigation />
-    </div>
+        <BottomNavigation />
+      </div>
+    </>
   )
 }
 

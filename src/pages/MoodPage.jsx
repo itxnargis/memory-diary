@@ -1,12 +1,9 @@
-// src/pages/MoodPage.jsx
 "use client"
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import apiService from "../services/api"
 import themes from "../data/themes"
-
-// Import components
 import MoodHeader from "../components/mood/MoodHeader"
 import ViewTabs from "../components/mood/ViewTabs"
 import LoadingState from "../components/mood/LoadingState"
@@ -46,7 +43,6 @@ const MoodPage = () => {
   }, [selectedPeriod])
 
   useEffect(() => {
-    // Schedule the daily reminder when settings change
     if (reminderEnabled && dailyReminderTime) {
       scheduleDailyReminder()
     } else {

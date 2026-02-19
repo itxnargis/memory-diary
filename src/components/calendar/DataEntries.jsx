@@ -31,7 +31,7 @@ export default function DateEntries({
                     year: "numeric",
                   })}
                 </div>
-                 {(() => {
+                {(() => {
                   const moodEntry = selectedDateEntries.find(entry => entry.mood);
                   if (moodEntry?.mood) {
                     const moodComponent = getMoodComponent(moodEntry.mood, 24, false);
@@ -55,9 +55,9 @@ export default function DateEntries({
               <div className="flex-1 p-4 space-y-4 max-h-96 overflow-y-auto">
                 {selectedDateEntries.map((entry, index) => {
                   const isExpanded = expandedEntry === (entry._id || entry.id);
-                 const moodComponent = entry.mood
-    ? getMoodComponent(entry.mood, 18, false)
-    : null;
+                  const moodComponent = entry.mood
+                    ? getMoodComponent(entry.mood, 18, false)
+                    : null;
 
                   return (
                     <div
@@ -93,11 +93,11 @@ export default function DateEntries({
                         {isExpanded
                           ? entry.text || entry.content
                           : (entry.text || entry.content || "").length > 100
-                          ? `${(entry.text || entry.content).substring(0, 100)}...`
-                          : entry.text || entry.content}
+                            ? `${(entry.text || entry.content).substring(0, 100)}...`
+                            : entry.text || entry.content}
                       </p>
 
-                                          {moodComponent && (
+                      {moodComponent && (
                         <div className="mt-3 flex items-center gap-2">
                           {moodComponent}
                           <span className="text-sm text-gray-600">

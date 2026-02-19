@@ -85,11 +85,12 @@ const MobileTooltip = ({
       {showTooltip && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center md:hidden"
-          style={{ zIndex: 9999 }}
+          style={{ zIndex: 999999 }}
           onClick={hideTooltip}
         >
           <div
             className="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 mx-4 max-w-sm"
+            style={{ zIndex: 1000000 }}
             onClick={(e) => e.stopPropagation()}
           >
             {tooltip}

@@ -9,6 +9,7 @@ import EntryModal from "../components/calendar/EntryModal";
 import DeleteConfirmModal from "../components/calendar/DeleteConfirmModal";
 import LoadingState from "../components/calendar/LoadingState";
 import BottomNavigation from "../components/BottomNav";
+import { Helmet } from "react-helmet-async";
 
 function CalendarComponent({ onClose, selectedTheme }) {
   const {
@@ -62,80 +63,105 @@ function CalendarComponent({ onClose, selectedTheme }) {
   const selectedDateEntries = entries[selectedDate.toDateString()] || [];
 
   return (
-    <div className="min-h-screen pb-20">
-      <CalendarHeader
-        onClose={onClose}
-        onAddEntry={() => setShowEntryModal(true)}
-      />
+    <>
+      <Helmet>
+        <title>My Calendar | Memory Diary</title>
+        <meta
+          name="description"
+          content="View and manage your memories in a beautiful calendar layout. Track moods, events, and special moments inside your personal Memory Diary."
+        />
+        <meta
+          name="robots"
+          content="noindex, nofollow"
+        />
+        <meta property="og:title" content="My Calendar | Memory Diary" />
+        <meta
+          property="og:description"
+          content="Organize your personal memories with mood tracking and calendar view in Memory Diary."
+        />
+        <meta property="og:type" content="website" />
 
-      <div className="px-4 py-4 flex flex-col lg:flex-row gap-6 lg:gap-10 lg:justify-center max-w-7xl mx-auto">
-        <CalendarGrid
-          currentDate={currentDate}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="My Calendar | Memory Diary" />
+        <meta
+          name="twitter:description"
+          content="Track your memories and moods with an interactive calendar."
+        />
+      </Helmet>
+
+      <div className="min-h-screen pb-20">
+        <CalendarHeader
+          onClose={onClose}
+          onAddEntry={() => setShowEntryModal(true)}
+        />
+
+        <div className="px-4 py-4 flex flex-col lg:flex-row gap-6 lg:gap-10 lg:justify-center max-w-7xl mx-auto">
+          <CalendarGrid
+            currentDate={currentDate}
+            selectedDate={selectedDate}
+            entries={entries}
+            onDateClick={handleDateClick}
+            onMonthChange={handleMonthChange}
+            onYearChange={handleYearChange}
+            onPrevMonth={() => navigateMonth(-1)}
+            onNextMonth={() => navigateMonth(1)}
+            showMonthDropdown={showMonthDropdown}
+            showYearDropdown={showYearDropdown}
+            onToggleMonthDropdown={toggleMonthDropdown}
+            onToggleYearDropdown={toggleYearDropdown}
+            onCloseDropdowns={closeDropdowns}
+          />
+
+          <DateEntries
+            selectedDate={selectedDate}
+            selectedDateEntries={selectedDateEntries}
+            expandedEntry={expandedEntry}
+            onEntryClick={handleEntryClick}
+            onEditEntry={handleEditEntry}
+            onDeleteEntry={handleDeleteEntry}
+          />
+        </div>
+
+        {(showMonthDropdown || showYearDropdown) && (
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => {
+              closeDropdowns();
+            }}
+          />
+        )}
+
+        <EntryModal
+          showEntryModal={showEntryModal}
+          editingEntry={editingEntry}
+          newEntry={newEntry}
+          entryType={entryType}
+          entryDetails={entryDetails}
           selectedDate={selectedDate}
-          entries={entries}
-          onDateClick={handleDateClick}
-          onMonthChange={handleMonthChange}
-          onYearChange={handleYearChange}
-          onPrevMonth={() => navigateMonth(-1)}
-          onNextMonth={() => navigateMonth(1)}
-          showMonthDropdown={showMonthDropdown}
-          showYearDropdown={showYearDropdown}
-          onToggleMonthDropdown={toggleMonthDropdown}
-          onToggleYearDropdown={toggleYearDropdown}
-          onCloseDropdowns={closeDropdowns}
+          saving={saving}
+          onClose={closeEntryModal}
+          onNewEntryChange={setNewEntry}
+          onEntryTypeChange={setEntryType}
+          onEntryDetailsChange={(updates) =>
+            setEntryDetails((prev) => ({ ...prev, ...updates }))
+          }
+          onSave={editingEntry ? updateEntry : addEntry}
         />
 
-        <DateEntries
+        <DeleteConfirmModal
+          deleteConfirm={deleteConfirm}
           selectedDate={selectedDate}
-          selectedDateEntries={selectedDateEntries}
-          expandedEntry={expandedEntry}
-          onEntryClick={handleEntryClick}
-          onEditEntry={handleEditEntry}
-          onDeleteEntry={handleDeleteEntry}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
         />
-      </div>
 
-      {(showMonthDropdown || showYearDropdown) && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => {
-            closeDropdowns();
-          }}
-        />
-      )}
+        <BottomNavigation />
 
-      <EntryModal
-        showEntryModal={showEntryModal}
-        editingEntry={editingEntry}
-        newEntry={newEntry}
-        entryType={entryType}
-        entryDetails={entryDetails}
-        selectedDate={selectedDate}
-        saving={saving}
-        onClose={closeEntryModal}
-        onNewEntryChange={setNewEntry}
-        onEntryTypeChange={setEntryType}
-        onEntryDetailsChange={(updates) =>
-          setEntryDetails((prev) => ({ ...prev, ...updates }))
-        }
-        onSave={editingEntry ? updateEntry : addEntry}
-      />
-
-      <DeleteConfirmModal
-        deleteConfirm={deleteConfirm}
-        selectedDate={selectedDate}
-        onCancel={cancelDelete}
-        onConfirm={confirmDelete}
-      />
-
-      <BottomNavigation />
-
-      <style>{`
+        <style>{`
         body {
-          background: ${
-            appliedTheme?.url
-              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
-              : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
+          background: ${appliedTheme?.url
+            ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
+            : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
           } !important;
           background-size: cover !important;
           background-position: center !important;
@@ -145,10 +171,9 @@ function CalendarComponent({ onClose, selectedTheme }) {
         }
 
         html {
-          background: ${
-            appliedTheme?.url
-              ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
-              : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
+          background: ${appliedTheme?.url
+            ? `linear-gradient(rgba(254, 243, 199, 0.3), rgba(254, 215, 170, 0.3)), url(${appliedTheme.url})`
+            : "linear-gradient(to br, #fef3c7, #fed7aa, #fecaca)"
           } !important;
           background-size: cover !important;
           background-position: center !important;
@@ -192,7 +217,8 @@ function CalendarComponent({ onClose, selectedTheme }) {
           }
         }
       `}</style>
-    </div>
+      </div>
+    </>
   );
 }
 
