@@ -1,45 +1,112 @@
 import { useRef, useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 
 const MobileTooltip = ({
   children,
   tooltip,
   className = "",
   tooltipClassName = "",
-  position = "top"
+  position = "top",
+  width = "auto"
 }) => {
   const [showTooltip, setShowTooltip] = useState(false)
-  const [touchStartTime, setTouchStartTime] = useState(null)
   const timeoutRef = useRef(null)
-  const longPressTimeoutRef = useRef(null)
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
+  const triggerRef = useRef(null)
+  const tooltipRef = useRef(null)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   useEffect(() => {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
-      if (longPressTimeoutRef.current) clearTimeout(longPressTimeoutRef.current)
     }
   }, [])
 
-  const handleTouchStart = () => {
-    setTouchStartTime(Date.now())
+  const updateTooltipPosition = () => {
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect()
+      const tooltipHeight = 100
+      const tooltipWidth = width === "auto" ? 200 : width
+      const offset = 10
 
-    longPressTimeoutRef.current = setTimeout(() => {
-      setShowTooltip(true)
+      let top = 0
+      let left = 0
 
-      timeoutRef.current = setTimeout(() => {
-        setShowTooltip(false)
-      }, 4000)
-    }, 500)
-  }
+      switch (position) {
+        case "top":
+          top = rect.top - tooltipHeight - offset
+          left = rect.left + rect.width / 2
+          break
+        case "bottom":
+          top = rect.bottom + offset
+          left = rect.left + rect.width / 2
+          break
+        case "left":
+          top = rect.top + rect.height / 2
+          left = rect.left - tooltipWidth - offset
+          break
+        case "right":
+          top = rect.top + rect.height / 2
+          left = rect.right + offset
+          break
+        default:
+          top = rect.top - tooltipHeight - offset
+          left = rect.left + rect.width / 2
+      }
 
-  const handleTouchEnd = () => {
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current)
+      const padding = 10
+      if (left - tooltipWidth / 2 < padding) {
+        left = tooltipWidth / 2 + padding
+      }
+      if (left + tooltipWidth / 2 > window.innerWidth - padding) {
+        left = window.innerWidth - tooltipWidth / 2 - padding
+      }
+      if (top < padding) {
+        top = rect.bottom + offset
+      }
+
+      setTooltipPosition({ top, left })
     }
   }
 
-  const handleTouchMove = () => {
-    if (longPressTimeoutRef.current) {
-      clearTimeout(longPressTimeoutRef.current)
+  const handleMouseEnter = () => {
+    if (!isMobile) {
+      updateTooltipPosition()
+      setShowTooltip(true)
+    }
+  }
+
+  const handleMouseLeave = () => {
+    if (!isMobile) {
+      setShowTooltip(false)
+    }
+  }
+
+  const handleClick = (e) => {
+    if (isMobile) {
+      e.preventDefault()
+      e.stopPropagation()
+
+      if (showTooltip) {
+        setShowTooltip(false)
+        if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      } else {
+        updateTooltipPosition()
+        setShowTooltip(true)
+
+        timeoutRef.current = setTimeout(() => {
+          setShowTooltip(false)
+        }, 2000)
+      }
     }
   }
 
@@ -48,62 +115,68 @@ const MobileTooltip = ({
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
   }
 
-  const getPositionClasses = () => {
-    switch (position) {
-      case "bottom":
-        return "top-full left-1/2 transform -translate-x-1/2 mt-3"
-      case "left":
-        return "right-full top-1/2 transform -translate-y-1/2 mr-3"
-      case "right":
-        return "left-full top-1/2 transform -translate-y-1/2 ml-3"
-      default:
-        return "bottom-full left-1/2 transform -translate-x-1/2 mb-3"
-    }
+  const getWidthClass = () => {
+    if (width === "large") return "w-80"
+    if (width === "small") return "w-48"
+    return "w-64"
   }
 
   return (
-    <div className={`relative group ${className}`} style={{ zIndex: 10000 }}>
+    <>
       <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onTouchMove={handleTouchMove}
+        ref={triggerRef}
+        className={`inline-block ${className}`}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onClick={handleClick}
       >
         {children}
       </div>
 
-      {/* Desktop tooltip */}
-      <div
-        className={`absolute ${getPositionClasses()} opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none hidden md:block`}
-        style={{ zIndex: 10001 }}
-      >
-        <div className={`bg-white rounded-xl shadow-2xl border border-gray-200 p-3 w-56 ${tooltipClassName}`}>
-          {tooltip}
-        </div>
-      </div>
-
-      {/* Mobile tooltip */}
-      {showTooltip && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center md:hidden"
-          style={{ zIndex: 999999 }}
-          onClick={hideTooltip}
-        >
-          <div
-            className="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 mx-4 max-w-sm"
-            style={{ zIndex: 1000000 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {tooltip}
-            <button
+      {showTooltip && createPortal(
+        <>
+          {isMobile && (
+            <div
+              className="fixed inset-0 bg-black/20 z-[999998]"
               onClick={hideTooltip}
-              className="mt-3 w-full px-4 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200"
-            >
-              Got it!
-            </button>
+            />
+          )}
+
+          <div
+            ref={tooltipRef}
+            className="fixed z-[999999]"
+            style={isMobile ? {
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+            } : {
+              top: tooltipPosition.top,
+              left: tooltipPosition.left,
+              transform: 'translate(-50%, 0)',
+            }}
+          >
+            <div className={`
+              bg-white rounded-xl shadow-2xl border border-gray-200 p-3
+              ${tooltipClassName} 
+              ${isMobile ? 'w-72 max-w-sm' : getWidthClass()}
+              ${isMobile ? 'animate-fadeIn' : ''}
+            `}>
+              {tooltip}
+
+              {isMobile && (
+                <button
+                  onClick={hideTooltip}
+                  className="mt-3 w-full px-4 py-2 bg-gray-100 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                >
+                  Got it!
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </>,
+        document.body
       )}
-    </div>
+    </>
   )
 }
 

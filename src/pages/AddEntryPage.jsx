@@ -469,7 +469,7 @@ export default function AddEntryPage() {
           />
         </header>
 
-        <div className="p-4 border-b border-gray-100 bg-white/20 backdrop-blur-sm">
+        <div className="p-4 border-b border-gray-100">
           <div className="flex items-center justify-between gap-4 max-w-2xl mx-auto">
             <MobileTooltip
               tooltip={
@@ -635,7 +635,7 @@ export default function AddEntryPage() {
                 placeholder="Add a title..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-gray-400 focus:placeholder-gray-300 transition-all ${selectedFont} ${selectedTextColor} ${selectedTextSize}`}
+                className={`w-full text-2xl font-bold bg-transparent border-none outline-none placeholder-gray-800 focus:placeholder-gray-600 transition-all ${selectedFont} ${selectedTextColor} ${selectedTextSize}`}
                 aria-label="Entry title"
                 maxLength={200}
               />
@@ -697,7 +697,7 @@ export default function AddEntryPage() {
                     });
                   }
                 }}
-                className={`w-full h-120 lg:h-90 bg-transparent border-none outline-none placeholder-gray-400 focus:placeholder-gray-300 transition-all resize-none no-scrollbar ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
+                className={`w-full h-120 lg:h-90 bg-transparent border-none outline-none placeholder-gray-800 focus:placeholder-gray-600 transition-all resize-none no-scrollbar ${selectedFont} ${selectedTextColor} ${selectedTextSize} leading-relaxed`}
                 aria-label="Entry content"
                 maxLength={10000}
               />
@@ -835,308 +835,312 @@ export default function AddEntryPage() {
             className="h-0.5 w-full"
             style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }}
           />
-          <div className="flex items-center gap-1 sm:gap-3 px-2 sm:px-4 py-3 max-w-2xl mx-auto overflow-x-auto no-scrollbar relative">
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Palette className="w-4 h-4 text-sky-700" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Backgrounds
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Set the perfect backdrop for your thoughts
-                  </p>
-                  <div className="text-xs italic text-sky-700">
-                    "Color your world" ✨
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showBackgrounds
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle background panel"
-                aria-expanded={showBackgrounds}
-              >
-                <Palette className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+          <div className="relative max-w-2xl mx-auto overflow-visible">
+            <div className="overflow-x-auto overflow-y-visible no-scrollbar">
+              <div className="flex items-center gap-1 sm:gap-3 px-2 sm:px-4 py-3">
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Palette className="w-4 h-4 text-sky-700" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Backgrounds
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Set the perfect backdrop for your thoughts
+                      </p>
+                      <div className="text-xs italic text-sky-700">
+                        "Color your world" ✨
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showBackgrounds
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle background panel"
+                    aria-expanded={showBackgrounds}
+                  >
+                    <Palette className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <ImageIcon className="w-4 h-4 text-blue-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Add Images
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Upload photos to preserve your memories
-                  </p>
-                  <div className="text-xs italic text-blue-600">
-                    "A picture is worth 1000 words" 📸
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => handleImageUpload(fileInputRef)}
-                className="p-2 sm:p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all hover:scale-105"
-                aria-label="Upload image"
-              >
-                <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <ImageIcon className="w-4 h-4 text-blue-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Add Images
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Upload photos to preserve your memories
+                      </p>
+                      <div className="text-xs italic text-blue-600">
+                        "A picture is worth 1000 words" 📸
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => handleImageUpload(fileInputRef)}
+                    className="p-2 sm:p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all hover:scale-105"
+                    aria-label="Upload image"
+                  >
+                    <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Camera className="w-4 h-4 text-green-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Camera (Switchable)
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Capture moments with front or back camera
-                  </p>
-                  <div className="text-xs italic text-green-600">
-                    "Capture from any angle" 📷
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={handleCameraCapture}
-                className="p-2 sm:p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all hover:scale-105"
-                aria-label="Open camera"
-              >
-                <Camera className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Camera className="w-4 h-4 text-green-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Camera (Switchable)
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Capture moments with front or back camera
+                      </p>
+                      <div className="text-xs italic text-green-600">
+                        "Capture from any angle" 📷
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={handleCameraCapture}
+                    className="p-2 sm:p-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-all hover:scale-105"
+                    aria-label="Open camera"
+                  >
+                    <Camera className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Smile className="w-4 h-4 text-yellow-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Emojis
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Express emotions with colorful emojis
-                  </p>
-                  <div className="text-xs italic text-yellow-600">
-                    "Smile and the world smiles with you" 😊
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowEmojis, showEmojis)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showEmojis
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle emoji panel"
-                aria-expanded={showEmojis}
-              >
-                <Smile className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Smile className="w-4 h-4 text-yellow-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Emojis
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Express emotions with colorful emojis
+                      </p>
+                      <div className="text-xs italic text-yellow-600">
+                        "Smile and the world smiles with you" 😊
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowEmojis, showEmojis)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showEmojis
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle emoji panel"
+                    aria-expanded={showEmojis}
+                  >
+                    <Smile className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Type className="w-4 h-4 text-indigo-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Typography
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Style your text with beautiful fonts
-                  </p>
-                  <div className="text-xs italic text-indigo-600">
-                    "Words have power" ✍️
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowFonts, showFonts)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showFonts
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle typography panel"
-                aria-expanded={showFonts}
-              >
-                <Type className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Type className="w-4 h-4 text-indigo-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Typography
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Style your text with beautiful fonts
+                      </p>
+                      <div className="text-xs italic text-indigo-600">
+                        "Words have power" ✍️
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowFonts, showFonts)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showFonts
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle typography panel"
+                    aria-expanded={showFonts}
+                  >
+                    <Type className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Sticker className="w-4 h-4 text-pink-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Stickers
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Decorate with fun stickers and symbols
-                  </p>
-                  <div className="text-xs italic text-pink-600">
-                    "Add some sparkle" ✨
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowStickers, showStickers)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showStickers
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle sticker panel"
-                aria-expanded={showStickers}
-              >
-                <Sticker className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Sticker className="w-4 h-4 text-pink-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Stickers
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Decorate with fun stickers and symbols
+                      </p>
+                      <div className="text-xs italic text-pink-600">
+                        "Add some sparkle" ✨
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowStickers, showStickers)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showStickers
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle sticker panel"
+                    aria-expanded={showStickers}
+                  >
+                    <Sticker className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <PenTool className="w-4 h-4 text-sky-700" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Drawing
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Sketch, doodle, and illustrate your thoughts
-                  </p>
-                  <div className="text-xs italic text-sky-700">
-                    "Every artist was first an amateur" 🎨
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={enterDrawingMode}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${isDrawingMode
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Open drawing canvas"
-                aria-expanded={isDrawingMode}
-              >
-                <PenTool className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <PenTool className="w-4 h-4 text-sky-700" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Drawing
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Sketch, doodle, and illustrate your thoughts
+                      </p>
+                      <div className="text-xs italic text-sky-700">
+                        "Every artist was first an amateur" 🎨
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={enterDrawingMode}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${isDrawingMode
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Open drawing canvas"
+                    aria-expanded={isDrawingMode}
+                  >
+                    <PenTool className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <List className="w-4 h-4 text-teal-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">Lists</h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Organize thoughts with bullet points
-                  </p>
-                  <div className="text-xs italic text-teal-600">
-                    "Organization is key" 📝
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showBulletPanel
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle bullet list panel"
-                aria-expanded={showBulletPanel}
-              >
-                <List className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <List className="w-4 h-4 text-teal-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">Lists</h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Organize thoughts with bullet points
+                      </p>
+                      <div className="text-xs italic text-teal-600">
+                        "Organization is key" 📝
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showBulletPanel
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle bullet list panel"
+                    aria-expanded={showBulletPanel}
+                  >
+                    <List className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Mic className="w-4 h-4 text-red-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Voice Notes
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Record your thoughts and feelings
-                  </p>
-                  <div className="text-xs italic text-red-600">
-                    "Your voice matters" 🎤
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() =>
-                  togglePanel(setShowRecordingTools, showRecordingTools)
-                }
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showRecordingTools || isRecording
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle recording panel"
-                aria-expanded={showRecordingTools}
-              >
-                <Mic className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Mic className="w-4 h-4 text-red-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Voice Notes
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Record your thoughts and feelings
+                      </p>
+                      <div className="text-xs italic text-red-600">
+                        "Your voice matters" 🎤
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() =>
+                      togglePanel(setShowRecordingTools, showRecordingTools)
+                    }
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showRecordingTools || isRecording
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle recording panel"
+                    aria-expanded={showRecordingTools}
+                  >
+                    <Mic className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
 
-            <MobileTooltip
-              tooltip={
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Hash className="w-4 h-4 text-cyan-600" />
-                    <h4 className="font-semibold text-gray-800 text-sm">
-                      Hashtags
-                    </h4>
-                  </div>
-                  <p className="text-xs text-gray-600 mb-1">
-                    Tag and categorize your entries
-                  </p>
-                  <div className="text-xs italic text-cyan-600">
-                    "Tag your memories" #diary
-                  </div>
-                </div>
-              }
-            >
-              <button
-                onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-                className={`p-2 sm:p-3 rounded-xl transition-all ${showHashtagPanel
-                  ? "bg-sky-100 text-sky-700 scale-110"
-                  : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                  }`}
-                aria-label="Toggle hashtag panel"
-                aria-expanded={showHashtagPanel}
-              >
-                <Hash className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </MobileTooltip>
+                <MobileTooltip
+                  tooltip={
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Hash className="w-4 h-4 text-cyan-600" />
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Hashtags
+                        </h4>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-1">
+                        Tag and categorize your entries
+                      </p>
+                      <div className="text-xs italic text-cyan-600">
+                        "Tag your memories" #diary
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${showHashtagPanel
+                      ? "bg-sky-100 text-sky-700 scale-110"
+                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                      }`}
+                    aria-label="Toggle hashtag panel"
+                    aria-expanded={showHashtagPanel}
+                  >
+                    <Hash className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </MobileTooltip>
+              </div>
+            </div>
           </div>
 
           {showBackgrounds && (
