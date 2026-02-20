@@ -33,7 +33,6 @@ const WelcomeHero = ({ onStart }) => {
 
   return (
     <>
-      yourdomain
       <Helmet>
         <title>Memory Diary – Free Online Digital Journal App</title>
 
@@ -51,7 +50,7 @@ const WelcomeHero = ({ onStart }) => {
         <link rel="canonical" href="https://.com/" />
 
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Memory Diary – Free Online Digital Journal App" />
+        <meta property="og:title" content="Memory Diary – Online Digital Journal App" />
         <meta
           property="og:description"
           content="Write your memories, add photos, track moods, and build your personal timeline."
@@ -67,7 +66,7 @@ const WelcomeHero = ({ onStart }) => {
         <meta name="twitter:image" content="https://memory-diary-opal.vercel.app/memory-home.jpeg" />
       </Helmet>
 
-      <div className="relative w-full h-screen bg-gradient-to-br from-sky-50 via-white to-cyan-50 overflow-hidden">
+      <div className="relative w-full h-[95vh] bg-gradient-to-br from-sky-50 via-white to-cyan-50 overflow-hidden">
 
         <div className="absolute inset-0 opacity-[0.03]" style={{
           backgroundImage: `
@@ -135,7 +134,7 @@ const WelcomeHero = ({ onStart }) => {
                 </span>
               ))}
             </h1>
-            <p className="text-gray-600 text-sm sm:text-base md:text-lg font-light animate-fade-in-delayed">
+            <p className="text-gray-800 text-sm sm:text-base md:text-lg font-light animate-fade-in-delayed">
               Your personal space for precious moments
             </p>
           </div>
@@ -167,7 +166,7 @@ const WelcomeHero = ({ onStart }) => {
             </div>
           </div>
 
-          <p className={`text-[11px] sm:text-xs text-gray-500 text-center max-w-sm leading-relaxed font-light px-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <p className={`text-[12px] sm:text-xs text-gray-900 text-center max-w-sm leading-relaxed font-light px-6 transition-all duration-1000 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
             Capture life with photos, moods, and music. Build your personal timeline and relive special moments beautifully.
           </p>
 
@@ -182,7 +181,7 @@ const WelcomeHero = ({ onStart }) => {
                 <Sparkles className="w-4 h-4 group-hover:rotate-12 transition-transform duration-300" />
               </span>
             </button>
-            <p className="text-gray-400 text-[10px] tracking-widest uppercase font-light">
+            <p className="text-gray-700 text-[10px] tracking-widest uppercase font-bold">
               Begin your journey today
             </p>
           </div>

@@ -39,7 +39,7 @@ export default function MemoryDiaryLanding() {
             </Helmet>
 
 
-            <div className="h-screen relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-cyan-50">
+            <div className="h-[95vh] relative overflow-hidden no-scrollbar bg-gradient-to-br from-sky-50 via-white to-cyan-50">
                 <div className="absolute inset-0 opacity-[0.03]" style={{
                     backgroundImage: `
                         linear-gradient(rgb(3, 105, 161) 1px, transparent 1px),
@@ -51,9 +51,9 @@ export default function MemoryDiaryLanding() {
                 <div className="absolute top-20 left-10 w-64 h-64 bg-sky-200/30 rounded-full blur-3xl animate-float"></div>
                 <div className="absolute bottom-20 right-10 w-80 h-80 bg-cyan-200/30 rounded-full blur-3xl animate-float-delayed"></div>
 
-                <div className="relative h-full flex flex-col items-center justify-center px-4 sm:px-6 z-10 py-8 overflow-y-auto">
+                <div className="relative h-full flex flex-col items-center justify-center px-4 sm:px-6">
 
-                    <div className="animate-fade-in mb-4">
+                    <div className="animate-fade-in">
                         <div className="relative group cursor-default">
                             <div className="relative bg-white/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-lg shadow-sky-100/50 hover:shadow-xl hover:shadow-sky-200/50 transition-all duration-500">
                                 <img
@@ -62,19 +62,19 @@ export default function MemoryDiaryLanding() {
                                     title="Memory Diary App"
                                     className="w-20 h-20 sm:w-28 sm:h-28 bg-transparent object-contain"
                                     loading="eager"
-                                    fetchpriority="high"
+                                    fetchPriority="high"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-light mb-2 sm:mb-3 animate-fade-in-up tracking-tight text-center" style={{ animationDelay: '0.1s' }}>
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2 sm:mb-3 animate-fade-in-up tracking-tight text-center" style={{ animationDelay: '0.1s' }}>
                         <span className="bg-gradient-to-r from-sky-700 via-sky-600 to-cyan-600 bg-clip-text text-transparent">
                             Memory Diary
                         </span>
                     </h1>
 
-                    <p className="text-base sm:text-lg md:text-xl text-gray-600 font-light mb-6 sm:mb-8 animate-fade-in-up text-center" style={{ animationDelay: '0.2s' }}>
+                    <p className="text-base sm:text-lg md:text-xl text-gray-800 font-semibold mb-6 sm:mb-8 animate-fade-in-up text-center" style={{ animationDelay: '0.2s' }}>
                         Where moments live forever
                     </p>
 
@@ -111,7 +111,7 @@ export default function MemoryDiaryLanding() {
                         />
                     </div>
 
-                    <p className="text-xs sm:text-sm text-gray-500 max-w-md text-center mb-6 sm:mb-8 leading-relaxed animate-fade-in-up font-light px-6" style={{ animationDelay: '0.4s' }}>
+                    <p className="text-xs sm:text-sm text-gray-700 max-w-md text-center mb-6 sm:mb-8 leading-relaxed animate-fade-in-up font-semibold px-6" style={{ animationDelay: '0.4s' }}>
                         Capture life with photos, moods, and music. Simple. Beautiful. Yours.
                     </p>
 
@@ -125,10 +125,6 @@ export default function MemoryDiaryLanding() {
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                         </Link>
                     </div>
-
-                    <p className="text-gray-400 text-xs mt-4 sm:mt-5 animate-fade-in font-light" style={{ animationDelay: '0.6s' }}>
-                        Free forever • No credit card required
-                    </p>
                 </div>
 
                 <style>{`
@@ -228,7 +224,7 @@ function FeatureCard({ icon, title, description, gradient }) {
                     {title}
                 </h3>
 
-                <p className="text-[10px] sm:text-xs text-gray-500 font-light leading-snug">
+                <p className="text-[10px] sm:text-xs text-gray-800 font-light leading-snug">
                     {description}
                 </p>
             </div>
