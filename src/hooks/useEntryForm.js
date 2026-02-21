@@ -191,66 +191,19 @@ export const useEntryForm = (textareaRef) => {
     loadMoodsForMonth(newMonth)
   }
 
-  const handleMoodSelect = async (mood) => {
-    const completeMood = {
-      emotion: mood.emotion,
-      style: mood.style || "regular",
-      name: mood.name || EMOTION_NAMES[mood.emotion] || mood.emotion,
-      color: mood.color || MOOD_COLORS[mood.emotion]?.color || "#FFE066",
-      bgColor: mood.bgColor || MOOD_COLORS[mood.emotion]?.bgColor || "#FFFBF0"
-    };
-
-    setSelectedMood(completeMood);
-
-    try {
-      const year = selectedDate.getFullYear();
-      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-      const day = String(selectedDate.getDate()).padStart(2, '0');
-      const dateStr = `${year}-${month}-${day}`;
-
-      const entryData = {
-        date: dateStr,
-        title: title.trim() || "Mood Entry",
-        content: content.trim() || `Feeling ${completeMood.name.toLowerCase()} today!`,
-        mood: completeMood,
-        styling: {
-          font: selectedFont,
-          textColor: selectedTextColor,
-          textSize: selectedTextSize,
-          background: selectedBackground,
-        },
-        media: drawings.map((d) => ({
-          type: d.type || "image",
-          url: d.url,
-          position: {
-            x: d.x,
-            y: d.y,
-            width: d.width,
-            height: d.height,
-          },
-          metadata: d.metadata,
-        })),
-        tags: [],
-      };
-
-      console.log("Saving mood for date:", dateStr, "on:", selectedDate.toString());
-
-      const existingEntries = await apiService.getEntries({
-        startDate: dateStr,
-        endDate: dateStr,
-      });
-
-      if (existingEntries.entries.length > 0) {
-        await apiService.updateEntry(existingEntries.entries[0]._id, entryData);
-      } else {
-        await apiService.createEntry(entryData);
-      }
-    } catch (error) {
-      console.error("Failed to save mood:", error);
-    }
-
-    setShowMoodPanel(false);
+const handleMoodSelect = async (mood) => {
+  const completeMood = {
+    emotion: mood.emotion,
+    style: mood.style || "regular",
+    name: mood.name || EMOTION_NAMES[mood.emotion] || mood.emotion,
+    color: mood.color || MOOD_COLORS[mood.emotion]?.color || "#FFE066",
+    bgColor: mood.bgColor || MOOD_COLORS[mood.emotion]?.bgColor || "#FFFBF0"
   };
+
+  setSelectedMood(completeMood);
+  
+  setShowMoodPanel(false);
+};
 
   const handleSave = async () => {
     if (
