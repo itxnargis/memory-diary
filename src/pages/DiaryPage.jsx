@@ -369,7 +369,7 @@ const DiaryPage = () => {
                     </h3>
                   )}
 
-                  <div className="flex-grow overflow-y-auto min-h-0">
+                  <div className="flex-grow overflow-y-auto min-h-0 no-scrollbar">
                     <div className="text-sky-600 leading-relaxed text-base text-justify hyphens-auto">
                       {isActive && isExpanded ? (
                         <div>{entry.content}</div>
@@ -688,7 +688,7 @@ const DiaryPage = () => {
       </Helmet>
 
       <div
-        className="h-screen font-serif flex flex-col overflow-hidden"
+        className="h-[90vh] font-serif flex flex-col overflow-hidden"
         style={getMainBackgroundStyle()}
       >
         <header className="flex-shrink-0 sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/60">
