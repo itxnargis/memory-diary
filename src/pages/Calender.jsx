@@ -89,7 +89,7 @@ function CalendarComponent({ onClose, selectedTheme }) {
         />
       </Helmet>
 
-      <div className="min-h-screen pb-20">
+      <div className="h-[90vh] pb-20">
         <CalendarHeader
           onClose={onClose}
           onAddEntry={() => setShowEntryModal(true)}

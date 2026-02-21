@@ -105,7 +105,7 @@ const MobileTooltip = ({
 
         timeoutRef.current = setTimeout(() => {
           setShowTooltip(false)
-        }, 2000)
+        }, 500)
       }
     }
   }

@@ -21,7 +21,7 @@ export default function CalendarGrid({
   const currentYear = currentDate.getFullYear();
 
   return (
-    <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden ">
+    <div className="w-full lg:w-1/2 rounded-2xl overflow-hidden bg-white/95">
       <div className="p-4">
         <div className="flex">
           <button
@@ -123,7 +123,7 @@ export default function CalendarGrid({
                   relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 text-sm font-medium
                   ${
                     day.isCurrentMonth
-                      ? "text-gray-800 hover:bg-pink-100"
+                      ? "text-gray-800 hover:bg-sky-100"
                       : "text-gray-300"
                   }
                   ${
@@ -133,7 +133,7 @@ export default function CalendarGrid({
                   }
                   ${
                     day.isSelected && !day.isToday
-                      ? "bg-pink-100 text-gray-800 ring-2 ring-sky-600 scale-105"
+                      ? "bg-sky-100 text-gray-800 ring-2 ring-sky-600 scale-105"
                       : ""
                   }
                   ${hasEntries && !day.isSelected && !day.isToday ? "bg-gray-100" : ""}
