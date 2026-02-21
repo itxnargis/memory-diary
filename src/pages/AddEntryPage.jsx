@@ -1,6 +1,24 @@
 import { useRef, useState, useEffect } from "react";
 import {
-  ArrowLeft, CalendarIcon, ChevronDown, ImageIcon, Camera, Smile, Type, Palette, Save, Sticker, PenTool, List, Mic, Hash, Heart, X, Calendar, Sparkles, Clock, BookOpen,
+  ArrowLeft,
+  CalendarIcon,
+  ChevronDown,
+  ImageIcon,
+  Camera,
+  Smile,
+  Type,
+  Palette,
+  Save,
+  Sticker,
+  PenTool,
+  List,
+  Mic,
+  Hash,
+  Heart,
+  X,
+  Calendar,
+  Clock,
+  BookOpen,
 } from "lucide-react";
 import { CalendarPanel } from "../components/panels/CalendarPanel";
 import { BackgroundPanel } from "../components/panels/BackgroundPanel";
@@ -23,6 +41,10 @@ import { MOOD_COMPONENTS } from "../components/MoodComponents";
 import MobileTooltip from "../components/MobileTooltip";
 import { usePanelClose } from "../hooks/usePanelClose";
 import { Helmet } from "react-helmet-async";
+import { useDraft } from "../hooks/useDraft";
+import { AlertCircle, Trash2, Edit } from "lucide-react";
+import toast from "react-hot-toast";
+import { Toaster } from "react-hot-toast";
 
 export default function AddEntryPage() {
   const navigate = useNavigate();
@@ -35,7 +57,21 @@ export default function AddEntryPage() {
   const contentAreaRef = useRef(null);
 
   const {
-    selectedDate, setSelectedDate, title, setTitle, content, setContent, selectedFont, setSelectedFont, selectedBackground, setSelectedBackground, selectedTextColor, setSelectedTextColor, selectedTextSize, setSelectedTextSize, showCalendar,
+    selectedDate,
+    setSelectedDate,
+    title,
+    setTitle,
+    content,
+    setContent,
+    selectedFont,
+    setSelectedFont,
+    selectedBackground,
+    setSelectedBackground,
+    selectedTextColor,
+    setSelectedTextColor,
+    selectedTextSize,
+    setSelectedTextSize,
+    showCalendar,
     setShowCalendar,
     showBackgrounds,
     setShowBackgrounds,
@@ -93,20 +129,48 @@ export default function AddEntryPage() {
     toggleCameraMode,
   } = useEntryForm(textareaRef);
 
-  usePanelClose('background', setShowBackgrounds);
-  usePanelClose('emoji', setShowEmojis);
-  usePanelClose('font', setShowFonts);
-  usePanelClose('sticker', setShowStickers);
-  usePanelClose('bullet', setShowBulletPanel);
-  usePanelClose('hashtag', setShowHashtagPanel);
-  usePanelClose('recording', setShowRecordingTools);
-  usePanelClose('mood', setShowMoodPanel);
-  usePanelClose('drawing', setIsDrawingMode)
+  const {
+    hasDraft,
+    lastSaved,
+    saveDraft,
+    clearDraft,
+    restoreDraft,
+    hasContent: hasUnsavedContent,
+  } = useDraft(
+    selectedDate,
+    title,
+    content,
+    selectedMood,
+    drawings,
+    audioRecordings,
+    selectedFont,
+    selectedTextColor,
+    selectedTextSize,
+    selectedBackground,
+  );
+
+  useEffect(() => {
+    if (hasDraft && !isEditMode && !hasUnsavedContent) {
+      setShowDraftPrompt(true);
+    }
+  }, []);
+
+  usePanelClose("background", setShowBackgrounds);
+  usePanelClose("emoji", setShowEmojis);
+  usePanelClose("font", setShowFonts);
+  usePanelClose("sticker", setShowStickers);
+  usePanelClose("bullet", setShowBulletPanel);
+  usePanelClose("hashtag", setShowHashtagPanel);
+  usePanelClose("recording", setShowRecordingTools);
+  usePanelClose("mood", setShowMoodPanel);
+  usePanelClose("drawing", setIsDrawingMode);
 
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
   const [showStats, setShowStats] = useState(false);
+  const [showDraftPrompt, setShowDraftPrompt] = useState(false);
+  const [isLoadingDraft, setIsLoadingDraft] = useState(false);
 
   useEffect(() => {
     loadTheme();
@@ -191,7 +255,15 @@ export default function AddEntryPage() {
       }
     } catch (error) {
       console.error("Failed to load entry for editing:", error);
-      alert("Failed to load entry for editing. Please try again.");
+      toast.error("Failed to load entry for editing. Please try again.", {
+        duration: 4000,
+        icon: "⚠️",
+        style: {
+          borderRadius: "10px",
+          background: "#ef4444",
+          color: "#fff",
+        },
+      });
       navigate("/diary");
     }
   };
@@ -204,9 +276,20 @@ export default function AddEntryPage() {
       audioRecordings.length === 0 &&
       !selectedMood
     ) {
-      alert("Please add some content to save your entry.");
+      toast.error("Please add some content to save your entry.", {
+        icon: "📝",
+        duration: 3000,
+        style: {
+          borderRadius: "10px",
+          background: "#333",
+          color: "#fff",
+        },
+      });
       return;
     }
+    const saveToast = toast.loading(
+      isEditMode ? "Updating entry..." : "Saving entry...",
+    );
 
     try {
       const year = selectedDate.getFullYear();
@@ -241,20 +324,163 @@ export default function AddEntryPage() {
 
       if (isEditMode && editEntryId) {
         await apiService.updateEntry(editEntryId, entryData);
+        alert("Entry updated successfully!");
       } else {
         await apiService.createEntry(entryData);
+        alert("Entry saved successfully!");
       }
 
+      clearDraft();
       navigate("/diary");
     } catch (error) {
       console.error("Failed to save entry:", error);
-      alert("Failed to save entry. Please try again.");
+      toast.error("Failed to save entry. Please try again.", {
+        id: saveToast,
+        duration: 4000,
+        icon: "❌",
+        style: {
+          borderRadius: "10px",
+          background: "#ef4444",
+          color: "#fff",
+        },
+      });
+    }
+  };
+  const handleBack = () => {
+    if (hasUnsavedContent) {
+      toast(
+        (t) => (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">You have unsaved changes</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  saveDraft();
+                  toast.dismiss(t.id);
+                  toast.success("Draft saved! 📝", {
+                    duration: 2000,
+                    icon: "💾",
+                  });
+                  navigate("/diary");
+                }}
+                className="px-3 py-1.5 text-xs bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+              >
+                Save Draft
+              </button>
+              <button
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  navigate("/diary");
+                }}
+                className="px-3 py-1.5 text-xs bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              >
+                Discard
+              </button>
+              <button
+                onClick={() => toast.dismiss(t.id)}
+                className="px-3 py-1.5 text-xs bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ),
+        {
+          duration: 10000,
+          position: "top-center",
+          style: {
+            background: "#fff",
+            color: "#333",
+            padding: "16px",
+            borderRadius: "12px",
+            boxShadow: "0 10px 25px -5px rgba(0,0,0,0.1)",
+          },
+        },
+      );
+    } else {
+      navigate("/diary");
     }
   };
 
-  const handleBack = () => {
-    navigate("/diary");
+  const handleRestoreDraft = () => {
+    setIsLoadingDraft(true);
+    const draft = restoreDraft();
+
+    if (draft) {
+      setSelectedDate(draft.selectedDate);
+      setTitle(draft.title);
+      setContent(draft.content);
+      setSelectedMood(draft.selectedMood);
+      setDrawings(draft.drawings);
+      setAudioRecordings(draft.audioRecordings);
+      setSelectedFont(draft.selectedFont);
+      setSelectedTextColor(draft.selectedTextColor);
+      setSelectedTextSize(draft.selectedTextSize);
+      setSelectedBackground(draft.selectedBackground);
+
+      setShowDraftPrompt(false);
+      toast.success("Draft restored successfully! ✨", {
+        duration: 3000,
+        icon: "📋",
+        style: {
+          borderRadius: "10px",
+          background: "#10b981",
+          color: "#fff",
+        },
+      });
+    }
+
+    setIsLoadingDraft(false);
   };
+
+  const handleDeleteDraft = () => {
+    toast(
+      (t) => (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-medium">Delete draft permanently?</p>
+          <p className="text-xs text-gray-500">This action cannot be undone.</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                clearDraft();
+                setShowDraftPrompt(false);
+                toast.dismiss(t.id);
+                toast.success("Draft deleted", {
+                  icon: "🗑️",
+                  duration: 2000,
+                });
+              }}
+              className="px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Delete
+            </button>
+            <button
+              onClick={() => toast.dismiss(t.id)}
+              className="px-3 py-1.5 text-xs bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        duration: 8000,
+        position: "top-center",
+        style: {
+          background: "#fff",
+          padding: "16px",
+          borderRadius: "12px",
+        },
+      },
+    );
+  };
+
+  useEffect(() => {
+    const restoreDraftParam = searchParams.get("restoreDraft");
+    if (restoreDraftParam === "true" && !isEditMode) {
+      handleRestoreDraft();
+    }
+  }, [searchParams, isEditMode]);
 
   const getBackgroundStyle = (selectedBackground) => {
     if (selectedBackground.startsWith("/")) {
@@ -403,7 +629,8 @@ export default function AddEntryPage() {
       };
     }
     return {
-      background: "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)",
+      background:
+        "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)",
       minHeight: "100vh",
     };
   };
@@ -411,10 +638,10 @@ export default function AddEntryPage() {
   const getPageTitle = () => {
     const baseTitle = "Mindful Journal - Your Personal Diary";
     const action = isEditMode ? "Edit Entry" : "New Entry";
-    const dateStr = selectedDate.toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
+    const dateStr = selectedDate.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
     });
     return `${action} for ${dateStr} | ${baseTitle}`;
   };
@@ -460,7 +687,9 @@ export default function AddEntryPage() {
               aria-label={isEditMode ? "Update entry" : "Save entry"}
             >
               <Save className="w-4 h-4" />
-              <span className="hidden sm:inline">{isEditMode ? "Update" : "Save"}</span>
+              <span className="hidden sm:inline">
+                {isEditMode ? "Update" : "Save"}
+              </span>
             </button>
           </div>
           <div
@@ -468,6 +697,94 @@ export default function AddEntryPage() {
             style={{ backgroundColor: dynamicAccentColor, opacity: 0.4 }}
           />
         </header>
+
+        {showDraftPrompt && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm animate-fadeIn">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all animate-slideUp">
+              <div className="p-6">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <AlertCircle className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                      Unsaved Draft Found
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      Last saved: {lastSaved?.toLocaleTimeString()} on{" "}
+                      {lastSaved?.toLocaleDateString()}
+                    </p>
+                    <p className="text-xs text-amber-600 mt-1 bg-amber-50 p-2 rounded-lg">
+                      📝 Draft for:{" "}
+                      {draftDate?.toLocaleDateString("en-US", {
+                        weekday: "long",
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-gray-600 mb-6 text-sm">
+                  You have an unsaved draft from your last session. What would
+                  you like to do?
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={handleRestoreDraft}
+                    disabled={isLoadingDraft}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all disabled:opacity-50 font-medium text-sm"
+                  >
+                    <Edit className="w-4 h-4" />
+                    {isLoadingDraft ? "Restoring..." : "Restore Draft"}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      clearDraft();
+                      setShowDraftPrompt(false);
+                    }}
+                    className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all font-medium text-sm"
+                  >
+                    Start Fresh
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => setShowDraftPrompt(false)}
+                  className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* {hasUnsavedContent && (
+  <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 animate-slideUp">
+    <div className="bg-gray-800/90 text-white px-4 py-2 rounded-full text-sm shadow-lg flex items-center gap-2 backdrop-blur-sm">
+      <Clock1 className="w-4 h-4" />
+      <span>
+        {lastSaved 
+          ? `Draft saved` 
+          : 'Auto-saving...'}
+      </span>
+    </div>
+  </div>
+)} */}
+
+        {/* {hasUnsavedContent && (
+  <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50">
+    <div className="bg-sky-600 text-white px-4 py-2 rounded-full text-sm shadow-lg flex items-center gap-2">
+      <Clock1 className="w-4 h-4" />
+      <span>{lastSaved ? 'Draft saved' : 'Auto-saving...'}</span>
+    </div>
+  </div>
+)} */}
 
         <div className="p-4 border-b border-gray-100">
           <div className="flex items-center justify-between gap-4 max-w-2xl mx-auto">
@@ -482,7 +799,9 @@ export default function AddEntryPage() {
                       <h4 className="font-semibold text-gray-800">
                         Time Capsule
                       </h4>
-                      <p className="text-xs text-gray-500">Capture this moment</p>
+                      <p className="text-xs text-gray-500">
+                        Capture this moment
+                      </p>
                     </div>
                   </div>
                   <p className="text-sm text-gray-600 mb-3">
@@ -516,7 +835,9 @@ export default function AddEntryPage() {
                         day: "numeric",
                       })}
                     </div>
-                    <div className={`text-xs text-gray-500 ${selectedFont} flex items-center gap-2`}>
+                    <div
+                      className={`text-xs text-gray-500 ${selectedFont} flex items-center gap-2`}
+                    >
                       {selectedDate.getFullYear()}
                       {isToday(selectedDate) && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-700">
@@ -543,7 +864,9 @@ export default function AddEntryPage() {
                       <h4 className="font-semibold text-gray-800">
                         Emotional Journey
                       </h4>
-                      <p className="text-xs text-gray-500">Track your feelings</p>
+                      <p className="text-xs text-gray-500">
+                        Track your feelings
+                      </p>
                     </div>
                   </div>
                   <p className="text-sm text-gray-600 mb-3">
@@ -565,10 +888,15 @@ export default function AddEntryPage() {
                   aria-label="Select mood"
                 >
                   <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold transition-all ${selectedMood ? "" : "bg-gradient-to-br from-sky-500 to-sky-700"
-                      }`}
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold transition-all ${
+                      selectedMood
+                        ? ""
+                        : "bg-gradient-to-br from-sky-500 to-sky-700"
+                    }`}
                     style={
-                      selectedMood ? { backgroundColor: selectedMood.color } : {}
+                      selectedMood
+                        ? { backgroundColor: selectedMood.color }
+                        : {}
                     }
                   >
                     {selectedMood ? (
@@ -702,7 +1030,6 @@ export default function AddEntryPage() {
                 maxLength={10000}
               />
 
-              {/* Writing stats */}
               {content && (
                 <button
                   onClick={() => setShowStats(!showStats)}
@@ -857,11 +1184,14 @@ export default function AddEntryPage() {
                   }
                 >
                   <button
-                    onClick={() => togglePanel(setShowBackgrounds, showBackgrounds)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showBackgrounds
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    onClick={() =>
+                      togglePanel(setShowBackgrounds, showBackgrounds)
+                    }
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showBackgrounds
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle background panel"
                     aria-expanded={showBackgrounds}
                   >
@@ -943,10 +1273,11 @@ export default function AddEntryPage() {
                 >
                   <button
                     onClick={() => togglePanel(setShowEmojis, showEmojis)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showEmojis
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showEmojis
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle emoji panel"
                     aria-expanded={showEmojis}
                   >
@@ -974,10 +1305,11 @@ export default function AddEntryPage() {
                 >
                   <button
                     onClick={() => togglePanel(setShowFonts, showFonts)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showFonts
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showFonts
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle typography panel"
                     aria-expanded={showFonts}
                   >
@@ -1005,10 +1337,11 @@ export default function AddEntryPage() {
                 >
                   <button
                     onClick={() => togglePanel(setShowStickers, showStickers)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showStickers
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showStickers
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle sticker panel"
                     aria-expanded={showStickers}
                   >
@@ -1036,10 +1369,11 @@ export default function AddEntryPage() {
                 >
                   <button
                     onClick={enterDrawingMode}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${isDrawingMode
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      isDrawingMode
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Open drawing canvas"
                     aria-expanded={isDrawingMode}
                   >
@@ -1052,7 +1386,9 @@ export default function AddEntryPage() {
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <List className="w-4 h-4 text-teal-600" />
-                        <h4 className="font-semibold text-gray-800 text-sm">Lists</h4>
+                        <h4 className="font-semibold text-gray-800 text-sm">
+                          Lists
+                        </h4>
                       </div>
                       <p className="text-xs text-gray-600 mb-1">
                         Organize thoughts with bullet points
@@ -1064,11 +1400,14 @@ export default function AddEntryPage() {
                   }
                 >
                   <button
-                    onClick={() => togglePanel(setShowBulletPanel, showBulletPanel)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showBulletPanel
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    onClick={() =>
+                      togglePanel(setShowBulletPanel, showBulletPanel)
+                    }
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showBulletPanel
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle bullet list panel"
                     aria-expanded={showBulletPanel}
                   >
@@ -1098,10 +1437,11 @@ export default function AddEntryPage() {
                     onClick={() =>
                       togglePanel(setShowRecordingTools, showRecordingTools)
                     }
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showRecordingTools || isRecording
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showRecordingTools || isRecording
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle recording panel"
                     aria-expanded={showRecordingTools}
                   >
@@ -1128,11 +1468,14 @@ export default function AddEntryPage() {
                   }
                 >
                   <button
-                    onClick={() => togglePanel(setShowHashtagPanel, showHashtagPanel)}
-                    className={`p-2 sm:p-3 rounded-xl transition-all ${showHashtagPanel
-                      ? "bg-sky-100 text-sky-700 scale-110"
-                      : "text-gray-600 hover:bg-gray-100 hover:scale-105"
-                      }`}
+                    onClick={() =>
+                      togglePanel(setShowHashtagPanel, showHashtagPanel)
+                    }
+                    className={`p-2 sm:p-3 rounded-xl transition-all ${
+                      showHashtagPanel
+                        ? "bg-sky-100 text-sky-700 scale-110"
+                        : "text-gray-600 hover:bg-gray-100 hover:scale-105"
+                    }`}
                     aria-label="Toggle hashtag panel"
                     aria-expanded={showHashtagPanel}
                   >
@@ -1255,6 +1598,29 @@ export default function AddEntryPage() {
           aria-label="Camera capture input"
         />
       </div>
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: "#363636",
+            color: "#fff",
+            borderRadius: "10px",
+          },
+          success: {
+            icon: "🎉",
+            style: {
+              background: "#10b981",
+            },
+          },
+          error: {
+            icon: "❌",
+            style: {
+              background: "#ef4444",
+            },
+          },
+        }}
+      />
 
       <style>{`
         @keyframes slideDown {
