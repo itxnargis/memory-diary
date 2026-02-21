@@ -269,13 +269,14 @@ export default function AddEntryPage() {
   };
 
   const handleSave = async () => {
-    if (
-      !title.trim() &&
-      !content.trim() &&
-      drawings.length === 0 &&
-      audioRecordings.length === 0 &&
-      !selectedMood
-    ) {
+    const hasAnyContent =
+      title.trim() ||
+      content.trim() ||
+      drawings.length > 0 ||
+      audioRecordings.length > 0 ||
+      selectedMood;
+
+    if (!hasAnyContent) {
       toast.error("Please add some content to save your entry.", {
         icon: "📝",
         duration: 3000,
@@ -287,6 +288,7 @@ export default function AddEntryPage() {
       });
       return;
     }
+
     const saveToast = toast.loading(
       isEditMode ? "Updating entry..." : "Saving entry...",
     );
@@ -324,16 +326,36 @@ export default function AddEntryPage() {
 
       if (isEditMode && editEntryId) {
         await apiService.updateEntry(editEntryId, entryData);
-        alert("Entry updated successfully!");
+        toast.success("Entry updated successfully! ✨", {
+          id: saveToast,
+          duration: 3000,
+          icon: "✅",
+          style: {
+            borderRadius: "10px",
+            background: "#10b981",
+            color: "#fff",
+          },
+        });
       } else {
         await apiService.createEntry(entryData);
-        alert("Entry saved successfully!");
+        toast.success("Entry saved successfully! 🌟", {
+          id: saveToast,
+          duration: 3000,
+          icon: "🎉",
+          style: {
+            borderRadius: "10px",
+            background: "#10b981",
+            color: "#fff",
+          },
+        });
       }
 
       clearDraft();
-      navigate("/diary");
+
+      setTimeout(() => {
+        navigate("/diary");
+      }, 500);
     } catch (error) {
-      console.error("Failed to save entry:", error);
       toast.error("Failed to save entry. Please try again.", {
         id: saveToast,
         duration: 4000,

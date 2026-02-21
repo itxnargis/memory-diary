@@ -132,7 +132,7 @@ const DiaryPage = () => {
       setDeleteConfirm(null);
       toast.success("Entry deleted successfully! 🗑️", {
         id: deleteToast,
-        duration: 3000,
+        duration: 500,
         icon: "✅",
         style: {
           borderRadius: "10px",
@@ -144,7 +144,7 @@ const DiaryPage = () => {
       console.error("Failed to delete entry:", error);
       toast.error("Failed to delete entry. Please try again.", {
         id: deleteToast,
-        duration: 4000,
+        duration: 500,
         icon: "❌",
         style: {
           borderRadius: "10px",
