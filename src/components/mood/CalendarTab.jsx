@@ -1,35 +1,148 @@
-// src/components/mood/CalendarTab.jsx
-import { Calendar } from "lucide-react"
+import { Calendar } from "lucide-react";
 
-const CalendarTab = ({ moodStats, moodIcons, moodColors }) => {
-  const getMoodIcon = (moodId) => moodIcons[moodId] || "😐"
-  const getMoodColor = (moodId) => moodColors[moodId] || "#E5E7EB"
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const CalendarDay = ({ day, getMoodIcon, getMoodColor }) => {
+  const hasEntry = day.hasEntry;
+  const bg = hasEntry ? getMoodColor(day.mood?.id) : "#f0f9ff";
+  const icon = hasEntry ? getMoodIcon(day.mood?.id) : "";
 
   return (
-    <div className="space-y-6">
-      {/* Mood Calendar */}
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-sky-200">
-        <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <Calendar className="w-5 h-5 text-white" />
-          </div>
-          Mood Calendar
-        </h3>
+    <div
+      title={day.hasEntry ? `${day.mood?.name} — ${day.date}` : day.date}
+      style={{
+        aspectRatio: "1",
+        borderRadius: 10,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 18,
+        position: "relative",
+        background: bg,
+        border: hasEntry
+          ? "1.5px solid rgba(14,165,233,0.18)"
+          : "1px solid rgba(14,165,233,0.08)",
+        cursor: hasEntry ? "pointer" : "default",
+        transition: "transform 150ms ease, box-shadow 150ms ease",
+        boxShadow: hasEntry ? "0 1px 4px rgba(12,42,62,0.08)" : "none",
+      }}
+      onMouseEnter={(e) => {
+        if (hasEntry) {
+          e.currentTarget.style.transform = "translateY(-2px) scale(1.06)";
+          e.currentTarget.style.boxShadow = "0 6px 14px rgba(12,42,62,0.13)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (hasEntry) {
+          e.currentTarget.style.transform = "translateY(0) scale(1)";
+          e.currentTarget.style.boxShadow = "0 1px 4px rgba(12,42,62,0.08)";
+        }
+      }}
+    >
+      {icon}
+      <span
+        style={{
+          position: "absolute",
+          bottom: 3,
+          right: 4,
+          fontSize: 9,
+          fontWeight: 700,
+          color: hasEntry ? "rgba(12,42,62,0.55)" : "#8bbdd6",
+          lineHeight: 1,
+        }}
+      >
+        {day.day}
+      </span>
+    </div>
+  );
+};
 
-        {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-3 mb-4">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <div key={day} className="text-center text-sm font-bold text-gray-700 py-2">
-              {day}
+const CalendarTab = ({ moodStats, moodIcons, moodColors }) => {
+  const getMoodIcon = (id) => moodIcons[id] || "😐";
+  const getMoodColor = (id) => moodColors[id] || "#e0f2fe";
+
+  return (
+    <div>
+      <div
+        style={{
+          background: "#fff",
+          border: "1px solid rgba(14,165,233,0.13)",
+          borderRadius: 20,
+          padding: 24,
+          boxShadow: "0 1px 4px rgba(12,42,62,0.05)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 20,
+          }}
+        >
+          <div
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 10,
+              background: "linear-gradient(135deg,#38bdf8,#0369a1)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 2px 8px rgba(3,105,161,0.20)",
+              flexShrink: 0,
+            }}
+          >
+            <Calendar size={15} color="#fff" />
+          </div>
+          <span
+            style={{
+              fontSize: 15,
+              fontWeight: 700,
+              color: "#0c2a3e",
+              letterSpacing: "-0.2px",
+            }}
+          >
+            Mood Calendar
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(7,1fr)",
+            gap: 6,
+            marginBottom: 6,
+          }}
+        >
+          {DAYS.map((d) => (
+            <div
+              key={d}
+              style={{
+                textAlign: "center",
+                fontSize: 10.5,
+                fontWeight: 700,
+                color: "#4a7fa0",
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                padding: "4px 0",
+              }}
+            >
+              {d}
             </div>
           ))}
         </div>
 
-        {/* Calendar Grid */}
-        <div className="grid grid-cols-7 gap-3">
-          {moodStats?.calendar?.map((day, index) => (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(7,1fr)",
+            gap: 6,
+          }}
+        >
+          {moodStats?.calendar?.map((day, i) => (
             <CalendarDay
-              key={index}
+              key={i}
               day={day}
               getMoodIcon={getMoodIcon}
               getMoodColor={getMoodColor}
@@ -37,44 +150,63 @@ const CalendarTab = ({ moodStats, moodIcons, moodColors }) => {
           ))}
         </div>
 
-        {/* Legend */}
-        <div className="mt-8 flex flex-wrap items-center gap-4 text-sm text-gray-700">
-          <span className="font-semibold">Legend:</span>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-gray-100 rounded-lg border border-gray-300"></div>
-            <span>No entry</span>
+        <div
+          style={{
+            height: 1,
+            background: "rgba(14,165,233,0.09)",
+            margin: "20px 0 16px",
+          }}
+        />
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 16,
+          }}
+        >
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "#4a7fa0",
+              textTransform: "uppercase",
+              letterSpacing: "0.6px",
+            }}
+          >
+            Legend
+          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 6,
+                background: "#f0f9ff",
+                border: "1px solid rgba(14,165,233,0.12)",
+              }}
+            />
+            <span style={{ fontSize: 12, color: "#4a7fa0" }}>No entry</span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-gradient-to-r from-sky-400 to-blue-600 rounded-lg shadow-sm"></div>
-            <span>Has mood entry</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 6,
+                background: "linear-gradient(135deg,#38bdf8,#0284c7)",
+                boxShadow: "0 1px 4px rgba(3,105,161,0.20)",
+              }}
+            />
+            <span style={{ fontSize: 12, color: "#4a7fa0" }}>
+              Has mood entry
+            </span>
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-// Sub-components for CalendarTab
-const CalendarDay = ({ day, getMoodIcon, getMoodColor }) => {
-  const moodColor = day.hasEntry ? getMoodColor(day.mood?.id) : "#F3F4F6"
-  const moodIcon = day.hasEntry ? getMoodIcon(day.mood?.id) : ""
-
-  return (
-    <div
-      className={`aspect-square rounded-xl flex items-center justify-center text-2xl relative ${
-        day.hasEntry ? "cursor-pointer hover:scale-110 transition-all duration-300 shadow-md" : "bg-gray-100"
-      }`}
-      style={{
-        backgroundColor: moodColor,
-      }}
-      title={day.hasEntry ? `${day.mood?.name} - ${day.date}` : day.date}
-    >
-      {moodIcon}
-      <span className="absolute bottom-1 right-1 text-xs text-gray-700 bg-white rounded-full w-5 h-5 flex items-center justify-center font-semibold shadow-sm">
-        {day.day}
-      </span>
-    </div>
-  )
-}
-
-export default CalendarTab
+export default CalendarTab;
