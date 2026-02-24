@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-export const useDraft = () => {
+export const useDrafts = () => {
     const navigate = useNavigate();
     const [hasDraft, setHasDraft] = useState(false);
     const [draftDate, setDraftDate] = useState(null);

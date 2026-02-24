@@ -4,15 +4,15 @@ import { Helmet } from "react-helmet-async";
 import { Toaster } from "react-hot-toast";
 
 import { useAuth } from "../context/AuthContext";
-import { useEntries } from "./hooks/useEntries";
-import { useTheme } from "./hooks/useTheme";
-import { useDrafts } from "./hooks/useDrafts";
+import { useEntries } from "../hooks/useEntries";
+import { useTheme } from "../hooks/useTheme";
+import { useDrafts } from "../hooks/useDrafts";
 
 import LoadingScreen from "../components/LoadingScreen";
 import BottomNavigation from "../components/BottomNav";
 import DiaryHeader from "../components/Diary/DiaryHeader";
 import ViewModeSelector from "../components/Diary/ViewModeSelector";
-import DraftBanner from "../components/Diary/DraftBanner";
+import DraftBanner from "../components/diary/DiaryBanner";
 import EmptyState from "../components/Diary/EmptyState";
 import DeleteConfirmation from "../components/Diary/DeleteConfirmation";
 
