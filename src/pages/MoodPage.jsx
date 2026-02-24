@@ -11,11 +11,11 @@ import SettingsTab from "../components/mood/SettingsTab"
 import { MOOD_ICONS, MOOD_COLORS } from "../components/mood/constants"
 
 const NAV = [
-  { id: "overview", label: "Overview", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
-  { id: "trends",   label: "Trends",   icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg> },
-  { id: "calendar", label: "Calendar", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> },
-  { id: "themes",   label: "Themes",   icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20M2 12h20"/></svg> },
-  { id: "settings", label: "Settings", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg> },
+  { id: "overview", label: "Overview", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg> },
+  { id: "trends", label: "Trends", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12" /></svg> },
+  { id: "calendar", label: "Calendar", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg> },
+  { id: "themes", label: "Themes", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a10 10 0 0 1 0 20M2 12h20" /></svg> },
+  { id: "settings", label: "Settings", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" /></svg> },
 ]
 
 const PERIODS = ["week", "month", "year"]
@@ -150,16 +150,16 @@ const S = `
 
 const MoodPage = () => {
   const navigate = useNavigate()
-  const [moodStats, setMoodStats]     = useState(null)
-  const [loading, setLoading]         = useState(true)
+  const [moodStats, setMoodStats] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [selectedPeriod, setSelectedPeriod] = useState("month")
-  const [selectedView, setSelectedView]     = useState("overview")
-  const [currentTheme, setCurrentTheme]     = useState(null)
-  const [settings, setSettings] = useState({ notifications:true, dailyReminder:true, privateMode:false, shareAnalytics:false })
+  const [selectedView, setSelectedView] = useState("overview")
+  const [currentTheme, setCurrentTheme] = useState(null)
+  const [settings, setSettings] = useState({ notifications: true, dailyReminder: true, privateMode: false, shareAnalytics: false })
   const [selectedMoodStyle, setSelectedMoodStyle] = useState("regular")
   const [dailyReminderTime, setDailyReminderTime] = useState("21:00")
-  const [reminderEnabled, setReminderEnabled]     = useState(false)
-  const [startOfWeek, setStartOfWeek]             = useState("monday")
+  const [reminderEnabled, setReminderEnabled] = useState(false)
+  const [startOfWeek, setStartOfWeek] = useState("monday")
 
   useEffect(() => {
     loadMoodStatistics()
@@ -178,8 +178,8 @@ const MoodPage = () => {
       if ("Notification" in window && Notification.permission === "granted") {
         const check = () => {
           const n = new Date()
-          const t = `${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`
-          if (t === dailyReminderTime) new Notification("Time to Write Your Diary! 📝", { body:"Take a moment to reflect on your day and record your mood.", icon:"/diary-icon.png", badge:"/badge-icon.png", tag:"daily-diary-reminder", requireInteraction:false, silent:false })
+          const t = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`
+          if (t === dailyReminderTime) new Notification("Time to Write Your Diary! 📝", { body: "Take a moment to reflect on your day and record your mood.", icon: "/diary-icon.png", badge: "/badge-icon.png", tag: "daily-diary-reminder", requireInteraction: false, silent: false })
         }
         window.dailyReminderInterval = setInterval(check, 60000)
         check()
@@ -187,6 +187,25 @@ const MoodPage = () => {
     } else clearDailyReminder()
     return () => clearDailyReminder()
   }, [reminderEnabled, dailyReminderTime])
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        console.log("Fetching mood statistics...");
+        const data = await apiService.getMoodStatistics(selectedPeriod);
+        console.log("Received mood statistics:", data);
+        setMoodStats(data);
+      } catch (error) {
+        console.error("Failed to fetch mood statistics:", error);
+        toast.error("Failed to load mood statistics");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [selectedPeriod]);
 
   const clearDailyReminder = () => { if (window.dailyReminderInterval) { clearInterval(window.dailyReminderInterval); window.dailyReminderInterval = null } }
 
@@ -198,12 +217,12 @@ const MoodPage = () => {
 
   const save = (key, val) => localStorage.setItem(key, typeof val === "object" ? JSON.stringify(val) : String(val))
 
-  const handleApplyTheme  = async (theme) => { try { await apiService.saveUserTheme(theme) } catch(_){} save("selectedTheme", theme); setCurrentTheme(theme) }
-  const handleSettingChange = (k, v)  => { const n = {...settings,[k]:v}; setSettings(n); save("moodSettings", n) }
-  const handleMoodStyleChange = (v)   => { setSelectedMoodStyle(v); save("selectedMoodStyle", v) }
+  const handleApplyTheme = async (theme) => { try { await apiService.saveUserTheme(theme) } catch (_) { } save("selectedTheme", theme); setCurrentTheme(theme) }
+  const handleSettingChange = (k, v) => { const n = { ...settings, [k]: v }; setSettings(n); save("moodSettings", n) }
+  const handleMoodStyleChange = (v) => { setSelectedMoodStyle(v); save("selectedMoodStyle", v) }
   const handleDailyReminderTimeChange = (v) => { setDailyReminderTime(v); save("dailyReminderTime", v) }
-  const handleReminderEnabledChange   = (v) => { setReminderEnabled(v);   save("reminderEnabled", v) }
-  const handleStartOfWeekChange       = (v) => { setStartOfWeek(v);       save("startOfWeek", v) }
+  const handleReminderEnabledChange = (v) => { setReminderEnabled(v); save("reminderEnabled", v) }
+  const handleStartOfWeekChange = (v) => { setStartOfWeek(v); save("startOfWeek", v) }
 
   const cur = NAV.find(n => n.id === selectedView) || NAV[0]
   const label = cur.label
@@ -211,15 +230,15 @@ const MoodPage = () => {
 
   const Content = () => (
     <>
-      {selectedView === "overview"  && <OverviewTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} />}
-      {selectedView === "trends"    && <TrendsTab moodStats={moodStats} />}
-      {selectedView === "calendar"  && <CalendarTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} startOfWeek={startOfWeek} />}
-      {selectedView === "themes"    && <ThemesTab themes={themes} currentTheme={currentTheme} onApplyTheme={handleApplyTheme} />}
-      {selectedView === "settings"  && <SettingsTab settings={settings} onSettingChange={handleSettingChange} selectedMoodStyle={selectedMoodStyle} onMoodStyleChange={handleMoodStyleChange} dailyReminderTime={dailyReminderTime} onDailyReminderTimeChange={handleDailyReminderTimeChange} reminderEnabled={reminderEnabled} onReminderEnabledChange={handleReminderEnabledChange} startOfWeek={startOfWeek} onStartOfWeekChange={handleStartOfWeekChange} />}
+      {selectedView === "overview" && <OverviewTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} />}
+      {selectedView === "trends" && <TrendsTab moodStats={moodStats} />}
+      {selectedView === "calendar" && <CalendarTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} startOfWeek={startOfWeek} />}
+      {selectedView === "themes" && <ThemesTab themes={themes} currentTheme={currentTheme} onApplyTheme={handleApplyTheme} />}
+      {selectedView === "settings" && <SettingsTab settings={settings} onSettingChange={handleSettingChange} selectedMoodStyle={selectedMoodStyle} onMoodStyleChange={handleMoodStyleChange} dailyReminderTime={dailyReminderTime} onDailyReminderTimeChange={handleDailyReminderTimeChange} reminderEnabled={reminderEnabled} onReminderEnabledChange={handleReminderEnabledChange} startOfWeek={startOfWeek} onStartOfWeekChange={handleStartOfWeekChange} />}
     </>
   )
 
-  const BackIcon = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+  const BackIcon = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15,18 9,12 15,6" /></svg>
 
   if (loading) return <><style>{S}</style><div className="mp-load"><LoadingState /></div></>
 
@@ -258,7 +277,7 @@ const MoodPage = () => {
 
         <div className="panel">
 
-          <header className="mob-header" style={{position:"sticky",top:0}}>
+          <header className="mob-header" style={{ position: "sticky", top: 0 }}>
             <div className="mob-left">
               <button className="mob-back" onClick={() => navigate("/diary")}><BackIcon /></button>
               <span className="mob-title">{label}</span>

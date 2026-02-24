@@ -60,7 +60,7 @@ class SecureApiService {
             originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
             return this.api(originalRequest)
           } catch (refreshError) {
-            await this.logout().catch(() => {})
+            await this.logout().catch(() => { })
             window.location.href = "/login"
             return Promise.reject(refreshError)
           }
@@ -101,15 +101,15 @@ class SecureApiService {
   }
 
   async googleLogin(googleToken) {
-  const data = await this.request("POST", "/auth/google", {
-    data: { googleToken },
-  })
+    const data = await this.request("POST", "/auth/google", {
+      data: { googleToken },
+    })
 
-  this.setAccessToken(data.accessToken)
-  localStorage.setItem("user", JSON.stringify(data.user))
+    this.setAccessToken(data.accessToken)
+    localStorage.setItem("user", JSON.stringify(data.user))
 
-  return data
-}
+    return data
+  }
 
 
   async register(userData) {
@@ -241,10 +241,11 @@ class SecureApiService {
   //   return this.request("GET", "/mood-analysis/summary")
   // }
 
-  // Mood statistics method
   async getMoodStatistics(period = "month") {
     try {
-      const response = await this.request(`/mood/statistics?period=${period}`)
+      console.log("Fetching mood statistics for period:", period);
+      const response = await this.request("GET", `/mood/statistics?period=${period}`)
+      console.log("Mood statistics response:", response);
       return response
     } catch (error) {
       console.error("API Error - getMoodStatistics:", error)
@@ -252,7 +253,6 @@ class SecureApiService {
     }
   }
 
-  // ================= SERVER HEALTH =================
   async getServerHealth() {
     try {
       return await this.request("GET", "/health")
