@@ -129,17 +129,15 @@ const SummaryCard = ({ icon, label, value, gradient, isString = false }) => (
   </div>
 );
 
-// FIXED: This component now uses actual mood components
 const MoodDistributionItem = ({ mood, getMoodIcon, getMoodColor, index }) => {
-  // Get the mood ID (could be id or emotion)
-  const moodId = mood.id || mood.emotion || `mood-${index}`;
+  const moodId = mood.id || mood.emotion;
   const moodName = mood.name || mood.emotion || "Unknown";
   const moodCount = mood.count || 0;
   const moodPercentage = mood.percentage || 0;
 
-  // Get the actual mood component
-  const MoodComponent = MOOD_COMPONENTS?.regular?.[moodId] ||
-    MOOD_COMPONENTS?.regular?.happy;
+  const MoodComponent = MOOD_COMPONENTS?.regular?.[moodId];
+
+  console.log(`Rendering mood ${moodId}:`, MoodComponent ? "Component found" : "Component NOT found");
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -152,15 +150,12 @@ const MoodDistributionItem = ({ mood, getMoodIcon, getMoodColor, index }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 20,
           background: mood.color || getMoodColor(moodId) || "#e0f2fe",
           boxShadow: "0 2px 6px rgba(12,42,62,0.08)",
         }}
       >
-        {MoodComponent ? (
+        {MoodComponent && (
           <MoodComponent size={24} isSelected={true} />
-        ) : (
-          "😐" // Fallback emoji
         )}
       </div>
 
@@ -217,25 +212,23 @@ const MoodDistributionItem = ({ mood, getMoodIcon, getMoodColor, index }) => {
   );
 };
 
-// FIXED: This component now uses actual mood components
 const PatternEntry = ({ entry, getMoodIcon, getMoodColor }) => {
-  // Safely format the date
   const formatDate = (dateValue) => {
     try {
-      if (!dateValue) return "Invalid";
+      if (!dateValue) return "";
 
+      let date;
       if (typeof dateValue === "string") {
         if (dateValue.includes("-")) {
           const [year, month, day] = dateValue.split("-").map(Number);
-          const date = new Date(year, month - 1, day);
-          return date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-          });
+          date = new Date(year, month - 1, day);
+        } else {
+          date = new Date(dateValue);
         }
+      } else {
+        date = new Date(dateValue);
       }
 
-      const date = new Date(dateValue);
       if (!isNaN(date.getTime())) {
         return date.toLocaleDateString("en-US", {
           month: "short",
@@ -243,20 +236,18 @@ const PatternEntry = ({ entry, getMoodIcon, getMoodColor }) => {
         });
       }
 
-      return "Invalid";
+      return "";
     } catch (error) {
       console.error("Date formatting error:", error);
-      return "Invalid";
+      return "";
     }
   };
 
-  // Extract mood data
-  const moodData = entry.mood || entry;
-  const moodId = moodData.id || moodData.emotion || "default";
+  const moodData = entry?.mood;
+  const hasMood = moodData && (moodData.id || moodData.emotion);
+  const moodId = hasMood ? (moodData.id || moodData.emotion) : null;
 
-  // Get the actual mood component
-  const MoodComponent = MOOD_COMPONENTS?.regular?.[moodId] ||
-    MOOD_COMPONENTS?.regular?.happy;
+  const MoodComponent = hasMood ? MOOD_COMPONENTS?.regular?.[moodId] : null;
 
   return (
     <div
@@ -276,31 +267,40 @@ const PatternEntry = ({ entry, getMoodIcon, getMoodColor }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 22,
-          background: moodData.color || getMoodColor(moodId) || "#e0f2fe",
-          boxShadow: "0 2px 8px rgba(12,42,62,0.08)",
-          cursor: "pointer",
+          background: hasMood
+            ? (moodData.color || getMoodColor(moodId) || "#e0f2fe")
+            : "#f1f5f9",
+          boxShadow: hasMood
+            ? "0 2px 8px rgba(12,42,62,0.08)"
+            : "none",
+          cursor: "default",
+          opacity: hasMood ? 1 : 0.5,
+          border: hasMood ? "none" : "1px dashed #cbd5e1",
           transition: "transform 150ms ease, box-shadow 150ms ease",
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "translateY(-3px) scale(1.06)";
-          e.currentTarget.style.boxShadow = "0 6px 16px rgba(12,42,62,0.14)";
+          if (hasMood) {
+            e.currentTarget.style.transform = "translateY(-3px) scale(1.06)";
+            e.currentTarget.style.boxShadow = "0 6px 16px rgba(12,42,62,0.14)";
+          }
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "translateY(0) scale(1)";
-          e.currentTarget.style.boxShadow = "0 2px 8px rgba(12,42,62,0.08)";
+          if (hasMood) {
+            e.currentTarget.style.transform = "translateY(0) scale(1)";
+            e.currentTarget.style.boxShadow = "0 2px 8px rgba(12,42,62,0.08)";
+          }
         }}
       >
-        {MoodComponent ? (
+        {hasMood && MoodComponent ? (
           <MoodComponent size={28} isSelected={true} />
         ) : (
-          "😐" // Fallback emoji
+          <span style={{ fontSize: 16, color: "#94a3b8" }}>—</span>
         )}
       </div>
       <span
         style={{
           fontSize: 10.5,
-          color: "#4a7fa0",
+          color: hasMood ? "#4a7fa0" : "#94a3b8",
           fontWeight: 500,
           textAlign: "center",
           whiteSpace: "nowrap",
@@ -326,8 +326,6 @@ const Empty = ({ text }) => (
 );
 
 const OverviewTab = ({ moodStats, moodIcons, moodColors }) => {
-  // These are now fallbacks only
-  const getMoodIcon = (id) => moodIcons?.[id] || "😐";
   const getMoodColor = (id) => moodColors?.[id] || "#e0f2fe";
 
   console.log("OverviewTab received moodStats:", moodStats);
@@ -345,6 +343,8 @@ const OverviewTab = ({ moodStats, moodIcons, moodColors }) => {
   const avgScore = stats.averageScore !== undefined ?
     (typeof stats.averageScore === 'number' ? stats.averageScore.toFixed(1) : stats.averageScore) :
     "0.0";
+
+  const recentData = stats.recentPattern || stats.recentEntries || [];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -391,7 +391,7 @@ const OverviewTab = ({ moodStats, moodIcons, moodColors }) => {
               <MoodDistributionItem
                 key={mood.id || mood.emotion || i}
                 mood={mood}
-                getMoodIcon={getMoodIcon}
+                getMoodIcon={() => { }}
                 getMoodColor={getMoodColor}
                 index={i}
               />
@@ -404,7 +404,7 @@ const OverviewTab = ({ moodStats, moodIcons, moodColors }) => {
 
       <Card>
         <SectionHead icon={TrendingUp} title="Recent Pattern" />
-        {(stats.recentPattern && stats.recentPattern.length > 0) ? (
+        {recentData.length > 0 ? (
           <div
             style={{
               display: "flex",
@@ -414,30 +414,11 @@ const OverviewTab = ({ moodStats, moodIcons, moodColors }) => {
               paddingBottom: 4,
             }}
           >
-            {stats.recentPattern.map((entry, i) => (
+            {recentData.map((entry, i) => (
               <PatternEntry
                 key={entry._id || i}
                 entry={entry}
-                getMoodIcon={getMoodIcon}
-                getMoodColor={getMoodColor}
-              />
-            ))}
-          </div>
-        ) : (stats.recentEntries && stats.recentEntries.length > 0) ? (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              overflowX: "auto",
-              paddingBottom: 4,
-            }}
-          >
-            {stats.recentEntries.map((entry, i) => (
-              <PatternEntry
-                key={entry._id || i}
-                entry={entry}
-                getMoodIcon={getMoodIcon}
+                getMoodIcon={() => { }}
                 getMoodColor={getMoodColor}
               />
             ))}

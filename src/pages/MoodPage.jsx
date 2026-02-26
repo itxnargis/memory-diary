@@ -9,6 +9,7 @@ import CalendarTab from "../components/mood/CalendarTab"
 import ThemesTab from "../components/mood/ThemesTab"
 import SettingsTab from "../components/mood/SettingsTab"
 import { MOOD_ICONS, MOOD_COLORS } from "../components/mood/constants"
+import { toast } from "react-hot-toast"
 
 const NAV = [
   { id: "overview", label: "Overview", icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg> },
@@ -162,37 +163,31 @@ const MoodPage = () => {
   const [startOfWeek, setStartOfWeek] = useState("monday")
 
   useEffect(() => {
-    loadMoodStatistics()
-    const saved = (key, fallback) => { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback }
-    setCurrentTheme(saved("selectedTheme", themes[0]))
-    const ms = localStorage.getItem("moodSettings"); if (ms) setSettings(JSON.parse(ms))
-    const style = localStorage.getItem("selectedMoodStyle"); if (style) setSelectedMoodStyle(style)
-    const t = localStorage.getItem("dailyReminderTime"); if (t) setDailyReminderTime(t)
-    const e = localStorage.getItem("reminderEnabled"); if (e !== null) setReminderEnabled(e === "true")
-    const sw = localStorage.getItem("startOfWeek"); if (sw) setStartOfWeek(sw)
-  }, [selectedPeriod])
-
-  useEffect(() => {
-    if (reminderEnabled && dailyReminderTime) {
-      clearDailyReminder()
-      if ("Notification" in window && Notification.permission === "granted") {
-        const check = () => {
-          const n = new Date()
-          const t = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`
-          if (t === dailyReminderTime) new Notification("Time to Write Your Diary! 📝", { body: "Take a moment to reflect on your day and record your mood.", icon: "/diary-icon.png", badge: "/badge-icon.png", tag: "daily-diary-reminder", requireInteraction: false, silent: false })
-        }
-        window.dailyReminderInterval = setInterval(check, 60000)
-        check()
+    const loadSettings = () => {
+      const saved = (key, fallback) => {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback
       }
-    } else clearDailyReminder()
-    return () => clearDailyReminder()
-  }, [reminderEnabled, dailyReminderTime])
+      setCurrentTheme(saved("selectedTheme", themes[0]))
+      const ms = localStorage.getItem("moodSettings");
+      if (ms) setSettings(JSON.parse(ms))
+      const style = localStorage.getItem("selectedMoodStyle");
+      if (style) setSelectedMoodStyle(style)
+      const t = localStorage.getItem("dailyReminderTime");
+      if (t) setDailyReminderTime(t)
+      const e = localStorage.getItem("reminderEnabled");
+      if (e !== null) setReminderEnabled(e === "true")
+      const sw = localStorage.getItem("startOfWeek");
+      if (sw) setStartOfWeek(sw)
+    }
+    loadSettings()
+  }, [])
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
         setLoading(true);
-        console.log("Fetching mood statistics...");
+        console.log("Fetching mood statistics for period:", selectedPeriod);
         const data = await apiService.getMoodStatistics(selectedPeriod);
         console.log("Received mood statistics:", data);
         setMoodStats(data);
@@ -207,22 +202,73 @@ const MoodPage = () => {
     fetchStats();
   }, [selectedPeriod]);
 
-  const clearDailyReminder = () => { if (window.dailyReminderInterval) { clearInterval(window.dailyReminderInterval); window.dailyReminderInterval = null } }
+  useEffect(() => {
+    if (!reminderEnabled || !dailyReminderTime) return;
 
-  const loadMoodStatistics = async () => {
-    setLoading(true)
-    try { setMoodStats(await apiService.getMoodStatistics(selectedPeriod)) } catch (e) { console.error(e) }
-    setLoading(false)
-  }
+    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+      Notification.requestPermission();
+    }
+
+    const checkReminder = () => {
+      if (Notification.permission !== "granted") return;
+
+      const now = new Date();
+      const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      if (currentTime === dailyReminderTime) {
+        new Notification("Time to Write Your Diary! 📝", {
+          body: "Take a moment to reflect on your day and record your mood.",
+          icon: "/diary-icon.png",
+          tag: "daily-diary-reminder",
+          requireInteraction: false,
+          silent: false
+        });
+      }
+    };
+
+    const intervalId = setInterval(checkReminder, 60000);
+    checkReminder();
+
+    return () => clearInterval(intervalId);
+  }, [reminderEnabled, dailyReminderTime]);
 
   const save = (key, val) => localStorage.setItem(key, typeof val === "object" ? JSON.stringify(val) : String(val))
 
-  const handleApplyTheme = async (theme) => { try { await apiService.saveUserTheme(theme) } catch (_) { } save("selectedTheme", theme); setCurrentTheme(theme) }
-  const handleSettingChange = (k, v) => { const n = { ...settings, [k]: v }; setSettings(n); save("moodSettings", n) }
-  const handleMoodStyleChange = (v) => { setSelectedMoodStyle(v); save("selectedMoodStyle", v) }
-  const handleDailyReminderTimeChange = (v) => { setDailyReminderTime(v); save("dailyReminderTime", v) }
-  const handleReminderEnabledChange = (v) => { setReminderEnabled(v); save("reminderEnabled", v) }
-  const handleStartOfWeekChange = (v) => { setStartOfWeek(v); save("startOfWeek", v) }
+  const handleApplyTheme = async (theme) => {
+    try {
+      await apiService.saveUserTheme(theme)
+    } catch (_) {
+      console.log("Theme save failed, saving locally only");
+    }
+    save("selectedTheme", theme);
+    setCurrentTheme(theme)
+  }
+
+  const handleSettingChange = (k, v) => {
+    const n = { ...settings, [k]: v };
+    setSettings(n);
+    save("moodSettings", n)
+  }
+
+  const handleMoodStyleChange = (v) => {
+    setSelectedMoodStyle(v);
+    save("selectedMoodStyle", v)
+  }
+
+  const handleDailyReminderTimeChange = (v) => {
+    setDailyReminderTime(v);
+    save("dailyReminderTime", v)
+  }
+
+  const handleReminderEnabledChange = (v) => {
+    setReminderEnabled(v);
+    save("reminderEnabled", v)
+  }
+
+  const handleStartOfWeekChange = (v) => {
+    setStartOfWeek(v);
+    save("startOfWeek", v)
+  }
 
   const cur = NAV.find(n => n.id === selectedView) || NAV[0]
   const label = cur.label
@@ -234,7 +280,18 @@ const MoodPage = () => {
       {selectedView === "trends" && <TrendsTab moodStats={moodStats} />}
       {selectedView === "calendar" && <CalendarTab moodStats={moodStats} moodIcons={MOOD_ICONS} moodColors={MOOD_COLORS} startOfWeek={startOfWeek} />}
       {selectedView === "themes" && <ThemesTab themes={themes} currentTheme={currentTheme} onApplyTheme={handleApplyTheme} />}
-      {selectedView === "settings" && <SettingsTab settings={settings} onSettingChange={handleSettingChange} selectedMoodStyle={selectedMoodStyle} onMoodStyleChange={handleMoodStyleChange} dailyReminderTime={dailyReminderTime} onDailyReminderTimeChange={handleDailyReminderTimeChange} reminderEnabled={reminderEnabled} onReminderEnabledChange={handleReminderEnabledChange} startOfWeek={startOfWeek} onStartOfWeekChange={handleStartOfWeekChange} />}
+      {selectedView === "settings" && <SettingsTab
+        settings={settings}
+        onSettingChange={handleSettingChange}
+        selectedMoodStyle={selectedMoodStyle}
+        onMoodStyleChange={handleMoodStyleChange}
+        dailyReminderTime={dailyReminderTime}
+        onDailyReminderTimeChange={handleDailyReminderTimeChange}
+        reminderEnabled={reminderEnabled}
+        onReminderEnabledChange={handleReminderEnabledChange}
+        startOfWeek={startOfWeek}
+        onStartOfWeekChange={handleStartOfWeekChange}
+      />}
     </>
   )
 
@@ -246,7 +303,6 @@ const MoodPage = () => {
     <>
       <style>{S}</style>
       <div className="mp">
-
         <aside className="sb">
           <div className="sb-top">
             <button className="back" onClick={() => navigate("/diary")}><BackIcon /> Back to Diary</button>
@@ -276,7 +332,6 @@ const MoodPage = () => {
         </aside>
 
         <div className="panel">
-
           <header className="mob-header" style={{ position: "sticky", top: 0 }}>
             <div className="mob-left">
               <button className="mob-back" onClick={() => navigate("/diary")}><BackIcon /></button>
@@ -311,7 +366,6 @@ const MoodPage = () => {
             ))}
           </nav>
         </div>
-
       </div>
     </>
   )
