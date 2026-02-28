@@ -10,16 +10,16 @@ import { useDrafts } from "../hooks/useDrafts";
 
 import LoadingScreen from "../components/LoadingScreen";
 import BottomNavigation from "../components/BottomNav";
-import DiaryHeader from "../components/Diary/DiaryHeader";
-import ViewModeSelector from "../components/Diary/ViewModeSelector";
+import DiaryHeader from "../components/diary/DiaryHeader";
+import ViewModeSelector from "../components/diary/ViewModeSelector";
 import DraftBanner from "../components/diary/DiaryBanner";
-import EmptyState from "../components/Diary/EmptyState";
-import DeleteConfirmation from "../components/Diary/DeleteConfirmation";
+import EmptyState from "../components/diary/EmptyState";
+import DeleteConfirmation from "../components/diary/DeleteConfirmation";
 
-import SlidesView from "../components/Diary/views/SlidesView";
-import PolaroidView from "../components/Diary/views/PolaroidView";
-import TimelineView from "../components/Diary/views/TimelineView";
-import GridView from "../components/Diary/views/GridView";
+import SlidesView from "../components/diary/views/SlidesView";
+import PolaroidView from "../components/diary/views/PolaroidView";
+import TimelineView from "../components/diary/views/TimelineView";
+import GridView from "../components/diary/views/GridView";
 
 const DiaryPage = () => {
   const { user, logout } = useAuth();
