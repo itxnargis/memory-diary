@@ -13,6 +13,7 @@
     "@react-oauth/google": "^0.13.4",
     "@tailwindcss/vite": "^4.1.11",
     "animated-backgrounds": "^2.0.0",
+    "aws-sdk": "^2.1693.0",
     "axios": "^1.11.0",
     "clsx": "^2.1.1",
     "emoji-picker-react": "^4.13.2",
