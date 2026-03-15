@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Toaster } from "react-hot-toast";
@@ -94,7 +94,7 @@ const DiaryPage = () => {
       </Helmet>
 
       <div
-        className="h-[90vh] font-serif flex flex-col overflow-hidden"
+        className="h-[95vh] font-serif flex flex-col overflow-hidden"
         style={getMainBackgroundStyle()}
       >
         <DiaryHeader handleBack={handleBack} handleLogout={handleLogout} />

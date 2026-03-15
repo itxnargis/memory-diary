@@ -1,42 +1,50 @@
-import { Routes, Route, Navigate } from "react-router-dom"
-import { AuthProvider, useAuth } from "./context/AuthContext"
+import { Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 
-import DiaryPage from "./pages/DiaryPage"
-import AddEntryPage from "./pages/AddEntryPage"
-import MemoryDiary from "./pages/MemoryDiary"
-import MemoryDiaryLandingPage from "./pages/MemoryDiaryLandingPage"
-import ThemeSelector from "./pages/ThemeSelector"
-import Calendar from "./pages/Calender"
-import ImagesPage from "./pages/ImagesPage"
-import MoodPage from "./pages/MoodPage"
-import SecureLogin from "./components/auth/SecureLogin"
-import SecureRegister from "./components/auth/SecureRegistration"
-import ResetPassword from "./components/auth/ResetPassword"
-import ForgotPassword from "./components/auth/ForgotPassword"
+import DiaryPage from "./pages/DiaryPage";
+import AddEntryPage from "./pages/AddEntryPage";
+import MemoryDiary from "./pages/MemoryDiary";
+import MemoryDiaryLandingPage from "./pages/MemoryDiaryLandingPage";
+import ThemeSelector from "./pages/ThemeSelector";
+import Calendar from "./pages/Calender";
+import ImagesPage from "./pages/ImagesPage";
+import MoodPage from "./pages/MoodPage";
+import SecureLogin from "./components/auth/SecureLogin";
+import SecureRegister from "./components/auth/SecureRegistration";
+import ResetPassword from "./components/auth/ResetPassword";
+import ForgotPassword from "./components/auth/ForgotPassword";
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth()
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
-        <div className="text-center space-y-6">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-transparent bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mx-auto"></div>
-          </div>
-          <p className="text-gray-700 text-xl font-medium">Loading...</p>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-purple-500 mx-auto mb-4"></div>
+          <p className="text-gray-700">Loading...</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 text-sm text-purple-600 hover:text-purple-800"
+          >
+            Taking too long? Click to refresh
+          </button>
         </div>
       </div>
-    )
+    );
   }
 
-  return isAuthenticated() ? children : <Navigate to="/login" replace />
-}
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
 
 const PublicRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  return isAuthenticated() ? <Navigate to="/diary" replace /> : children
-}
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated() ? <Navigate to="/diary" replace /> : children;
+};
 
 function App() {
   return (
@@ -80,12 +88,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/theme-selector"
-          element={
-            <ThemeSelector />
-          }
-        />
+        <Route path="/theme-selector" element={<ThemeSelector />} />
         <Route
           path="/calendar"
           element={
@@ -114,7 +117,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
-  )
+  );
 }
 
-export default App
+export default App;

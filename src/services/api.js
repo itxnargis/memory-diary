@@ -27,49 +27,68 @@ class SecureApiService {
     }
   }
 
-  setupInterceptors() {
-    this.api.interceptors.request.use(
-      (config) => {
-        const token = this.getAccessToken()
-        if (token) {
-          config.headers = config.headers || {}
-          config.headers.Authorization = `Bearer ${token}`
-        }
-        return config
-      },
-      (error) => Promise.reject(error),
-    )
+setupInterceptors() {
+  this.api.interceptors.request.use(
+    (config) => {
+      const token = this.getAccessToken()
+      if (token) {
+        config.headers = config.headers || {}
+        config.headers.Authorization = `Bearer ${token}`
+      }
+      return config
+    },
+    (error) => Promise.reject(error),
+  )
 
-    this.api.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        const originalRequest = error.config
+  this.api.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const originalRequest = error.config
 
-        if (!error.response || originalRequest?._retry) {
-          return Promise.reject(error)
-        }
+      if (originalRequest?._retry) {
+        console.log("Token refresh already attempted, redirecting to login")
+        this.setAccessToken(null)
+        localStorage.removeItem("user")
+        window.location.href = "/login"
+        return Promise.reject(error)
+      }
 
-        if (error.response.status === 401 && error.response.data?.code === "TOKEN_EXPIRED") {
-          originalRequest._retry = true
+      if (
+        error.response?.status === 401 && 
+        error.response?.data?.code === "TOKEN_EXPIRED" &&
+        !originalRequest?._retry
+      ) {
+        originalRequest._retry = true
 
-          try {
-            const { data } = await this.api.post("/auth/refresh")
+        try {
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 5000)
+          
+          const { data } = await this.api.post("/auth/refresh", {}, {
+            signal: controller.signal
+          })
+          
+          clearTimeout(timeoutId)
+          
+          if (data?.accessToken) {
             this.setAccessToken(data.accessToken)
-
             originalRequest.headers = originalRequest.headers || {}
             originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
             return this.api(originalRequest)
-          } catch (refreshError) {
-            await this.logout().catch(() => { })
-            window.location.href = "/login"
-            return Promise.reject(refreshError)
           }
+        } catch (refreshError) {
+          console.error("Token refresh failed:", refreshError)
+          this.setAccessToken(null)
+          localStorage.removeItem("user")
+          window.location.href = "/login"
+          return Promise.reject(refreshError)
         }
+      }
 
-        return Promise.reject(error)
-      },
-    )
-  }
+      return Promise.reject(error)
+    },
+  )
+}
 
   async request(method, url, { headers, params, data } = {}) {
     try {
@@ -92,7 +111,6 @@ class SecureApiService {
     }
   }
 
-  // ================= AUTH =================
   async login(email, password) {
     const data = await this.request("POST", "/auth/login", { data: { email, password } })
     this.setAccessToken(data.accessToken)
@@ -152,7 +170,6 @@ class SecureApiService {
     }
   }
 
-  // ================= ENTRIES =================
   async getEntries(params = {}) {
     return this.request("GET", "/entries", { params })
   }
@@ -178,7 +195,6 @@ class SecureApiService {
     })
   }
 
-  // ================= USER THEME =================
   async getUserTheme() {
     try {
       const response = await this.request("GET", "/auth/theme")
@@ -198,7 +214,6 @@ class SecureApiService {
     }
   }
 
-  // ================= CALENDAR =================
   async getCalendarEntries(params = {}) {
     return this.request("GET", "/calendar/entries", { params })
   }
@@ -227,7 +242,6 @@ class SecureApiService {
     return this.request("PATCH", `/calendar/entries/${id}/toggle`)
   }
 
-  // ================= MOOD ANALYSIS =================
   // async getMoodAnalysis(period, userId) {
   //   const params = userId ? { userId } : {}
   //   return this.request("GET", `/mood-analysis/${period}`, { params })

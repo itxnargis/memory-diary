@@ -684,7 +684,7 @@ export default function AddEntryPage() {
       </Helmet>
 
       <div
-        className={`min-h-[90vh] lg:min-h-[80vh] flex flex-col transition-all duration-300 ${selectedBackground.startsWith("/") ? "" : selectedBackground}`}
+        className={`min-h-[90vh] lg:min-h-[95vh] flex flex-col transition-all duration-300 ${selectedBackground.startsWith("/") ? "" : selectedBackground}`}
         style={{ ...backgroundStyle, overflow: "visible" }}
       >
         <header className="relative shadow-md bg-white/30 backdrop-blur-sm sticky top-0 z-50">
